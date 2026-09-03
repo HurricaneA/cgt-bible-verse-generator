@@ -35,7 +35,7 @@ export const tamilBookNamesLegacy: Record<string, string> = {
   'Deuteronomy': 'cghfkk;',
   'Joshua': 'NahRth',
   'Judges': 'epahahjpgjpfs;',
-  'Ruth': '\\&j;',
+  'Ruth': '&j;',
   '1 Samuel': '1 rhKNty;',
   '2 Samuel': '2 rhKNty;',
   '1 Kings': '1 ,uh[hf;fs;',
