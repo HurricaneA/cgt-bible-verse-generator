@@ -4,6 +4,11 @@ import type { ReactNode } from 'react'
 export interface TabDef<T extends string> {
   value: T
   label: string
+  /**
+   * Shown instead of `label` on narrow screens. Must be a word from the label
+   * (WCAG 2.5.3): the full label stays the accessible name.
+   */
+  shortLabel?: string
   icon?: ReactNode
 }
 
@@ -55,7 +60,16 @@ export function TabList<T extends string>({ label, value, onChange, tabs, id }: 
             onClick={() => onChange(t.value)}
           >
             {t.icon}
-            {t.label}
+            {t.shortLabel ? (
+              <>
+                <span className="tab__label">{t.label}</span>
+                <span className="tab__short" aria-hidden="true">
+                  {t.shortLabel}
+                </span>
+              </>
+            ) : (
+              t.label
+            )}
           </button>
         )
       })}

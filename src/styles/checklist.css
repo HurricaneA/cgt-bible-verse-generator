@@ -1,0 +1,757 @@
+/* MD checklist: setup, editor, and the preview/export column. */
+
+/* ---- page layout -------------------------------------------------------- */
+
+.md {
+  scroll-margin-top: 6rem;
+}
+
+.md__switch {
+  margin-bottom: var(--space-6);
+}
+
+.md__switch .segmented {
+  display: flex;
+  width: 100%;
+}
+
+.md__switch .segmented__option {
+  flex: 1;
+}
+
+.md__layout {
+  display: grid;
+  gap: var(--space-10);
+  align-items: start;
+}
+
+/* Wide: edit on the left, the real export alongside, kept in view. */
+@media (min-width: 64rem) {
+  .md__layout {
+    grid-template-columns: minmax(0, 46rem) minmax(24rem, 1fr);
+  }
+
+  .md__preview {
+    position: sticky;
+    top: 4.75rem;
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+    /* Room for focus rings inside the scroller. */
+    padding: 3px 4px 4px;
+    margin: -3px -4px 0;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Narrow: one at a time, switched at the top. */
+.md__layout[data-view='edit'] .md__preview,
+.md__layout[data-view='preview'] .md__editor {
+  display: none;
+}
+
+.md__editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+  max-width: 46rem;
+}
+
+.md__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Ghost "+ Add …" buttons carry the brand colour: they are the main verb of
+   the page, but there are many of them, so they stay quiet. */
+.addbtn.btn--ghost {
+  color: var(--primary-text);
+}
+
+.addbtn.btn--ghost:hover:not(:disabled) {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+/* ---- checklist meta ----------------------------------------------------- */
+
+.mdmeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.mdmeta__heading,
+.mdsetup__heading {
+  font-size: var(--text-xl);
+}
+
+.mdmeta__lede,
+.mdsetup__lede {
+  margin-top: var(--space-1);
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+.mdmeta__fields,
+.mdsetup__meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.mdmeta__wide,
+.mdsetup__wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 26rem) {
+  .mdmeta__fields,
+  .mdsetup__meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mdmeta__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  /* Ghost buttons: align their text, not their hit area, with the fields. */
+  margin-inline-start: calc(var(--space-3) * -1);
+}
+
+/* ---- set ---------------------------------------------------------------- */
+
+.mdset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mdset__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.mdset__title {
+  flex: 0 1 auto;
+  min-width: 6ch;
+  max-width: 70%;
+  height: 2.25rem;
+  margin-inline-start: calc(var(--space-2) * -1);
+  padding-inline: var(--space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  font-weight: 650;
+  color: var(--primary-text);
+  field-sizing: content;
+  transition: border-color var(--dur-1) var(--ease-out-quart);
+}
+
+.mdset__title:hover {
+  border-color: var(--border);
+}
+
+.mdset__title::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.mdset__count {
+  flex: none;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mdset__rule {
+  flex: 1;
+  min-width: var(--space-4);
+  height: 1px;
+  background: var(--border);
+}
+
+.mdset__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mdset__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-inline-start: calc(var(--space-3) * -1);
+}
+
+.mdset__foot > .tray {
+  flex-basis: 100%;
+  margin-inline-start: var(--space-3);
+}
+
+/* ---- song card ---------------------------------------------------------- */
+
+.song {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition:
+    box-shadow var(--dur-2) var(--ease-out-quart),
+    border-color var(--dur-2) var(--ease-out-quart);
+}
+
+[data-dragging] > .song,
+[data-dragging] > .cue,
+.part[data-dragging] {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.song__head {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) 6.5rem auto;
+  grid-template-areas: 'handle num name key tools';
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+}
+
+.song__head > .handle {
+  grid-area: handle;
+}
+
+.song__num {
+  grid-area: num;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+/* Reads as the card's title until touched; the border appears on hover. */
+.song__name.input,
+.cue__label {
+  min-width: 0;
+  height: 2.5rem;
+  padding-inline: var(--space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  transition:
+    border-color var(--dur-1) var(--ease-out-quart),
+    background-color var(--dur-1) var(--ease-out-quart);
+}
+
+.song__name.input {
+  grid-area: name;
+  width: 100%;
+  height: auto;
+  min-height: 2.5rem;
+  padding-block: 0.4375rem;
+  font-size: var(--text-md);
+  font-weight: 650;
+  line-height: var(--leading-snug);
+}
+
+.song__summary-key {
+  display: none;
+}
+
+.song__name.input:hover,
+.cue__label:hover {
+  border-color: var(--border-strong);
+  background: var(--bg);
+}
+
+.song__name.input:focus,
+.cue__label:focus {
+  background: var(--bg);
+  border-color: var(--border-strong);
+}
+
+.song__name.input::placeholder,
+.cue__label::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.song__key {
+  grid-area: key;
+  min-width: 0;
+}
+
+.song__key .input {
+  font-weight: 600;
+}
+
+.song__tools {
+  grid-area: tools;
+  display: flex;
+  align-items: center;
+}
+
+.song__toggle svg {
+  transition: transform var(--dur-2) var(--ease-out-quart);
+}
+
+.song[data-collapsed] .song__toggle svg {
+  transform: rotate(-90deg);
+}
+
+.song[data-collapsed] .song__head {
+  border-bottom-color: transparent;
+}
+
+.song__summary {
+  padding: 0 var(--space-4) var(--space-3) 3.75rem;
+  margin-top: calc(var(--space-2) * -1);
+  background: var(--surface);
+  border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.song__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3) var(--space-1);
+}
+
+.song__body > .tray {
+  margin-inline-start: var(--space-2);
+  width: calc(100% - var(--space-2));
+}
+
+.song__body > .addbtn {
+  margin-inline-start: var(--space-1);
+}
+
+/* ---- parts -------------------------------------------------------------- */
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.part {
+  display: grid;
+  grid-template-columns: 1.75rem 7.5rem minmax(0, 1fr) auto;
+  grid-template-areas: 'handle label body menu';
+  align-items: start;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  padding-block: var(--space-2);
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.part:first-child {
+  border-top-color: transparent;
+}
+
+/* Rounded only when it stands alone: highlighted, or lifted by a drag. A
+   radius on a plain row would bend its top rule at the ends. */
+.part[data-remember],
+.part[data-dragging] {
+  border-top-color: transparent;
+  border-radius: var(--radius-md);
+}
+
+.part > .handle {
+  grid-area: handle;
+}
+
+.part__label {
+  grid-area: label;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.part__menu {
+  grid-area: menu;
+}
+
+.part__body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.part__body .autotext {
+  width: 100%;
+}
+
+/* A "Remember" note: tinted, relabelled with an icon, and printed the same
+   way, so it can't be skimmed past. */
+.part[data-remember] {
+  background: var(--accent-soft);
+}
+
+.part[data-remember] + .part {
+  border-top-color: transparent;
+}
+
+.part[data-remember] .part__label {
+  color: var(--accent-ink);
+}
+
+/* ---- cue ---------------------------------------------------------------- */
+
+.cue {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 11rem) minmax(0, 1fr) auto;
+  grid-template-areas: 'handle label text menu';
+  align-items: start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: box-shadow var(--dur-2) var(--ease-out-quart);
+}
+
+.cue > .handle {
+  grid-area: handle;
+}
+
+.cue__label {
+  grid-area: label;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+.cue__text {
+  grid-area: text;
+}
+
+.cue__menu {
+  grid-area: menu;
+}
+
+/* ---- add tray ----------------------------------------------------------- */
+
+.tray {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-4) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  animation: pop var(--dur-2) var(--ease-out-quart);
+}
+
+.tray__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tray__title {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.tray__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tray__group-title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tray__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tray__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 2.25rem;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  color: var(--ink);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-out-quart),
+    border-color var(--dur-1) var(--ease-out-quart),
+    color var(--dur-1) var(--ease-out-quart);
+}
+
+.tray__chip svg {
+  color: var(--primary-text);
+}
+
+.tray__chip:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tray {
+    animation: fade var(--dur-1) linear;
+  }
+}
+
+/* ---- skeleton setup ----------------------------------------------------- */
+
+.mdsetup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: 44rem;
+}
+
+.mdsetup__group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.mdsetup__legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  font-size: var(--text-md);
+  font-weight: 650;
+}
+
+.mdsetup__hint {
+  margin-top: calc(var(--space-2) * -1);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+.mdsetup__group > .addbtn {
+  margin-inline-start: calc(var(--space-3) * -1);
+}
+
+.setrows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.setrow__tools {
+  display: flex;
+}
+
+.mdsetup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+
+.mdsetup__summary {
+  flex-basis: 100%;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* ---- preview & export --------------------------------------------------- */
+
+.mdpreview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mdpreview__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.mdpreview__title {
+  font-size: var(--text-lg);
+}
+
+.mdpreview__detail {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* The sheet is paper, so it sits on a neutral desk in both themes. */
+.mdpreview__stage {
+  padding: var(--space-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.mdpreview__pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.mdpreview__page {
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  background: oklch(1 0 0);
+  box-shadow: var(--shadow-md);
+}
+
+.mdpreview__stage[data-format='phone'] .mdpreview__page {
+  max-width: 420px;
+  border-radius: var(--radius-md);
+}
+
+.mdpreview__count {
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  text-align: center;
+}
+
+.mdpreview__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ---- narrow ------------------------------------------------------------- */
+
+@media (max-width: 40rem) {
+  .md__editor {
+    gap: var(--space-8);
+  }
+
+  /* Name and tools on top; the key drops under the name. */
+  .song__head {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'handle num name tools'
+      '. . key .';
+  }
+
+  .song__key {
+    width: 7.5rem;
+  }
+
+  .song__summary {
+    padding-inline-start: var(--space-4);
+    margin-top: 0;
+  }
+
+  /* Label and actions on top; the text gets the full width below. */
+  .part {
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'handle label menu'
+      'body body body';
+    padding-inline-end: var(--space-1);
+  }
+
+  .part__body {
+    padding-inline-start: var(--space-2);
+  }
+
+  .song__body {
+    padding-inline-end: var(--space-2);
+  }
+
+  .cue {
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'handle label menu'
+      'text text text';
+  }
+
+  .cue__text.input {
+    width: auto;
+    margin-inline-start: var(--space-2);
+  }
+
+  /* Collapsed on a phone: one line for the name, one for "Key C · Intro…". */
+  .song[data-collapsed] .song__key {
+    display: none;
+  }
+
+  .song[data-collapsed] .song__summary-key {
+    display: inline;
+  }
+
+  .setrow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .setrow__title {
+    grid-column: 1 / -1;
+  }
+
+  .mdpreview__stage {
+    padding: var(--space-3);
+  }
+}

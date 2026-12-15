@@ -57,11 +57,41 @@
   padding: var(--space-8) var(--space-5) var(--space-18);
 }
 
-/* Narrow: the mark alone carries the brand, so the tabs keep one line. Clipped
-   rather than `display: none` — the mark is aria-hidden, so this text is the
-   header's only accessible name. */
+/* Short tab labels only appear on narrow screens (see below). */
+.tab__short {
+  display: none;
+}
+
+/* Narrow: three tabs don't fit beside the brand, so the header becomes two
+   rows: brand and theme toggle, then the tabs sharing the full width with
+   short labels. The full label stays the accessible name (WCAG 2.5.3). */
 @media (max-width: 40rem) {
-  .brand__name {
+  .app-header__inner {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .app-header__inner > .btn--icon {
+    order: 1;
+  }
+
+  .app-header__inner > .tabs {
+    order: 2;
+    flex: 1 0 100%;
+  }
+
+  .app-header .tab {
+    flex: 1;
+    justify-content: center;
+    padding-inline: var(--space-2);
+  }
+
+  .app-header .tab > svg {
+    display: none;
+  }
+
+  .tab__label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -70,9 +100,8 @@
     white-space: nowrap;
   }
 
-  .app-header__inner {
-    gap: var(--space-2);
-    padding-inline: var(--space-4);
+  .tab__short {
+    display: inline;
   }
 
   .main {

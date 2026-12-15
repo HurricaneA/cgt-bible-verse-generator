@@ -1,6 +1,13 @@
-import { useId, useRef, useState } from 'react'
-import type { CSSProperties, DragEvent, ReactNode } from 'react'
-import { IconChevronRight, IconPhotoUp, IconX } from '@tabler/icons-react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties, DragEvent, ReactNode, RefObject, TextareaHTMLAttributes } from 'react'
+import {
+  IconCheck,
+  IconChevronRight,
+  IconMinus,
+  IconPhotoUp,
+  IconPlus,
+  IconX,
+} from '@tabler/icons-react'
 import { IconButton } from './Button'
 
 /* ---- Slider -------------------------------------------------------------
@@ -214,6 +221,7 @@ interface SegmentedProps<T extends string> {
   value: T
   onChange: (v: T) => void
   options: { value: T; label: string }[]
+  size?: 'md' | 'sm'
 }
 
 export function Segmented<T extends string>({
@@ -221,10 +229,15 @@ export function Segmented<T extends string>({
   value,
   onChange,
   options,
+  size = 'md',
 }: SegmentedProps<T>) {
   const name = useId()
   return (
-    <div className="segmented" role="radiogroup" aria-label={label}>
+    <div
+      className={size === 'sm' ? 'segmented segmented--sm' : 'segmented'}
+      role="radiogroup"
+      aria-label={label}
+    >
       {options.map((o) => (
         <label key={o.value} className="segmented__option">
           <input
@@ -280,4 +293,130 @@ export function Disclosure({
 
 export function Skeleton({ height, width = '100%' }: { height: string; width?: string }) {
   return <div className="skeleton" style={{ height, width }} aria-hidden="true" />
+}
+
+/* ---- Stepper ------------------------------------------------------------
+ * A typed number with − / + either side. The input stays a real number field
+ * so a count can also be typed, and screen readers get spinbutton semantics.
+ */
+
+interface StepperProps {
+  label: string
+  value: number
+  min?: number
+  max?: number
+  onChange: (v: number) => void
+  /** Keep the label for assistive tech only, when the row already names it. */
+  hideLabel?: boolean
+}
+
+export function Stepper({ label, value, min = 0, max = 20, onChange, hideLabel }: StepperProps) {
+  const id = useId()
+  const clamp = (n: number) => Math.max(min, Math.min(max, n))
+  return (
+    <div className="stepper">
+      <label className={hideLabel ? 'visually-hidden' : 'field__label'} htmlFor={id}>
+        {label}
+      </label>
+      <div className="stepper__control">
+        <IconButton
+          label={`Fewer: ${label}`}
+          className="stepper__btn"
+          disabled={value <= min}
+          onClick={() => onChange(clamp(value - 1))}
+        >
+          <IconMinus size={16} />
+        </IconButton>
+        <input
+          id={id}
+          className="stepper__input tnum"
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          value={value}
+          onChange={(e) => {
+            const n = Number.parseInt(e.target.value, 10)
+            onChange(Number.isNaN(n) ? min : clamp(n))
+          }}
+        />
+        <IconButton
+          label={`More: ${label}`}
+          className="stepper__btn"
+          disabled={value >= max}
+          onClick={() => onChange(clamp(value + 1))}
+        >
+          <IconPlus size={16} />
+        </IconButton>
+      </div>
+    </div>
+  )
+}
+
+/* ---- ToggleChip ---------------------------------------------------------
+ * An on/off pill. State is carried by a check icon and the pressed outline,
+ * not by colour alone.
+ */
+
+interface ToggleChipProps {
+  pressed: boolean
+  onChange: (pressed: boolean) => void
+  children: ReactNode
+}
+
+export function ToggleChip({ pressed, onChange, children }: ToggleChipProps) {
+  return (
+    <button
+      type="button"
+      className="chip"
+      aria-pressed={pressed}
+      onClick={() => onChange(!pressed)}
+    >
+      <span className="chip__mark" aria-hidden="true">
+        {pressed ? <IconCheck size={14} /> : <IconPlus size={14} />}
+      </span>
+      {children}
+    </button>
+  )
+}
+
+/* ---- AutoTextarea -------------------------------------------------------
+ * Grows with its content so a long note never hides behind a scrollbar on a
+ * phone. CSS `field-sizing: content` does it natively; elsewhere the height is
+ * set from scrollHeight.
+ */
+
+const NATIVE_SIZING =
+  typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content')
+
+export function AutoTextarea({
+  className,
+  value,
+  ref: outerRef,
+  ...rest
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  value: string
+  ref?: RefObject<HTMLTextAreaElement | null>
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || NATIVE_SIZING) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + 2}px`
+  }, [value])
+
+  return (
+    <textarea
+      ref={(el) => {
+        ref.current = el
+        if (outerRef) outerRef.current = el
+      }}
+      rows={1}
+      className={['input', 'autotext', className].filter(Boolean).join(' ')}
+      value={value}
+      {...rest}
+    />
+  )
 }

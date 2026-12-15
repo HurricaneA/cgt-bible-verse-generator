@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { IconPhoto, IconLanguage } from '@tabler/icons-react'
+import { IconPhoto, IconLanguage, IconListCheck } from '@tabler/icons-react'
 import { useGenerateImages } from './hooks/useGenerateImages'
 import { useRenderSettings } from './hooks/useRenderSettings'
 import { TabList, TabPanel } from './ui/Tabs'
@@ -9,20 +9,57 @@ import PassagePicker from './components/PassagePicker'
 import ExportStage from './components/ExportStage'
 import Converter from './components/Converter'
 import ThemeToggle from './components/ThemeToggle'
+import ChecklistPage from './components/checklist/ChecklistPage'
 import type { OutputMode, PassageSelection } from './types'
 
-type Tab = 'images' | 'converter'
+type Tab = 'images' | 'converter' | 'checklist'
 
 const TABS = [
-  { value: 'images' as const, label: 'Verse images', icon: <IconPhoto size={16} /> },
-  { value: 'converter' as const, label: 'Tamil converter', icon: <IconLanguage size={16} /> },
+  {
+    value: 'images' as const,
+    label: 'Verse images',
+    shortLabel: 'Images',
+    icon: <IconPhoto size={16} />,
+  },
+  {
+    value: 'converter' as const,
+    label: 'Tamil converter',
+    shortLabel: 'Converter',
+    icon: <IconLanguage size={16} />,
+  },
+  {
+    value: 'checklist' as const,
+    label: 'MD checklist',
+    shortLabel: 'Checklist',
+    icon: <IconListCheck size={16} />,
+  },
 ]
+
+// Each tab has an address, so an MD can bookmark …/#checklist on their phone.
+const HASH: Record<Tab, string> = { images: '', converter: '#converter', checklist: '#checklist' }
+
+function tabFromHash(): Tab {
+  const hash = window.location.hash
+  return (Object.keys(HASH) as Tab[]).find((t) => HASH[t] && HASH[t] === hash) ?? 'images'
+}
 
 export default function App() {
   const { state, generate, rerender, reset: clearResult } = useGenerateImages()
   const { settings, update, reset: resetSettings } = useRenderSettings()
 
-  const [tab, setTab] = useState<Tab>('images')
+  const [tab, setTabState] = useState<Tab>(tabFromHash)
+
+  const setTab = useCallback((next: Tab) => {
+    setTabState(next)
+    const url = HASH[next] || window.location.pathname + window.location.search
+    window.history.replaceState(null, '', url)
+  }, [])
+
+  useEffect(() => {
+    const onHash = () => setTabState(tabFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   const [outputMode, setOutputMode] = useState<OutputMode>('slide')
   const [selection, setSelection] = useState<PassageSelection | null>(null)
   const [frame, setFrame] = useState<HTMLImageElement | null>(null)
@@ -82,7 +119,7 @@ export default function App() {
             <span className="brand__mark tamil" aria-hidden="true">
               த
             </span>
-            <span className="brand__name">Tamil Bible Verse Generator</span>
+            <span className="brand__name">Tamil Worship Toolkit</span>
           </div>
           <TabList id={tabsId} label="Sections" value={tab} onChange={setTab} tabs={TABS} />
           <ThemeToggle />
@@ -136,9 +173,13 @@ export default function App() {
               </Step>
             </div>
           </TabPanel>
-        ) : (
+        ) : tab === 'converter' ? (
           <TabPanel id={tabsId} value="converter">
             <Converter />
+          </TabPanel>
+        ) : (
+          <TabPanel id={tabsId} value="checklist">
+            <ChecklistPage />
           </TabPanel>
         )}
       </main>

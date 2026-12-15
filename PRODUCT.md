@@ -14,9 +14,15 @@ Church media volunteers preparing a service in advance — typically the night b
 
 Their job is to turn a scripture reference into finished image assets and get those assets into the software that will actually display them. The tool's output lands in **ProPresenter** (full-slide images and transparent lower-third overlays) and in **OBS / vMix** for livestream overlays. Filenames and ordering therefore matter as much as the pixels, because the next step is always an import into another program.
 
+The **music director** (MD) of the worship band is the second user. During the week, mostly on a phone, they prepare a checklist for Sunday: the running order, each song's key, how it starts, ends and moves into the next, and the cues the band mustn't miss. The checklist goes to the band as a PDF or image in WhatsApp and is read at rehearsal, so it has to be sharp, printable, and legible on a phone. Songs change almost every week; the *shape* of the service does not.
+
 ## Product Purpose
 
-Turn a Tamil scripture reference into ready-to-project images. Two output formats: a full 16:9 slide, and a transparent lower-third overlay sized for a 1920×1080 frame. A companion Unicode ↔ Bamini converter handles the legacy Tamil encodings that older church presentation setups still require.
+**Tamil Worship Toolkit**: the tools a Tamil worship team needs to prepare a Sunday service.
+
+- **Verse images.** Turn a Tamil scripture reference into ready-to-project images. Two output formats: a full 16:9 slide, and a transparent lower-third overlay sized for a 1920×1080 frame.
+- **Tamil converter.** A Unicode ↔ Bamini converter for the legacy Tamil encodings that older church presentation setups still require.
+- **MD checklist.** The music director builds Sunday's band checklist from a remembered skeleton, adding only the parts worth noting. It exports as a lossless 300 DPI PDF or PNG (A4 or phone-width), or as WhatsApp text.
 
 Success is a volunteer going from "Psalms 119:1-30" to a correctly named, correctly ordered set of PNGs in their presentation software, without having to think about the tool.
 

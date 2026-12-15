@@ -22,6 +22,8 @@ interface Props {
   loading?: boolean
   /** Tamil labels need the Tamil face. */
   optionClassName?: string
+  /** Keep the label for assistive tech only, when the context already names it. */
+  hideLabel?: boolean
 }
 
 /**
@@ -41,6 +43,7 @@ export function Combobox({
   error,
   loading,
   optionClassName,
+  hideLabel,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -152,7 +155,7 @@ export function Combobox({
 
   return (
     <div className="field">
-      <label className="field__label" htmlFor={id}>
+      <label className={hideLabel ? 'visually-hidden' : 'field__label'} htmlFor={id}>
         {label}
       </label>
 
