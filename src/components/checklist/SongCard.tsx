@@ -1,4 +1,4 @@
-import { useState, type Dispatch } from 'react'
+import { useRef, useState, type Dispatch } from 'react'
 import {
   IconArrowDown,
   IconArrowUp,
@@ -12,6 +12,7 @@ import { AutoTextarea } from '../../ui/controls'
 import { Menu, type MenuEntry } from '../../ui/Menu'
 import { useToast } from '../../ui/Toast'
 import { useSortable } from '../../ui/useSortable'
+import { composing, focusField, stepField } from '../../ui/fieldNav'
 import Handle from './Handle'
 import PartRow from './PartRow'
 import AddTray, { type TrayGroup } from './AddTray'
@@ -56,6 +57,16 @@ interface Props {
   dispatch: Dispatch<Action>
   onDuplicate: () => void
   onRemove: () => void
+  /** Done with this song from the keyboard: on to the next item, or a new song. */
+  onLeave: () => void
+  /**
+   * Made by Enter, and the caret hasn't left its empty name. There, Enter takes
+   * it back out and steps out of the set; Esc or Backspace take it back out
+   * and return to the song before.
+   */
+  fresh?: boolean
+  onDiscard?: (then: 'leave' | 'back') => void
+  onSettle?: () => void
 }
 
 export default function SongCard({
@@ -70,9 +81,17 @@ export default function SongCard({
   dispatch,
   onDuplicate,
   onRemove,
+  onLeave,
+  fresh,
+  onDiscard,
+  onSettle,
 }: Props) {
   const toast = useToast()
-  const [added, setAdded] = useState<string | null>(null)
+  const [added, setAdded] = useState<{ id: string; focus: 'type' | 'text' } | null>(null)
+  // The block Enter just made, until it's given a type, text or left.
+  const [freshPart, setFreshPart] = useState<string | null>(null)
+  const nameRef = useRef<HTMLTextAreaElement>(null)
+  const partsRef = useRef<HTMLOListElement>(null)
   const name = song.name.trim() || (number ? `song ${number}` : 'this song')
   const collapsed = !!song.collapsed
 
@@ -81,6 +100,40 @@ export default function SongCard({
     onMove: (from, to) => dispatch({ type: 'movePart', songId: song.id, from, to }),
     describe: (id) => PARTS[song.parts.find((p) => p.id === id)?.type ?? 'note'].label,
   })
+
+  /** A new block after `index`, its picker ready for a type. */
+  function addBlock(index: number) {
+    const part = newPart('note')
+    setAdded({ id: part.id, focus: 'type' })
+    setFreshPart(part.id)
+    dispatch({ type: 'addPart', songId: song.id, part, index })
+  }
+
+  /**
+   * Enter in a part's text: on to the next part. After the last one, a new
+   * block if this one has something in it; otherwise the song is done.
+   */
+  function enterFrom(index: number, from: HTMLTextAreaElement, empty: boolean) {
+    if (index < song.parts.length - 1) stepField(from, 1, 'end')
+    else if (!empty) addBlock(index + 1)
+    else onLeave()
+  }
+
+  /** Takes an untouched new block back out. */
+  function discard(index: number, then: 'leave' | 'back') {
+    const part = song.parts[index]
+    if (!part) return
+    if (then === 'leave') onLeave()
+    else {
+      // Back to where Enter was pressed: the part before, or the song name.
+      const prev = partsRef.current?.children[index - 1]?.querySelector('textarea')
+      const target = prev ?? nameRef.current
+      if (target) focusField(target, 'end')
+    }
+    setFreshPart(null)
+    // Nothing was in it, so no Undo.
+    dispatch({ type: 'removePart', songId: song.id, partId: part.id })
+  }
 
   function removePart(partId: string) {
     const index = song.parts.findIndex((p) => p.id === partId)
@@ -96,7 +149,11 @@ export default function SongCard({
   }
 
   return (
-    <article className="song" data-collapsed={collapsed || undefined} aria-label={song.name.trim() || `Song ${number ?? ''}`.trim()}>
+    <article
+      className="song"
+      data-collapsed={collapsed || undefined}
+      aria-label={song.name.trim() || `Song ${number ?? ''}`.trim()}
+    >
       <div className="song__head">
         <Handle name={name} {...sortable.handleProps(song.id)} />
         {number !== undefined && (
@@ -105,22 +162,41 @@ export default function SongCard({
           </span>
         )}
         {/* A textarea so a long name wraps on a phone instead of being cut
-            off; Enter and pasted line breaks are kept out. */}
+            off; pasted line breaks are kept out. Enter goes on to the first
+            part, and makes one when there are none (the editor's field
+            navigation takes Enter otherwise). */}
         <AutoTextarea
+          ref={nameRef}
           className="song__name"
+          data-nav="line"
           value={song.name}
-          placeholder="Song name"
+          placeholder={fresh ? 'Song name, or press Enter again to finish the set' : 'Song name'}
           aria-label={number ? `Song ${number} name` : 'Song name'}
           autoFocus={autoFocus}
-          enterKeyHint="done"
-          onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
-          onChange={(e) =>
+          enterKeyHint="next"
+          // Fresh only while the caret is still in the new, empty name.
+          onBlur={() => fresh && onSettle?.()}
+          onKeyDown={(e) => {
+            if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || composing(e)) return
+            if (fresh && e.currentTarget.value === '') {
+              if (e.key === 'Enter' || e.key === 'Escape' || (e.key === 'Backspace' && !e.repeat)) {
+                e.preventDefault()
+                if (!e.repeat) onDiscard?.(e.key === 'Enter' ? 'leave' : 'back')
+                return
+              }
+            }
+            if (e.key !== 'Enter' || collapsed || song.parts.length > 0) return
+            e.preventDefault()
+            addBlock(0)
+          }}
+          onChange={(e) => {
+            if (fresh) onSettle?.()
             dispatch({
               type: 'updateSong',
               songId: song.id,
               patch: { name: e.target.value.replace(/\s*\n\s*/g, ' ') },
             })
-          }
+          }}
         />
         <div className="song__key">
           <Combobox
@@ -179,7 +255,7 @@ export default function SongCard({
       ) : (
         <div className="song__body">
           {song.parts.length > 0 && (
-            <ol className="parts" aria-label={`Parts of ${name}`}>
+            <ol className="parts" aria-label={`Parts of ${name}`} ref={partsRef}>
               {song.parts.map((p, i) => (
                 <PartRow
                   key={p.id}
@@ -187,14 +263,19 @@ export default function SongCard({
                   index={i}
                   count={song.parts.length}
                   sortable={parts}
-                  autoFocus={p.id === added}
+                  autoFocus={p.id === added?.id ? added.focus : undefined}
+                  fresh={p.id === freshPart}
                   placeholder={
                     p.type === 'transition' && transitionHint ? `e.g. ${transitionHint}` : undefined
                   }
-                  onChange={(patch) =>
+                  onChange={(patch) => {
+                    if (p.id === freshPart) setFreshPart(null)
                     dispatch({ type: 'updatePart', songId: song.id, partId: p.id, patch })
-                  }
+                  }}
                   onRemove={() => removePart(p.id)}
+                  onEnter={(from, empty) => enterFrom(i, from, empty)}
+                  onDiscard={(then) => discard(i, then)}
+                  onSettle={() => setFreshPart((f) => (f === p.id ? null : f))}
                 />
               ))}
             </ol>
@@ -204,7 +285,7 @@ export default function SongCard({
             groups={PART_GROUPS}
             onPick={(type) => {
               const part = newPart(type)
-              setAdded(part.id)
+              setAdded({ id: part.id, focus: 'text' })
               dispatch({ type: 'addPart', songId: song.id, part })
             }}
           />

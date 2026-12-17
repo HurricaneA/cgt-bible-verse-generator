@@ -32,11 +32,23 @@ export default function CueRow({ cue, index, count, sortable, moveTo, autoFocus,
       <input
         ref={labelRef}
         className="cue__label"
+        data-nav="line"
+        enterKeyHint="next"
         value={cue.label}
         placeholder="Cue name"
         aria-label="Cue name"
         onChange={(e) => onChange({ label: e.target.value })}
       />
+      <AutoTextarea
+        className="cue__text"
+        data-nav="text"
+        enterKeyHint="next"
+        aria-label={`${cue.label.trim() || 'Cue'} notes`}
+        placeholder="e.g. Pads in F under the announcements"
+        value={cue.text}
+        onChange={(e) => onChange({ text: e.target.value })}
+      />
+      {/* After the notes, as it sits on a wide screen: Tab goes name, notes, options. */}
       <div className="cue__menu">
         <Menu
           label={`Options for ${name}`}
@@ -59,13 +71,6 @@ export default function CueRow({ cue, index, count, sortable, moveTo, autoFocus,
           ]}
         />
       </div>
-      <AutoTextarea
-        className="cue__text"
-        aria-label={`${cue.label.trim() || 'Cue'} notes`}
-        placeholder="e.g. Pads in F under the announcements"
-        value={cue.text}
-        onChange={(e) => onChange({ text: e.target.value })}
-      />
     </div>
   )
 }

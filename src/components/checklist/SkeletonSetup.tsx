@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { IconArrowDown, IconArrowUp, IconFolderOpen, IconPlus, IconX } from '@tabler/icons-react'
 import { Button, IconButton } from '../../ui/Button'
-import { Stepper, ToggleChip } from '../../ui/controls'
+import { Segmented, Stepper, ToggleChip } from '../../ui/controls'
 import {
   MOMENTS,
   PARTS,
@@ -62,8 +62,9 @@ export default function SkeletonSetup({
     patch({ sets })
   }
 
+  const blank = draft.start === 'blank'
   const songs = draft.sets.reduce((n, s) => n + s.songs, 0)
-  const summary = [
+  const summary = blank ? '1 song to start' : [
     plural(songs, 'song') + (draft.sets.length > 1 ? ` in ${draft.sets.length} sets` : ''),
     draft.commitmentSongs ? plural(draft.commitmentSongs, 'commitment song') : '',
     draft.moments.length ? plural(draft.moments.length, 'service moment') : '',
@@ -78,8 +79,8 @@ export default function SkeletonSetup({
           Set up the checklist
         </h2>
         <p className="mdsetup__lede">
-          Choose the shape of Sunday’s service. You’ll get an empty checklist to fill in, and you
-          can still add, move or remove anything afterwards.
+          Start blank and add as you go, or from the usual shape of Sunday’s service. You can still
+          add, move or remove anything afterwards.
         </p>
         <div className="mdsetup__open">
           <Button
@@ -134,126 +135,149 @@ export default function SkeletonSetup({
       </div>
 
       <fieldset className="mdsetup__group">
-        <legend className="mdsetup__legend">Song sets</legend>
-        <p className="mdsetup__hint">
-          In service order. Add a set for anything sung apart from the main worship, like carols.
-        </p>
-        <ul className="setrows">
-          {draft.sets.map((s, i) => (
-            <li key={s.id} className="setrow">
-              <input
-                className="input setrow__title"
-                value={s.title}
-                placeholder="Set name"
-                aria-label={`Set ${i + 1} name`}
-                onChange={(e) => setSet(s.id, { title: e.target.value })}
-              />
-              <Stepper
-                label={`Songs in ${s.title.trim() || `set ${i + 1}`}`}
-                hideLabel
-                value={s.songs}
-                max={15}
-                onChange={(songs) => setSet(s.id, { songs })}
-              />
-              <div className="setrow__tools">
-                <IconButton
-                  label={`Move ${s.title.trim() || `set ${i + 1}`} up`}
-                  disabled={i === 0}
-                  onClick={() => moveSet(i, i - 1)}
-                >
-                  <IconArrowUp size={16} />
-                </IconButton>
-                <IconButton
-                  label={`Move ${s.title.trim() || `set ${i + 1}`} down`}
-                  disabled={i === draft.sets.length - 1}
-                  onClick={() => moveSet(i, i + 1)}
-                >
-                  <IconArrowDown size={16} />
-                </IconButton>
-                <IconButton
-                  label={`Remove ${s.title.trim() || `set ${i + 1}`}`}
-                  disabled={draft.sets.length === 1}
-                  onClick={() => patch({ sets: draft.sets.filter((x) => x.id !== s.id) })}
-                >
-                  <IconX size={16} />
-                </IconButton>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="addbtn"
-          leftSection={<IconPlus size={16} aria-hidden="true" />}
-          onClick={() => patch({ sets: [...draft.sets, { id: uid(), title: '', songs: 3 }] })}
-        >
-          Add a set
-        </Button>
-      </fieldset>
-
-      <fieldset className="mdsetup__group">
-        <legend className="mdsetup__legend">Commitment</legend>
-        <Stepper
-          label="Commitment songs"
-          value={draft.commitmentSongs}
-          max={5}
-          onChange={(commitmentSongs) => patch({ commitmentSongs })}
+        <legend className="mdsetup__legend">Start with</legend>
+        <Segmented<SkeletonTemplate['start']>
+          label="Start with"
+          value={draft.start}
+          onChange={(start) => patch({ start })}
+          options={[
+            { value: 'blank', label: 'Blank' },
+            { value: 'shape', label: 'The usual shape' },
+          ]}
         />
-      </fieldset>
-
-      <fieldset className="mdsetup__group">
-        <legend className="mdsetup__legend">Each song starts with</legend>
-        <p className="mdsetup__hint">Blocks you fill in most weeks. Anything else is one tap away.</p>
-        <div className="chips">
-          {PART_ORDER.map((t) => (
-            <ToggleChip
-              key={t}
-              pressed={draft.songParts.includes(t)}
-              onChange={(on) => patch({ songParts: toggle<PartType>(draft.songParts, t, on, PART_ORDER) })}
-            >
-              {PARTS[t].longLabel ?? PARTS[t].label}
-            </ToggleChip>
-          ))}
-        </div>
-      </fieldset>
-
-      {draft.commitmentSongs > 0 && (
-        <fieldset className="mdsetup__group">
-          <legend className="mdsetup__legend">Commitment songs start with</legend>
-          <div className="chips">
-            {PART_ORDER.map((t) => (
-              <ToggleChip
-                key={t}
-                pressed={draft.commitmentParts.includes(t)}
-                onChange={(on) =>
-                  patch({ commitmentParts: toggle<PartType>(draft.commitmentParts, t, on, PART_ORDER) })
-                }
-              >
-                {PARTS[t].longLabel ?? PARTS[t].label}
-              </ToggleChip>
-            ))}
-          </div>
-        </fieldset>
-      )}
-
-      <fieldset className="mdsetup__group">
-        <legend className="mdsetup__legend">Service moments</legend>
-        <p className="mdsetup__hint">
-          Announcement and Mingle time follow the worship songs. The Closer comes last.
+        <p className="mdsetup__hint mdsetup__hint--after">
+          {blank
+            ? 'One song. Type its name, then press Enter to add its parts as you go.'
+            : 'Your sets, songs and blocks, laid out ready to fill in. Remembered for next week.'}
         </p>
-        <div className="chips">
-          {MOMENTS.map((m) => (
-            <ToggleChip
-              key={m}
-              pressed={draft.moments.includes(m)}
-              onChange={(on) => patch({ moments: toggle(draft.moments, m, on, MOMENTS) })}
-            >
-              {m}
-            </ToggleChip>
-          ))}
-        </div>
       </fieldset>
+
+      {!blank && (
+        <>
+          <fieldset className="mdsetup__group">
+            <legend className="mdsetup__legend">Song sets</legend>
+            <p className="mdsetup__hint">
+              In service order. Add a set for anything sung apart from the main worship, like carols.
+            </p>
+            <ul className="setrows">
+              {draft.sets.map((s, i) => (
+                <li key={s.id} className="setrow">
+                  <input
+                    className="input setrow__title"
+                    value={s.title}
+                    placeholder="Set name"
+                    aria-label={`Set ${i + 1} name`}
+                    onChange={(e) => setSet(s.id, { title: e.target.value })}
+                  />
+                  <Stepper
+                    label={`Songs in ${s.title.trim() || `set ${i + 1}`}`}
+                    hideLabel
+                    value={s.songs}
+                    max={15}
+                    onChange={(songs) => setSet(s.id, { songs })}
+                  />
+                  <div className="setrow__tools">
+                    <IconButton
+                      label={`Move ${s.title.trim() || `set ${i + 1}`} up`}
+                      disabled={i === 0}
+                      onClick={() => moveSet(i, i - 1)}
+                    >
+                      <IconArrowUp size={16} />
+                    </IconButton>
+                    <IconButton
+                      label={`Move ${s.title.trim() || `set ${i + 1}`} down`}
+                      disabled={i === draft.sets.length - 1}
+                      onClick={() => moveSet(i, i + 1)}
+                    >
+                      <IconArrowDown size={16} />
+                    </IconButton>
+                    <IconButton
+                      label={`Remove ${s.title.trim() || `set ${i + 1}`}`}
+                      disabled={draft.sets.length === 1}
+                      onClick={() => patch({ sets: draft.sets.filter((x) => x.id !== s.id) })}
+                    >
+                      <IconX size={16} />
+                    </IconButton>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="addbtn"
+              leftSection={<IconPlus size={16} aria-hidden="true" />}
+              onClick={() => patch({ sets: [...draft.sets, { id: uid(), title: '', songs: 3 }] })}
+            >
+              Add a set
+            </Button>
+          </fieldset>
+
+          <fieldset className="mdsetup__group">
+            <legend className="mdsetup__legend">Commitment</legend>
+            <Stepper
+              label="Commitment songs"
+              value={draft.commitmentSongs}
+              max={5}
+              onChange={(commitmentSongs) => patch({ commitmentSongs })}
+            />
+          </fieldset>
+
+          <fieldset className="mdsetup__group">
+            <legend className="mdsetup__legend">Each song starts with</legend>
+            <p className="mdsetup__hint">Blocks you fill in most weeks. Anything else is one tap away.</p>
+            <div className="chips">
+              {PART_ORDER.map((t) => (
+                <ToggleChip
+                  key={t}
+                  pressed={draft.songParts.includes(t)}
+                  onChange={(on) => patch({ songParts: toggle<PartType>(draft.songParts, t, on, PART_ORDER) })}
+                >
+                  {PARTS[t].longLabel ?? PARTS[t].label}
+                </ToggleChip>
+              ))}
+            </div>
+          </fieldset>
+
+          {draft.commitmentSongs > 0 && (
+            <fieldset className="mdsetup__group">
+              <legend className="mdsetup__legend">Commitment songs start with</legend>
+              <div className="chips">
+                {PART_ORDER.map((t) => (
+                  <ToggleChip
+                    key={t}
+                    pressed={draft.commitmentParts.includes(t)}
+                    onChange={(on) =>
+                      patch({ commitmentParts: toggle<PartType>(draft.commitmentParts, t, on, PART_ORDER) })
+                    }
+                  >
+                    {PARTS[t].longLabel ?? PARTS[t].label}
+                  </ToggleChip>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          <fieldset className="mdsetup__group">
+            <legend className="mdsetup__legend">Service moments</legend>
+            <p className="mdsetup__hint">
+              Announcement and Mingle time follow the worship songs. The Closer comes last.
+            </p>
+            <div className="chips">
+              {MOMENTS.map((m) => (
+                <ToggleChip
+                  key={m}
+                  pressed={draft.moments.includes(m)}
+                  onChange={(on) => patch({ moments: toggle(draft.moments, m, on, MOMENTS) })}
+                >
+                  {m}
+                </ToggleChip>
+              ))}
+            </div>
+          </fieldset>
+
+        </>
+      )}
 
       <div className="mdsetup__actions">
         <Button

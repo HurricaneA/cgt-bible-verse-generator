@@ -137,6 +137,15 @@ export function newPart(type: PartType): Part {
   return part
 }
 
+/** The patch that turns a part into another type, dropping what no longer applies. */
+export function retype(part: Part, type: PartType): Partial<Omit<Part, 'id'>> {
+  return {
+    type,
+    ending: type === 'ending' ? (part.ending ?? 'crash') : undefined,
+    remember: type === 'note' ? part.remember : undefined,
+  }
+}
+
 export function newSong(parts: PartType[] = []): Song {
   return { kind: 'song', id: uid(), name: '', key: '', parts: parts.map(newPart) }
 }
@@ -194,6 +203,8 @@ export interface SkeletonSet {
  * week, so only the structure is kept, never the names or notes.
  */
 export interface SkeletonTemplate {
+  /** Blank: one song, parts added as you go. Shape: the sets and blocks below. */
+  start: 'blank' | 'shape'
   church: string
   sets: SkeletonSet[]
   commitmentSongs: number
@@ -203,6 +214,7 @@ export interface SkeletonTemplate {
 }
 
 export const DEFAULT_TEMPLATE: SkeletonTemplate = {
+  start: 'blank',
   church: '',
   sets: [{ id: 'worship', title: 'Worship', songs: 4 }],
   commitmentSongs: 1,
@@ -247,6 +259,13 @@ export function buildSkeleton(
   }
 
   return { id: uid(), date: meta.date, title: meta.title.trim(), church: t.church.trim(), sets }
+}
+
+/** The bare minimum: one set holding one song with no parts yet. */
+export function buildBlank(church: string, meta: { date: string; title: string }): Checklist {
+  const set = newSet('Worship')
+  set.items.push(newSong())
+  return { id: uid(), date: meta.date, title: meta.title.trim(), church: church.trim(), sets: [set] }
 }
 
 /* ---- derived helpers ----------------------------------------------------- */

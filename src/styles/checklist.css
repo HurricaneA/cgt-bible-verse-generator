@@ -25,6 +25,15 @@
   align-items: start;
 }
 
+/* Preview and export is its own panel: what goes to the band, set apart
+   from the editing. A second neutral layer, framed, at every size. */
+.md__preview {
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
 /* Wide: edit on the left, the real export alongside, kept in view. */
 @media (min-width: 64rem) {
   .md__layout {
@@ -36,10 +45,9 @@
     top: 4.75rem;
     max-height: calc(100dvh - 6rem);
     overflow-y: auto;
-    /* Room for focus rings inside the scroller. */
-    padding: 3px 4px 4px;
-    margin: -3px -4px 0;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
   }
 }
 
@@ -136,10 +144,12 @@
 
 .filebar__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: 'doc actions more';
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'doc more'
+    'actions actions';
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4) var(--space-3);
   padding: var(--space-4);
 }
 
@@ -237,8 +247,16 @@
   text-decoration-thickness: 2px;
 }
 
+/* New and Open bring a checklist in; Save and Export send it out. */
 .filebar__actions {
   grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+}
+
+.filebar__group {
   display: flex;
   gap: var(--space-2);
 }
@@ -247,12 +265,12 @@
   font-weight: 650;
 }
 
-.filebar .filebar__btn--open {
+.filebar .filebar__btn--quiet {
   background: var(--brand-raised);
   border-color: var(--brand-line);
   color: var(--on-brand);
 }
-.filebar .filebar__btn--open:hover:not(:disabled) {
+.filebar .filebar__btn--quiet:hover:not(:disabled) {
   background: var(--brand-raised-hover);
   border-color: var(--brand-line);
 }
@@ -296,13 +314,9 @@
   color: var(--ink);
 }
 
-/* Narrow: name and menu on top, the three actions sharing the row below. */
-@container filebar (max-width: 36rem) {
+/* Narrow: each pair becomes a row of two equal buttons, in then out. */
+@container filebar (max-width: 30rem) {
   .filebar__inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'doc more'
-      'actions actions';
     gap: var(--space-4) var(--space-2);
     padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   }
@@ -311,8 +325,18 @@
     font-size: var(--text-md);
   }
 
-  .filebar__actions > .btn {
-    flex: 1 1 0;
+  .filebar__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .filebar__group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filebar__group > .btn {
     min-width: 0;
     padding-inline: var(--space-2);
   }
@@ -327,9 +351,44 @@
 .mdmeta__toolbar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1) var(--space-2);
   /* Ghost buttons: align their text, not their hit area, with the fields. */
   margin-inline-start: calc(var(--space-3) * -1);
+}
+
+/* The editor's keys. Only where there's a keyboard: a phone has no Tab,
+   arrows or ⌥, and the row would just push the songs down. */
+.mdkeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+/* Reads as part of the toolbar above it. */
+.mdmeta__toolbar + .mdkeys {
+  margin-top: calc(var(--space-3) * -1);
+}
+
+.mdkeys li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+}
+
+.mdkeys li .kbd:last-of-type {
+  margin-inline-end: 0.1875rem;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .mdkeys {
+    display: none;
+  }
 }
 
 /* ---- set ---------------------------------------------------------------- */
@@ -573,7 +632,7 @@
 
 .part {
   display: grid;
-  grid-template-columns: 1.75rem 7.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 1.75rem 8.75rem minmax(0, 1fr) auto;
   grid-template-areas: 'handle label body menu';
   align-items: start;
   column-gap: var(--space-2);
@@ -599,15 +658,45 @@
   grid-area: handle;
 }
 
-.part__label {
+/* The part's type: reads as its label, and is a picker you can type into.
+   Quiet until hovered or focused, so a column of blocks still scans as
+   labels and notes rather than a wall of inputs. */
+.part__type {
   grid-area: label;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 2.5rem;
+  min-width: 0;
+}
+
+.part__picker .input {
+  padding-inline: var(--space-2) var(--space-8);
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--ink);
+  background: transparent;
+  border-color: transparent;
+  text-overflow: ellipsis;
+}
+
+.part__picker .input::placeholder {
+  font-weight: 500;
+}
+
+.part__picker .input:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+
+.part__picker .input:focus {
+  background: var(--bg);
+  border-color: var(--border-strong);
+}
+
+.part__picker .combobox__caret {
+  right: var(--space-2);
+}
+
+/* Wider than the label column, so "Between songs" and its check fit. */
+.part__picker .combobox__list {
+  right: auto;
+  min-width: 12rem;
 }
 
 .part__menu {
@@ -637,7 +726,7 @@
   border-top-color: transparent;
 }
 
-.part[data-remember] .part__label {
+.part[data-remember] .part__picker .input:not(:focus) {
   color: var(--accent-ink);
 }
 
@@ -799,6 +888,11 @@
   max-width: 60ch;
 }
 
+/* Under its control rather than its legend. */
+.mdsetup__hint--after {
+  margin-top: 0;
+}
+
 .mdsetup__group > .addbtn {
   margin-inline-start: calc(var(--space-3) * -1);
 }
@@ -855,7 +949,22 @@
 }
 
 .mdpreview__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-lg);
+}
+
+/* The Export button's mark and colour: that button leads here. */
+.mdpreview__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--apricot);
+  color: var(--apricot-ink);
 }
 
 .mdpreview__detail {
@@ -867,8 +976,7 @@
 .mdpreview__stage {
   padding: var(--space-4);
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 
 .mdpreview__pages {
@@ -905,8 +1013,7 @@
 }
 
 /* Export in the file bar points here on a wide screen. */
-.mdpreview__actions[data-attention] {
-  border-radius: var(--radius-md);
+.md__preview[data-attention] {
   animation: attention 0.9s var(--ease-out-quart);
 }
 
@@ -915,18 +1022,18 @@
     box-shadow: 0 0 0 0 var(--apricot);
   }
   30% {
-    box-shadow: 0 0 0 6px var(--apricot);
+    box-shadow: 0 0 0 4px var(--apricot);
   }
   to {
-    box-shadow: 0 0 0 12px transparent;
+    box-shadow: 0 0 0 10px transparent;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mdpreview__actions[data-attention] {
+  .md__preview[data-attention] {
     animation: none;
     outline: 3px solid var(--apricot);
-    outline-offset: 4px;
+    outline-offset: 3px;
   }
 }
 
@@ -1004,6 +1111,10 @@
 
   .setrow__title {
     grid-column: 1 / -1;
+  }
+
+  .md__preview {
+    padding: var(--space-4) var(--space-3);
   }
 
   .mdpreview__stage {

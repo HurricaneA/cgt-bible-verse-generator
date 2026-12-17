@@ -4,6 +4,7 @@ import {
   IconArrowUpRight,
   IconBrowserCheck,
   IconCircleCheck,
+  IconCopy,
   IconDeviceFloppy,
   IconFilePlus,
   IconFileText,
@@ -14,6 +15,7 @@ import {
 import { Button } from '../../ui/Button'
 import { Menu, type MenuEntry } from '../../ui/Menu'
 import { announce } from '../../ui/announce'
+import { isMac } from '../../ui/platform'
 import type { FileStatus } from '../../hooks/useFileLink'
 
 interface Props {
@@ -24,6 +26,7 @@ interface Props {
   canWriteFiles: boolean
   opening: boolean
   saving: boolean
+  onNew: () => void
   onOpen: () => void
   onSave: () => void
   onSaveAs: () => void
@@ -33,7 +36,7 @@ interface Props {
   onUnlink: () => void
 }
 
-const mod = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'
+const mod = isMac ? '⌘' : 'Ctrl+'
 
 interface StatusView {
   tone: 'quiet' | 'busy' | 'ok' | 'warn' | 'bad'
@@ -100,7 +103,7 @@ export default function FileBar(p: Props) {
   }, [p.status])
 
   const menu: MenuEntry[] = [
-    { label: 'Save as a new file…', icon: <IconFilePlus size={16} />, onSelect: p.onSaveAs },
+    { label: 'Save as a new file…', icon: <IconCopy size={16} />, onSelect: p.onSaveAs },
   ]
   if (p.name) {
     menu.push({ label: 'Stop saving to this file', icon: <IconUnlink size={16} />, onSelect: p.onUnlink })
@@ -129,33 +132,46 @@ export default function FileBar(p: Props) {
           </div>
         </div>
 
+        {/* Bringing a checklist in on one side, sending it out on the other. */}
         <div className="filebar__actions">
-          <Button
-            className="filebar__btn filebar__btn--open"
-            loading={p.opening}
-            leftSection={<IconFolderOpen size={18} aria-hidden="true" />}
-            title={`Open a checklist (${mod}O)`}
-            onClick={p.onOpen}
-          >
-            Open
-          </Button>
-          <Button
-            className="filebar__btn filebar__btn--save"
-            loading={p.saving}
-            leftSection={<IconDeviceFloppy size={18} aria-hidden="true" />}
-            title={`Save (${mod}S)`}
-            onClick={p.onSave}
-          >
-            Save
-          </Button>
-          <Button
-            className="filebar__btn filebar__btn--export"
-            leftSection={<IconArrowUpRight size={18} aria-hidden="true" />}
-            title="PDF, images or WhatsApp text for the band"
-            onClick={p.onExport}
-          >
-            Export
-          </Button>
+          <div className="filebar__group">
+            <Button
+              className="filebar__btn filebar__btn--quiet"
+              leftSection={<IconFilePlus size={18} aria-hidden="true" />}
+              title="Start next week’s checklist from your usual service shape"
+              onClick={p.onNew}
+            >
+              New
+            </Button>
+            <Button
+              className="filebar__btn filebar__btn--quiet"
+              loading={p.opening}
+              leftSection={<IconFolderOpen size={18} aria-hidden="true" />}
+              title={`Open a checklist (${mod}O)`}
+              onClick={p.onOpen}
+            >
+              Open
+            </Button>
+          </div>
+          <div className="filebar__group">
+            <Button
+              className="filebar__btn filebar__btn--save"
+              loading={p.saving}
+              leftSection={<IconDeviceFloppy size={18} aria-hidden="true" />}
+              title={`Save (${mod}S)`}
+              onClick={p.onSave}
+            >
+              Save
+            </Button>
+            <Button
+              className="filebar__btn filebar__btn--export"
+              leftSection={<IconArrowUpRight size={18} aria-hidden="true" />}
+              title="PDF, images or WhatsApp text for the band"
+              onClick={p.onExport}
+            >
+              Export
+            </Button>
+          </div>
         </div>
 
         {p.canWriteFiles && (

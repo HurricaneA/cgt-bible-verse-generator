@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { IconBrandWhatsapp, IconDownload, IconShare } from '@tabler/icons-react'
+import { IconArrowUpRight, IconBrandWhatsapp, IconDownload, IconShare } from '@tabler/icons-react'
 import { Button } from '../../ui/Button'
 import { Segmented, Skeleton } from '../../ui/controls'
 import { useToast } from '../../ui/Toast'
@@ -148,7 +148,13 @@ export default function ExportPanel({ checklist, visible }: Props) {
   return (
     <div className="mdpreview">
       <div className="mdpreview__head">
-        <h2 className="mdpreview__title">Preview and export</h2>
+        <h2 className="mdpreview__title">
+          {/* Same mark as Export in the file bar: that button leads here. */}
+          <span className="mdpreview__tile" aria-hidden="true">
+            <IconArrowUpRight size={18} />
+          </span>
+          Preview and export
+        </h2>
         <Segmented label="Export format" value={format} onChange={setFormat} options={FORMATS} size="sm" />
         <p className="mdpreview__detail">{DETAIL[format]}</p>
       </div>

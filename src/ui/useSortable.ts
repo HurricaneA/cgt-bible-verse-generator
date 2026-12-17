@@ -30,11 +30,11 @@ const EDGE = 96 // px from the viewport edge where auto-scroll starts
 const MAX_SPEED = 16 // px per frame at the very edge
 
 /**
- * Reorder a vertical list by dragging a handle (mouse or touch) or by pressing
- * ↑/↓ on it. During a drag nothing re-renders: the dragged row and its
- * neighbours are moved with transforms, and the order is committed once, on
- * release. The handle needs `touch-action: none`; the rest of the row keeps
- * normal scrolling.
+ * Reorder a vertical list by dragging a handle (mouse or touch), by pressing
+ * ↑/↓ on the handle, or ⌥/Alt+↑/↓ anywhere in the row. During a drag nothing
+ * re-renders: the dragged row and its neighbours are moved with transforms,
+ * and the order is committed once, on release. The handle needs
+ * `touch-action: none`; the rest of the row keeps normal scrolling.
  */
 export function useSortable({ ids, onMove, describe }: Options) {
   const items = useRef(new Map<string, HTMLElement>())
@@ -42,18 +42,23 @@ export function useSortable({ ids, onMove, describe }: Options) {
   const refCache = useRef(
     new Map<string, { item: (el: HTMLElement | null) => void; handle: (el: HTMLElement | null) => void }>(),
   )
-  const focusAfter = useRef<string | null>(null)
+  const focusAfter = useRef<{ el: HTMLElement; sel: [number, number] | null } | null>(null)
   const drag = useRef<Drag | null>(null)
   const latest = useRef({ ids, onMove, describe })
   latest.current = { ids, onMove, describe }
 
   // A keyed row that React physically moves can lose focus on the way; put it
-  // back on the handle the user was holding.
+  // back where it was (a field keeps its caret), and keep the row in view.
   useLayoutEffect(() => {
-    const id = focusAfter.current
-    if (!id) return
+    const f = focusAfter.current
+    if (!f) return
     focusAfter.current = null
-    handles.current.get(id)?.focus()
+    if (!f.el.isConnected) return
+    if (document.activeElement !== f.el) {
+      f.el.focus({ preventScroll: true })
+      if (f.sel) (f.el as HTMLInputElement).setSelectionRange(...f.sel)
+    }
+    f.el.scrollIntoView({ block: 'nearest' })
   })
 
   useEffect(() => () => end(false), [])
@@ -79,7 +84,19 @@ export function useSortable({ ids, onMove, describe }: Options) {
       announce(`${describe(id)} is already ${to < 0 ? 'first' : 'last'}`)
       return
     }
-    focusAfter.current = id
+    // Whatever had focus in the row keeps it: a field, the menu button that
+    // chose "Move up", or the handle itself. Otherwise, the handle.
+    const active = document.activeElement
+    const el =
+      active instanceof HTMLElement && items.current.get(id)?.contains(active)
+        ? active
+        : handles.current.get(id)
+    if (el) {
+      const field = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+      const sel: [number, number] | null =
+        field && el.selectionStart !== null ? [el.selectionStart, el.selectionEnd ?? el.selectionStart] : null
+      focusAfter.current = { el, sel }
+    }
     onMove(from, to)
     announce(`${describe(id)} moved to position ${to + 1} of ${ids.length}`)
   }
@@ -199,7 +216,18 @@ export function useSortable({ ids, onMove, describe }: Options) {
   }
 
   function itemProps(id: string) {
-    return { ref: refs(id).item }
+    return {
+      ref: refs(id).item,
+      // ⌥/Alt+↑/↓ moves the row being edited, as it moves a line in a code
+      // editor. Nested lists: the innermost row takes it. A control that uses
+      // the keys itself (a picker opening) has already prevented them.
+      onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+        if (e.defaultPrevented || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+        e.preventDefault()
+        moveBy(id, e.key === 'ArrowUp' ? -1 : 1)
+      },
+    }
   }
 
   function handleProps(id: string) {

@@ -5,6 +5,8 @@ dist/
 .claude/skills/impeccable/
 .github/skills/impeccable/
 .github/hooks/impeccable.json
+.claude/agents/impeccable-*.md
+.github/agents/impeccable-*.agent.md
 
 # Claude Code machine-local settings (wires up the impeccable hook)
 .claude/settings.local.json

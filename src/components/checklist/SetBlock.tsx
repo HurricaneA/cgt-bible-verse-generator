@@ -1,9 +1,10 @@
-import { useState, type Dispatch } from 'react'
+import { useRef, useState, type Dispatch } from 'react'
 import { IconArrowDown, IconArrowUp, IconArrowsExchange, IconPlus, IconTrash } from '@tabler/icons-react'
 import { Button } from '../../ui/Button'
 import { Menu, type MenuEntry } from '../../ui/Menu'
 import { useToast } from '../../ui/Toast'
 import { useSortable } from '../../ui/useSortable'
+import { focusField, navFields } from '../../ui/fieldNav'
 import SongCard from './SongCard'
 import CueRow from './CueRow'
 import AddTray from './AddTray'
@@ -28,6 +29,8 @@ interface Props {
   /** What a new song starts with, from the skeleton template. */
   songParts: PartType[]
   dispatch: Dispatch<Action>
+  /** Done with this set from the keyboard: the next set, or "Add a set". */
+  onLeave: () => void
 }
 
 const itemName = (item: Item) =>
@@ -35,9 +38,13 @@ const itemName = (item: Item) =>
 
 const CUE_OPTIONS = [...CUE_PRESETS, 'Other'].map((c) => ({ value: c, label: c }))
 
-export default function SetBlock({ checklist, set, index, songParts, dispatch }: Props) {
+export default function SetBlock({ checklist, set, index, songParts, dispatch, onLeave }: Props) {
   const toast = useToast()
   const [added, setAdded] = useState<string | null>(null)
+  // The song a double Enter just made, until its name is typed or left.
+  const [freshSong, setFreshSong] = useState<string | null>(null)
+  const listRef = useRef<HTMLOListElement>(null)
+  const addSongRef = useRef<HTMLButtonElement>(null)
   const title = set.title.trim() || 'Untitled set'
   const numbers = songNumbers(set)
   const songCount = set.items.filter((i) => i.kind === 'song').length
@@ -70,6 +77,37 @@ export default function SetBlock({ checklist, set, index, songParts, dispatch }:
     })
   }
 
+  /**
+   * Done with song `i` from the keyboard (Enter on an empty block): the next
+   * song or cue in the running order, or at the end of the set a new song.
+   */
+  function leave(i: number) {
+    const next = listRef.current?.children[i + 1]
+    const field = next ? navFields(next)[0] : undefined
+    if (field) return focusField(field, 'end')
+    const song = newSong(songParts)
+    setFreshSong(song.id)
+    add(song)
+  }
+
+  /** Takes an unnamed song that Enter made back out. */
+  function discardSong(i: number, then: 'leave' | 'back') {
+    const item = set.items[i]
+    if (!item) return
+    if (then === 'leave') onLeave()
+    else {
+      // Back to the end of the song before.
+      const prev = listRef.current?.children[i - 1]
+      const fields = prev ? navFields(prev) : []
+      const field = fields[fields.length - 1]
+      if (field) focusField(field, 'end')
+      else addSongRef.current?.focus()
+    }
+    setFreshSong(null)
+    // Nothing was typed into it, so no Undo.
+    dispatch({ type: 'removeItem', itemId: item.id })
+  }
+
   function add(item: Item) {
     setAdded(item.id)
     dispatch({ type: 'addItem', setId: set.id, item })
@@ -82,6 +120,12 @@ export default function SetBlock({ checklist, set, index, songParts, dispatch }:
       onSelect: () => {
         dispatch({ type: 'moveItemToSet', itemId: item.id, toSetId: s.id })
         toast('info', `Moved ${itemName(item)} to ${s.title.trim() || 'Untitled set'}`)
+        // It mounts afresh in the other set; follow it there, to its options.
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLElement>(`.mdset__item[data-id="${item.id}"] [aria-haspopup="menu"]`)
+            ?.focus(),
+        )
       },
     }))
 
@@ -93,6 +137,8 @@ export default function SetBlock({ checklist, set, index, songParts, dispatch }:
       <div className="mdset__head">
         <input
           className="mdset__title"
+          data-nav="line"
+          enterKeyHint="next"
           value={set.title}
           placeholder="Set name, e.g. Carols"
           aria-label="Set name"
@@ -123,9 +169,9 @@ export default function SetBlock({ checklist, set, index, songParts, dispatch }:
       </div>
 
       {set.items.length > 0 && (
-        <ol className="mdset__items">
+        <ol className="mdset__items" ref={listRef}>
           {set.items.map((item, i) => (
-            <li key={item.id} className="mdset__item" {...items.itemProps(item.id)}>
+            <li key={item.id} className="mdset__item" data-id={item.id} {...items.itemProps(item.id)}>
               {item.kind === 'song' ? (
                 <SongCard
                   song={item}
@@ -146,6 +192,10 @@ export default function SetBlock({ checklist, set, index, songParts, dispatch }:
                     dispatch({ type: 'addItem', setId: set.id, item: copy, index: i + 1 })
                   }}
                   onRemove={() => removeItem(item)}
+                  onLeave={() => leave(i)}
+                  fresh={item.id === freshSong}
+                  onDiscard={(then) => discardSong(i, then)}
+                  onSettle={() => setFreshSong((f) => (f === item.id ? null : f))}
                 />
               ) : (
                 <CueRow
@@ -166,6 +216,7 @@ export default function SetBlock({ checklist, set, index, songParts, dispatch }:
 
       <div className="mdset__foot">
         <Button
+          ref={addSongRef}
           size="sm"
           variant="ghost"
           className="addbtn"

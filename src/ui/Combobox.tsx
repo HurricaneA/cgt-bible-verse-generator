@@ -6,6 +6,8 @@ export interface Option {
   label: string
   /** Optional trailing detail, e.g. the English book name. */
   sub?: string
+  /** More words it can be found by, not shown. */
+  keywords?: string
 }
 
 interface Props {
@@ -24,6 +26,16 @@ interface Props {
   optionClassName?: string
   /** Keep the label for assistive tech only, when the context already names it. */
   hideLabel?: boolean
+  /** Extra class on the outer field, for a variant. */
+  className?: string
+  /** Options that start with what's typed, or have a word that does, come first. */
+  preferPrefix?: boolean
+  /** Tab takes the highlighted option, as a select does, then moves on. */
+  commitOnTab?: boolean
+  /** Sees each key first; preventDefault() keeps the built-in handling out. */
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void
+  /** A choice was made from the list, and how. */
+  onCommit?: (via: 'enter' | 'tab' | 'click') => void
 }
 
 /**
@@ -44,6 +56,11 @@ export function Combobox({
   loading,
   optionClassName,
   hideLabel,
+  className,
+  preferPrefix,
+  commitOnTab,
+  onKeyDown: onKeyDownProp,
+  onCommit,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -63,10 +80,23 @@ export function Combobox({
   const filtered = useMemo(() => {
     if (!open || !query.trim()) return options
     const q = query.trim().toLowerCase()
-    return options.filter(
-      (o) => o.label.toLowerCase().includes(q) || o.sub?.toLowerCase().includes(q),
+    const found = options.filter(
+      (o) =>
+        o.label.toLowerCase().includes(q) ||
+        o.sub?.toLowerCase().includes(q) ||
+        o.keywords?.toLowerCase().includes(q),
     )
-  }, [options, query, open])
+    if (!preferPrefix) return found
+    // "ch" → Chorus, Chords, then Pre-chorus. The sort is stable, so each
+    // rank keeps the list's own order.
+    const rank = (o: Option) => {
+      const label = o.label.toLowerCase()
+      if (label.startsWith(q)) return 0
+      const words = [label, o.sub ?? '', o.keywords ?? ''].join(' ').toLowerCase()
+      return words.split(/[\s-]+/).some((w) => w.startsWith(q)) ? 1 : 2
+    }
+    return found.map((o) => [rank(o), o] as const).sort((a, b) => a[0] - b[0]).map(([, o]) => o)
+  }, [options, query, open, preferPrefix])
 
   // Keep the active option in view as the user arrows through.
   useEffect(() => {
@@ -97,13 +127,17 @@ export function Combobox({
     setQuery('')
   }
 
-  function commit(option: Option) {
+  function commit(option: Option, via: 'enter' | 'tab' | 'click') {
     onChange(option.value)
     close()
-    inputRef.current?.focus()
+    // Tab moves on by itself; the others stay here unless onCommit moves on.
+    if (via !== 'tab') inputRef.current?.focus()
+    onCommit?.(via)
   }
 
-  function onKeyDown(e: React.KeyboardEvent) {
+  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    onKeyDownProp?.(e)
+    if (e.defaultPrevented) return
     switch (e.key) {
       case 'ArrowDown':
       case 'ArrowUp': {
@@ -132,7 +166,7 @@ export function Combobox({
       case 'Enter':
         if (open && filtered[activeIndex]) {
           e.preventDefault()
-          commit(filtered[activeIndex])
+          commit(filtered[activeIndex], 'enter')
         }
         break
       case 'Escape':
@@ -142,7 +176,9 @@ export function Combobox({
         }
         break
       case 'Tab':
-        if (open) close()
+        if (open && commitOnTab && !e.shiftKey && filtered[activeIndex])
+          commit(filtered[activeIndex], 'tab')
+        else if (open) close()
         break
     }
   }
@@ -154,7 +190,7 @@ export function Combobox({
     [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined
 
   return (
-    <div className="field">
+    <div className={className ? `field ${className}` : 'field'}>
       <label className={hideLabel ? 'visually-hidden' : 'field__label'} htmlFor={id}>
         {label}
       </label>
@@ -187,6 +223,8 @@ export function Combobox({
               if (!open) setOpen(true)
             }}
             onKeyDown={onKeyDown}
+            // Typing replaces the shown choice rather than appending to it.
+            onFocus={(e) => searchable && e.currentTarget.select()}
             onClick={() => !disabled && !loading && setOpen((o) => !o)}
           />
           <span className="combobox__caret" aria-hidden="true">
@@ -211,7 +249,7 @@ export function Combobox({
                   data-active={i === activeIndex}
                   className={`combobox__option ${optionClassName ?? ''}`}
                   onPointerMove={() => setActiveIndex(i)}
-                  onClick={() => commit(o)}
+                  onClick={() => commit(o, 'click')}
                 >
                   <span>{o.label}</span>
                   {isSelected ? (

@@ -4,11 +4,12 @@ import {
   IconLayoutList,
   IconListDetails,
   IconPlus,
-  IconRefresh,
 } from '@tabler/icons-react'
 import { Button } from '../../ui/Button'
 import { Segmented } from '../../ui/controls'
 import { useToast } from '../../ui/Toast'
+import { fieldNavKeyDown, focusField, navFields } from '../../ui/fieldNav'
+import { isMac } from '../../ui/platform'
 import { useChecklist } from '../../hooks/useChecklist'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { canWriteFiles, useFileLink, type FileHandle } from '../../hooks/useFileLink'
@@ -16,7 +17,7 @@ import SkeletonSetup from './SkeletonSetup'
 import SetBlock from './SetBlock'
 import ExportPanel from './ExportPanel'
 import FileBar from './FileBar'
-import { buildSkeleton, longDate, newSet, type Checklist } from '../../lib/checklist'
+import { buildBlank, buildSkeleton, longDate, newSet, type Checklist } from '../../lib/checklist'
 import {
   ChecklistFileError,
   OPEN_ACCEPT,
@@ -47,6 +48,8 @@ export default function ChecklistPage() {
   const toast = useToast()
   const topRef = useRef<HTMLDivElement>(null)
   const exportRef = useRef<HTMLElement>(null)
+  const editorRef = useRef<HTMLDivElement>(null)
+  const addSetRef = useRef<HTMLButtonElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const ids = { date: useId(), title: useId(), church: useId() }
 
@@ -144,13 +147,18 @@ export default function ChecklistPage() {
   /** Phone: switch to the export view. Wide: the panel is already on screen, so point at it. */
   function onExport() {
     if (!wide) return show('preview')
-    const actions = exportRef.current?.querySelector<HTMLElement>('.mdpreview__actions')
-    actions?.querySelector<HTMLButtonElement>('.btn')?.focus({ preventScroll: true })
-    actions?.scrollIntoView({ block: 'nearest' })
-    if (actions) {
-      actions.dataset.attention = ''
-      setTimeout(() => delete actions.dataset.attention, 900)
-    }
+    const panel = exportRef.current
+    if (!panel) return
+    const first = panel.querySelector<HTMLButtonElement>('.mdpreview__actions .btn')
+    first?.focus({ preventScroll: true })
+    first?.scrollIntoView({ block: 'nearest' })
+    panel.dataset.attention = ''
+    setTimeout(() => delete panel.dataset.attention, 900)
+  }
+
+  function onNew() {
+    setSetupOpen(true)
+    window.scrollTo({ top: 0 })
   }
 
   // ⌘/Ctrl+S saves, ⇧ for a new file; ⌘/Ctrl+O opens. Through a ref, so the
@@ -209,7 +217,10 @@ export default function ChecklistPage() {
             saveTemplate(tpl)
             // A new checklist isn't the old one's file.
             file.unlink()
-            dispatch({ type: 'replace', checklist: buildSkeleton(tpl, meta) })
+            dispatch({
+              type: 'replace',
+              checklist: tpl.start === 'blank' ? buildBlank(tpl.church, meta) : buildSkeleton(tpl, meta),
+            })
             setSetupOpen(false)
             setView('edit')
             // The Create button sits at the foot of a long form; start the new
@@ -244,7 +255,8 @@ export default function ChecklistPage() {
       )}
 
       <div className="md__layout" data-view={wide ? 'both' : view}>
-        <div className="md__editor">
+        {/* Enter and ↑/↓ move between the writing fields; see fieldNav. */}
+        <div className="md__editor" data-nav-scope onKeyDown={fieldNavKeyDown} ref={editorRef}>
           <div className="mdmeta">
             <FileBar
               name={file.name}
@@ -252,6 +264,7 @@ export default function ChecklistPage() {
               canWriteFiles={canWriteFiles}
               opening={opening}
               saving={saving}
+              onNew={onNew}
               onOpen={pickAndOpen}
               onSave={() => onSave(false)}
               onSaveAs={() => onSave(true)}
@@ -281,6 +294,8 @@ export default function ChecklistPage() {
                 <input
                   id={ids.title}
                   className="input"
+                  data-nav="line"
+                  enterKeyHint="next"
                   value={checklist.title}
                   placeholder="e.g. Christmas Sunday"
                   onChange={(e) => dispatch({ type: 'meta', patch: { title: e.target.value } })}
@@ -293,14 +308,16 @@ export default function ChecklistPage() {
                 <input
                   id={ids.church}
                   className="input"
+                  data-nav="line"
+                  enterKeyHint="next"
                   value={checklist.church}
                   placeholder="Printed at the top of the sheet"
                   onChange={(e) => setChurch(e.target.value)}
                 />
               </div>
             </div>
-            <div className="mdmeta__toolbar">
-              {songs.length > 0 && (
+            {songs.length > 0 && (
+              <div className="mdmeta__toolbar">
                 <Button
                   size="sm"
                   variant="ghost"
@@ -315,19 +332,9 @@ export default function ChecklistPage() {
                 >
                   {anyOpen ? 'Collapse all songs' : 'Expand all songs'}
                 </Button>
-              )}
-              <Button
-                size="sm"
-                variant="ghost"
-                leftSection={<IconRefresh size={16} aria-hidden="true" />}
-                onClick={() => {
-                  setSetupOpen(true)
-                  window.scrollTo({ top: 0 })
-                }}
-              >
-                New checklist
-              </Button>
-            </div>
+              </div>
+            )}
+            <KeyHints />
           </div>
 
           {checklist.sets.map((set, i) => (
@@ -336,13 +343,21 @@ export default function ChecklistPage() {
               checklist={checklist}
               set={set}
               index={i}
-              songParts={template.songParts}
+              songParts={template.start === 'blank' ? [] : template.songParts}
               dispatch={dispatch}
+              onLeave={() => {
+                // Out of set i: the next set's name, else "Add a set".
+                const next = editorRef.current?.querySelectorAll(':scope > .mdset')[i + 1]
+                const field = next ? navFields(next)[0] : undefined
+                if (field) focusField(field, 'end')
+                else addSetRef.current?.focus()
+              }}
             />
           ))}
 
           <div className="md__foot">
             <Button
+              ref={addSetRef}
               variant="secondary"
               leftSection={<IconPlus size={16} aria-hidden="true" />}
               onClick={() => dispatch({ type: 'addSet', set: newSet('') })}
@@ -366,5 +381,35 @@ export default function ChecklistPage() {
         </aside>
       </div>
     </div>
+  )
+}
+
+const K = (props: { children: string }) => <kbd className="kbd">{props.children}</kbd>
+
+/** The editor's keys, where there's a keyboard to press them on. */
+function KeyHints() {
+  return (
+    <ul className="mdkeys" aria-label="Keyboard shortcuts">
+      <li>
+        <K>Enter</K> next or new part
+      </li>
+      <li>
+        <K>Enter</K>
+        <K>Enter</K> next song
+      </li>
+      <li>
+        <K>{isMac ? '⇧' : 'Shift'}</K>
+        <K>Enter</K> line break
+      </li>
+      <li>
+        <K>↑</K>
+        <K>↓</K> fields
+      </li>
+      <li>
+        <K>{isMac ? '⌥' : 'Alt'}</K>
+        <K>↑</K>
+        <K>↓</K> move
+      </li>
+    </ul>
   )
 }
