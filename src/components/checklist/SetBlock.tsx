@@ -4,7 +4,7 @@ import { Button } from '../../ui/Button'
 import { Menu, type MenuEntry } from '../../ui/Menu'
 import { useToast } from '../../ui/Toast'
 import { useSortable } from '../../ui/useSortable'
-import { focusField, navFields } from '../../ui/fieldNav'
+import { composing, focusField, navFields } from '../../ui/fieldNav'
 import SongCard from './SongCard'
 import CueRow from './CueRow'
 import AddTray from './AddTray'
@@ -31,6 +31,8 @@ interface Props {
   dispatch: Dispatch<Action>
   /** Done with this set from the keyboard: the next set, or "Add a set". */
   onLeave: () => void
+  /** Just added: its name takes focus. */
+  autoFocus?: boolean
 }
 
 const itemName = (item: Item) =>
@@ -38,13 +40,21 @@ const itemName = (item: Item) =>
 
 const CUE_OPTIONS = [...CUE_PRESETS, 'Other'].map((c) => ({ value: c, label: c }))
 
-export default function SetBlock({ checklist, set, index, songParts, dispatch, onLeave }: Props) {
+export default function SetBlock({
+  checklist,
+  set,
+  index,
+  songParts,
+  dispatch,
+  onLeave,
+  autoFocus,
+}: Props) {
   const toast = useToast()
   const [added, setAdded] = useState<string | null>(null)
   // The song a double Enter just made, until its name is typed or left.
   const [freshSong, setFreshSong] = useState<string | null>(null)
   const listRef = useRef<HTMLOListElement>(null)
-  const addSongRef = useRef<HTMLButtonElement>(null)
+  const titleRef = useRef<HTMLInputElement>(null)
   const title = set.title.trim() || 'Untitled set'
   const numbers = songNumbers(set)
   const songCount = set.items.filter((i) => i.kind === 'song').length
@@ -90,18 +100,24 @@ export default function SetBlock({ checklist, set, index, songParts, dispatch, o
     add(song)
   }
 
+  /** A first song for an empty set, from Enter in its name. */
+  function startSet() {
+    const song = newSong(songParts)
+    setFreshSong(song.id)
+    add(song)
+  }
+
   /** Takes an unnamed song that Enter made back out. */
   function discardSong(i: number, then: 'leave' | 'back') {
     const item = set.items[i]
     if (!item) return
     if (then === 'leave') onLeave()
     else {
-      // Back to the end of the song before.
+      // Back to the end of the song before, or to the set's name.
       const prev = listRef.current?.children[i - 1]
       const fields = prev ? navFields(prev) : []
-      const field = fields[fields.length - 1]
+      const field = fields[fields.length - 1] ?? titleRef.current
       if (field) focusField(field, 'end')
-      else addSongRef.current?.focus()
     }
     setFreshSong(null)
     // Nothing was typed into it, so no Undo.
@@ -136,14 +152,24 @@ export default function SetBlock({ checklist, set, index, songParts, dispatch, o
     <section className="mdset" aria-label={title}>
       <div className="mdset__head">
         <input
+          ref={titleRef}
           className="mdset__title"
           data-nav="line"
           enterKeyHint="next"
+          autoFocus={autoFocus}
           value={set.title}
           placeholder="Set name, e.g. Carols"
           aria-label="Set name"
           size={Math.max(8, set.title.length + 1)}
           onChange={(e) => dispatch({ type: 'updateSet', setId: set.id, title: e.target.value })}
+          onKeyDown={(e) => {
+            // An empty set: Enter starts its first song. Otherwise the
+            // editor's field navigation steps into the set.
+            if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return
+            if (composing(e) || set.items.length > 0) return
+            e.preventDefault()
+            startSet()
+          }}
         />
         <span className="mdset__count">{count}</span>
         <span className="mdset__rule" aria-hidden="true" />
@@ -216,7 +242,6 @@ export default function SetBlock({ checklist, set, index, songParts, dispatch, o
 
       <div className="mdset__foot">
         <Button
-          ref={addSongRef}
           size="sm"
           variant="ghost"
           className="addbtn"

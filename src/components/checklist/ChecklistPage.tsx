@@ -43,6 +43,8 @@ export default function ChecklistPage() {
   const [setupOpen, setSetupOpen] = useState(false)
   const [view, setView] = useState<View>('edit')
   const [opening, setOpening] = useState(false)
+  // A set just added with "Add a set": its name takes focus.
+  const [addedSet, setAddedSet] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const wide = useMediaQuery('(min-width: 64rem)')
   const toast = useToast()
@@ -340,6 +342,7 @@ export default function ChecklistPage() {
           {checklist.sets.map((set, i) => (
             <SetBlock
               key={set.id}
+              autoFocus={set.id === addedSet}
               checklist={checklist}
               set={set}
               index={i}
@@ -360,7 +363,11 @@ export default function ChecklistPage() {
               ref={addSetRef}
               variant="secondary"
               leftSection={<IconPlus size={16} aria-hidden="true" />}
-              onClick={() => dispatch({ type: 'addSet', set: newSet('') })}
+              onClick={() => {
+                const set = newSet('')
+                setAddedSet(set.id)
+                dispatch({ type: 'addSet', set })
+              }}
             >
               Add a set
             </Button>
