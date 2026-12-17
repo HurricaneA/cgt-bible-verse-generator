@@ -4,6 +4,7 @@ import { AutoTextarea, Segmented, ToggleChip } from '../../ui/controls'
 import { Combobox } from '../../ui/Combobox'
 import { Menu } from '../../ui/Menu'
 import { composing } from '../../ui/fieldNav'
+import { afterRemoval, isRemoveKey, selectBlock } from '../../ui/blockNav'
 import Handle from './Handle'
 import {
   PARTS,
@@ -73,6 +74,7 @@ export default function PartRow({
   const info = PARTS[part.type]
   const typeRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
+  const { onKeyDown: moveKeys, ...item } = sortable.itemProps(part.id)
 
   useEffect(() => {
     if (autoFocus === 'text') textRef.current?.focus()
@@ -80,7 +82,23 @@ export default function PartRow({
   }, [autoFocus])
 
   return (
-    <li className="part" data-remember={part.remember || undefined} {...sortable.itemProps(part.id)}>
+    <li
+      className="part"
+      data-remember={part.remember || undefined}
+      aria-label={`${info.label} part`}
+      data-block="part"
+      tabIndex={-1}
+      {...item}
+      onKeyDown={(e) => {
+        moveKeys(e)
+        if (!isRemoveKey(e)) return
+        // Selected: Delete removes the part (Undo in the toast).
+        e.preventDefault()
+        const next = afterRemoval(e.currentTarget)
+        if (next) selectBlock(next)
+        onRemove()
+      }}
+    >
       <Handle name={info.label} {...sortable.handleProps(part.id)} />
       <div className="part__type" ref={typeRef} onBlur={() => fresh && onSettle()}>
         <Combobox
@@ -139,6 +157,7 @@ export default function PartRow({
         <AutoTextarea
           ref={textRef}
           data-nav="text"
+          data-block-edit
           aria-label={info.label}
           enterKeyHint="next"
           placeholder={

@@ -9,6 +9,7 @@ import { Button } from '../../ui/Button'
 import { Segmented } from '../../ui/controls'
 import { useToast } from '../../ui/Toast'
 import { fieldNavKeyDown, focusField, navFields } from '../../ui/fieldNav'
+import { blockKeyDown } from '../../ui/blockNav'
 import { isMac } from '../../ui/platform'
 import { useChecklist } from '../../hooks/useChecklist'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
@@ -257,8 +258,17 @@ export default function ChecklistPage() {
       )}
 
       <div className="md__layout" data-view={wide ? 'both' : view}>
-        {/* Enter and ↑/↓ move between the writing fields; see fieldNav. */}
-        <div className="md__editor" data-nav-scope onKeyDown={fieldNavKeyDown} ref={editorRef}>
+        {/* Blocks select with Esc and the arrows (blockNav); Enter and ↑/↓ move
+            between the writing fields (fieldNav). */}
+        <div
+          className="md__editor"
+          data-nav-scope
+          ref={editorRef}
+          onKeyDown={(e) => {
+            blockKeyDown(e)
+            fieldNavKeyDown(e)
+          }}
+        >
           <div className="mdmeta">
             <FileBar
               name={file.name}
@@ -361,6 +371,7 @@ export default function ChecklistPage() {
           <div className="md__foot">
             <Button
               ref={addSetRef}
+              data-block-nav
               variant="secondary"
               leftSection={<IconPlus size={16} aria-hidden="true" />}
               onClick={() => {
@@ -395,28 +406,57 @@ const K = (props: { children: string }) => <kbd className="kbd">{props.children}
 
 /** The editor's keys, where there's a keyboard to press them on. */
 function KeyHints() {
+  const shift = isMac ? '⇧' : 'Shift'
+  const alt = isMac ? '⌥' : 'Alt'
   return (
-    <ul className="mdkeys" aria-label="Keyboard shortcuts">
-      <li>
-        <K>Enter</K> next or new part
-      </li>
-      <li>
-        <K>Enter</K>
-        <K>Enter</K> next song
-      </li>
-      <li>
-        <K>{isMac ? '⇧' : 'Shift'}</K>
-        <K>Enter</K> line break
-      </li>
-      <li>
-        <K>↑</K>
-        <K>↓</K> fields
-      </li>
-      <li>
-        <K>{isMac ? '⌥' : 'Alt'}</K>
-        <K>↑</K>
-        <K>↓</K> move
-      </li>
-    </ul>
+    <div className="mdkeys">
+      <div className="mdkeys__row">
+        <span className="mdkeys__label" id="mdkeys-writing">
+          Writing
+        </span>
+        <ul aria-labelledby="mdkeys-writing">
+          <li>
+            <K>Enter</K> next or new part
+          </li>
+          <li>
+            <K>Enter</K>
+            <K>Enter</K> next song
+          </li>
+          <li>
+            <K>{shift}</K>
+            <K>Enter</K> line break
+          </li>
+          <li>
+            <K>↑</K>
+            <K>↓</K> fields
+          </li>
+        </ul>
+      </div>
+      <div className="mdkeys__row">
+        <span className="mdkeys__label" id="mdkeys-blocks">
+          Blocks
+        </span>
+        <ul aria-labelledby="mdkeys-blocks">
+          <li>
+            <K>Esc</K> select
+          </li>
+          <li>
+            <K>↑</K>
+            <K>↓</K> previous, next
+          </li>
+          <li>
+            <K>Enter</K> go in
+          </li>
+          <li>
+            <K>Delete</K> remove
+          </li>
+          <li>
+            <K>{alt}</K>
+            <K>↑</K>
+            <K>↓</K> move
+          </li>
+        </ul>
+      </div>
+    </div>
   )
 }

@@ -26,20 +26,24 @@
   min-width: 0;
 }
 
+/* An open Bible with a lamp over it (BrandMark.tsx). */
 .brand__mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 2rem;
   height: 2rem;
   flex: none;
-  border-radius: var(--radius-sm);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-family: var(--font-tamil);
-  font-size: var(--text-lg);
-  line-height: 1;
-  /* The Tamil letter "ba" — the app's only ornament, and it's a glyph. */
-  padding-bottom: 2px;
+}
+
+.brand__tile {
+  fill: var(--primary);
+}
+
+.brand__pages {
+  fill: var(--on-primary);
+}
+
+.brand__flame {
+  fill: var(--apricot);
 }
 
 .brand__name {

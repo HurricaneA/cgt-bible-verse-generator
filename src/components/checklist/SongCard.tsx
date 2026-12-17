@@ -13,6 +13,7 @@ import { Menu, type MenuEntry } from '../../ui/Menu'
 import { useToast } from '../../ui/Toast'
 import { useSortable } from '../../ui/useSortable'
 import { composing, focusField, stepField } from '../../ui/fieldNav'
+import { afterRemoval, isRemoveKey, selectBlock } from '../../ui/blockNav'
 import Handle from './Handle'
 import PartRow from './PartRow'
 import AddTray, { type TrayGroup } from './AddTray'
@@ -153,6 +154,16 @@ export default function SongCard({
       className="song"
       data-collapsed={collapsed || undefined}
       aria-label={song.name.trim() || `Song ${number ?? ''}`.trim()}
+      data-block="item"
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (!isRemoveKey(e)) return
+        // Selected: Delete removes the song (Undo in the toast).
+        e.preventDefault()
+        const next = afterRemoval(e.currentTarget)
+        if (next) selectBlock(next)
+        onRemove()
+      }}
     >
       <div className="song__head">
         <Handle name={name} {...sortable.handleProps(song.id)} />
@@ -169,6 +180,7 @@ export default function SongCard({
           ref={nameRef}
           className="song__name"
           data-nav="line"
+          data-block-edit
           value={song.name}
           placeholder={fresh ? 'Song name, or press Enter again to finish the set' : 'Song name'}
           aria-label={number ? `Song ${number} name` : 'Song name'}

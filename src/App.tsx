@@ -11,6 +11,7 @@ import Converter from './components/Converter'
 import ThemeToggle from './components/ThemeToggle'
 import ChecklistPage from './components/checklist/ChecklistPage'
 import type { OutputMode, PassageSelection } from './types'
+import BrandMark from './components/BrandMark'
 
 type Tab = 'images' | 'converter' | 'checklist'
 
@@ -116,9 +117,7 @@ export default function App() {
       <header className="app-header">
         <div className="app-header__inner">
           <div className="brand">
-            <span className="brand__mark tamil" aria-hidden="true">
-              த
-            </span>
+            <BrandMark />
             <span className="brand__name">Tamil Worship Toolkit</span>
           </div>
           <TabList id={tabsId} label="Sections" value={tab} onChange={setTab} tabs={TABS} />

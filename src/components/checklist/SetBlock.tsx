@@ -1,10 +1,12 @@
-import { useRef, useState, type Dispatch } from 'react'
+import { useLayoutEffect, useRef, useState, type Dispatch, type KeyboardEvent } from 'react'
 import { IconArrowDown, IconArrowUp, IconArrowsExchange, IconPlus, IconTrash } from '@tabler/icons-react'
 import { Button } from '../../ui/Button'
 import { Menu, type MenuEntry } from '../../ui/Menu'
 import { useToast } from '../../ui/Toast'
 import { useSortable } from '../../ui/useSortable'
 import { composing, focusField, navFields } from '../../ui/fieldNav'
+import { afterRemoval, isRemoveKey, selectBlock } from '../../ui/blockNav'
+import { announce } from '../../ui/announce'
 import SongCard from './SongCard'
 import CueRow from './CueRow'
 import AddTray from './AddTray'
@@ -55,6 +57,15 @@ export default function SetBlock({
   const [freshSong, setFreshSong] = useState<string | null>(null)
   const listRef = useRef<HTMLOListElement>(null)
   const titleRef = useRef<HTMLInputElement>(null)
+  // A moved set is moved in the page too, which can drop focus; put it back.
+  const refocus = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    const el = refocus.current
+    if (!el) return
+    refocus.current = null
+    if (el.isConnected && document.activeElement !== el) el.focus({ preventScroll: true })
+    el.scrollIntoView({ block: 'nearest' })
+  })
   const title = set.title.trim() || 'Untitled set'
   const numbers = songNumbers(set)
   const songCount = set.items.filter((i) => i.kind === 'song').length
@@ -78,6 +89,17 @@ export default function SetBlock({
         onClick: () => dispatch({ type: 'addItem', setId: set.id, item, index: at }),
       },
     })
+  }
+
+  function moveSetBy(delta: number) {
+    const to = index + delta
+    if (to < 0 || to >= checklist.sets.length) {
+      announce(`The ${title} set is already ${to < 0 ? 'first' : 'last'}`)
+      return
+    }
+    refocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dispatch({ type: 'moveSet', from: index, to })
+    announce(`The ${title} set moved to position ${to + 1} of ${checklist.sets.length}`)
   }
 
   function removeSet() {
@@ -149,12 +171,35 @@ export default function SetBlock({
     songCount === 0 ? 'No songs yet' : songCount === 1 ? '1 song' : `${songCount} songs`
 
   return (
-    <section className="mdset" aria-label={title}>
+    <section
+      className="mdset"
+      aria-label={`${title} set`}
+      data-block="set"
+      tabIndex={-1}
+      onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
+        if (isRemoveKey(e)) {
+          // Selected: Delete removes the whole set (Undo in the toast).
+          e.preventDefault()
+          const next =
+            afterRemoval(e.currentTarget) ??
+            e.currentTarget.closest('[data-nav-scope]')?.querySelector<HTMLElement>('[data-block-nav]')
+          if (next) selectBlock(next)
+          removeSet()
+          return
+        }
+        // ⌥/Alt+↑/↓ anywhere in the set that isn't a song, cue or part moves the set.
+        if (e.defaultPrevented || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+        e.preventDefault()
+        moveSetBy(e.key === 'ArrowUp' ? -1 : 1)
+      }}
+    >
       <div className="mdset__head">
         <input
           ref={titleRef}
           className="mdset__title"
           data-nav="line"
+          data-block-edit
           enterKeyHint="next"
           autoFocus={autoFocus}
           value={set.title}
@@ -180,13 +225,13 @@ export default function SetBlock({
               label: 'Move set up',
               icon: <IconArrowUp size={16} />,
               disabled: index === 0,
-              onSelect: () => dispatch({ type: 'moveSet', from: index, to: index - 1 }),
+              onSelect: () => moveSetBy(-1),
             },
             {
               label: 'Move set down',
               icon: <IconArrowDown size={16} />,
               disabled: index === checklist.sets.length - 1,
-              onSelect: () => dispatch({ type: 'moveSet', from: index, to: index + 1 }),
+              onSelect: () => moveSetBy(1),
             },
             'separator',
             { label: 'Remove set', icon: <IconTrash size={16} />, danger: true, onSelect: removeSet },

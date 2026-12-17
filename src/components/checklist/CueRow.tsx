@@ -5,6 +5,7 @@ import { Menu, type MenuEntry } from '../../ui/Menu'
 import Handle from './Handle'
 import type { Cue } from '../../lib/checklist'
 import type { useSortable } from '../../ui/useSortable'
+import { afterRemoval, isRemoveKey, selectBlock } from '../../ui/blockNav'
 
 interface Props {
   cue: Cue
@@ -27,12 +28,26 @@ export default function CueRow({ cue, index, count, sortable, moveTo, autoFocus,
   }, [autoFocus])
 
   return (
-    <div className="cue">
+    <div
+      className="cue"
+      role="group"
+      aria-label={cue.label.trim() || 'Cue'}
+      data-block="item"
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (!isRemoveKey(e)) return
+        e.preventDefault()
+        const next = afterRemoval(e.currentTarget)
+        if (next) selectBlock(next)
+        onRemove()
+      }}
+    >
       <Handle name={name} {...sortable.handleProps(cue.id)} />
       <input
         ref={labelRef}
         className="cue__label"
         data-nav="line"
+        data-block-edit
         enterKeyHint="next"
         value={cue.label}
         placeholder="Cue name"
