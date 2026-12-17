@@ -2,6 +2,7 @@ import JSZip from 'jszip'
 import { layoutChecklist, EXPORT_SCALE } from './checklist-render'
 import { buildPdf } from './pdf'
 import { longDate, type Checklist } from './checklist'
+import { checklistPayload, embedInPng } from './checklist-file'
 
 export type ExportFormat = 'pdf' | 'a4' | 'phone'
 
@@ -18,15 +19,25 @@ export function baseName(c: Checklist) {
 /**
  * Renders the checklist at full export resolution: A4 at 300 DPI, phone at 3×.
  * Pages are painted and encoded one at a time to keep memory flat on phones.
+ *
+ * Every file also carries the checklist itself (see checklist-file.ts), so it
+ * can be opened here again and edited. Each PNG page carries all of it, so
+ * any one page is enough.
  */
 export async function buildExport(c: Checklist, format: ExportFormat): Promise<File[]> {
   const base = baseName(c)
   const layout = await layoutChecklist(c, format === 'phone' ? 'phone' : 'a4')
   const scale = EXPORT_SCALE[layout.format]
+  const payload = checklistPayload(c)
 
   if (format === 'pdf') {
     const title = `MD checklist · ${longDate(c.date)}${c.title.trim() ? ` · ${c.title.trim()}` : ''}`
-    const pdf = await buildPdf(layout.pageCount, (i) => layout.paint(i, scale), title)
+    const pdf = await buildPdf(layout.pageCount, (i) => layout.paint(i, scale), title, {
+      name: `${base}.json`,
+      mime: 'application/json',
+      description: 'The editable checklist. Open this PDF in the MD checklist to keep editing it.',
+      data: payload,
+    })
     return [new File([pdf], `${base}.pdf`, { type: 'application/pdf' })]
   }
 
@@ -34,7 +45,7 @@ export async function buildExport(c: Checklist, format: ExportFormat): Promise<F
   const files: File[] = []
   for (let i = 0; i < layout.pageCount; i++) {
     const canvas = layout.paint(i, scale)
-    const blob = await toBlob(canvas)
+    const blob = await embedInPng(await toBlob(canvas), payload)
     canvas.width = 0
     canvas.height = 0
     const page = layout.pageCount > 1 ? `-p${i + 1}` : ''

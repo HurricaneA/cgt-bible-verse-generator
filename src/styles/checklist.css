@@ -551,6 +551,21 @@
   max-width: 44rem;
 }
 
+.mdsetup__open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: var(--space-3);
+  /* Ghost button: align its text, not its hit area, with the lede. */
+  margin-inline-start: calc(var(--space-3) * -1);
+}
+
+.mdsetup__open-hint {
+  padding-inline-start: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
 .mdsetup__group {
   display: flex;
   flex-direction: column;
@@ -679,6 +694,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.mdpreview__note {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
 
 /* ---- narrow ------------------------------------------------------------- */

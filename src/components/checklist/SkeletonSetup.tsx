@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { IconArrowDown, IconArrowUp, IconPlus, IconX } from '@tabler/icons-react'
 import { Button, IconButton } from '../../ui/Button'
 import { Stepper, ToggleChip } from '../../ui/controls'
+import OpenButton from './OpenButton'
 import {
   MOMENTS,
   PARTS,
@@ -18,6 +19,9 @@ interface Props {
   canCancel: boolean
   onCreate: (template: SkeletonTemplate, meta: { date: string; title: string }) => void
   onCancel: () => void
+  /** Open a checklist saved earlier, instead of building one. */
+  onOpen: (file: File) => void
+  opening: boolean
 }
 
 function toggle<T>(list: T[], value: T, on: boolean, order: T[]): T[] {
@@ -36,7 +40,14 @@ function plural(n: number, one: string, many = `${one}s`) {
  * so this only asks for the *shape* of the service, and remembers it: next
  * week the form is already filled in and it's one tap.
  */
-export default function SkeletonSetup({ template, canCancel, onCreate, onCancel }: Props) {
+export default function SkeletonSetup({
+  template,
+  canCancel,
+  onCreate,
+  onCancel,
+  onOpen,
+  opening,
+}: Props) {
   const [draft, setDraft] = useState<SkeletonTemplate>(template)
   const [date, setDate] = useState(nextSunday)
   const [title, setTitle] = useState('')
@@ -71,6 +82,12 @@ export default function SkeletonSetup({ template, canCancel, onCreate, onCancel 
           Choose the shape of Sunday’s service. You’ll get an empty checklist to fill in, and you
           can still add, move or remove anything afterwards.
         </p>
+        <div className="mdsetup__open">
+          <OpenButton size="sm" variant="ghost" busy={opening} onFile={onOpen}>
+            Open a saved checklist
+          </OpenButton>
+          <span className="mdsetup__open-hint">A PDF or image you saved here before</span>
+        </div>
       </div>
 
       <div className="mdsetup__meta">

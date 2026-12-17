@@ -453,6 +453,61 @@ export function checklistReducer(state: Checklist | null, action: Action): Check
   }
 }
 
+/* ---- data from a file ---------------------------------------------------- */
+
+const PART_TYPES = new Set<string>(PART_ORDER)
+const ENDING_STYLES = new Set<string>(ENDINGS.map((e) => e.value))
+
+type Loose = Record<string, unknown>
+const record = (x: unknown): Loose | null =>
+  x && typeof x === 'object' && !Array.isArray(x) ? (x as Loose) : null
+const text = (x: unknown) => (typeof x === 'string' ? x : '')
+const list = (x: unknown): unknown[] => (Array.isArray(x) ? x : [])
+const present = <T>(x: T | null): x is T => x !== null
+
+function normalizePart(x: unknown): Part | null {
+  const p = record(x)
+  if (!p || typeof p.type !== 'string' || !PART_TYPES.has(p.type)) return null
+  const part: Part = { id: uid(), type: p.type as PartType, text: text(p.text) }
+  if (part.type === 'ending') {
+    part.ending = ENDING_STYLES.has(text(p.ending)) ? (p.ending as EndingStyle) : 'crash'
+  }
+  if (part.type === 'note' && p.remember === true) part.remember = true
+  return part
+}
+
+function normalizeItem(x: unknown): Item | null {
+  const i = record(x)
+  if (i?.kind === 'cue') return { kind: 'cue', id: uid(), label: text(i.label), text: text(i.text) }
+  if (i?.kind === 'song') {
+    const parts = list(i.parts).map(normalizePart).filter(present)
+    return { kind: 'song', id: uid(), name: text(i.name), key: text(i.key), parts }
+  }
+  return null
+}
+
+/**
+ * Rebuilds a checklist read out of a file. Anything unknown is dropped,
+ * missing text becomes '', and every id is fresh, so a damaged or hand-edited
+ * file can't break the reducer or the renderer.
+ */
+export function normalizeChecklist(x: unknown): Checklist | null {
+  const c = record(x)
+  if (!c || !Array.isArray(c.sets)) return null
+  const sets = c.sets
+    .map(record)
+    .filter(present)
+    .map((s) => ({ id: uid(), title: text(s.title), items: list(s.items).map(normalizeItem).filter(present) }))
+  const date = text(c.date)
+  return {
+    id: uid(),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : nextSunday(),
+    title: text(c.title),
+    church: text(c.church),
+    sets,
+  }
+}
+
 /** Loose structural check for data coming back out of localStorage. */
 export function isChecklist(x: unknown): x is Checklist {
   const c = x as Checklist

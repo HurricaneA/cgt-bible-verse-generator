@@ -22,7 +22,7 @@ The **music director** (MD) of the worship band is the second user. During the w
 
 - **Verse images.** Turn a Tamil scripture reference into ready-to-project images. Two output formats: a full 16:9 slide, and a transparent lower-third overlay sized for a 1920×1080 frame.
 - **Tamil converter.** A Unicode ↔ Bamini converter for the legacy Tamil encodings that older church presentation setups still require.
-- **MD checklist.** The music director builds Sunday's band checklist from a remembered skeleton, adding only the parts worth noting. It exports as a lossless 300 DPI PDF or PNG (A4 or phone-width), or as WhatsApp text.
+- **MD checklist.** The music director builds Sunday's band checklist from a remembered skeleton, adding only the parts worth noting. It exports as a lossless 300 DPI PDF or PNG (A4 or phone-width), or as WhatsApp text. Like draw.io's editable exports, every PDF and PNG also carries the checklist itself, so a file saved last week can be opened again and edited.
 
 Success is a volunteer going from "Psalms 119:1-30" to a correctly named, correctly ordered set of PNGs in their presentation software, without having to think about the tool.
 

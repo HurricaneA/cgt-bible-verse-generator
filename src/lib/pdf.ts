@@ -70,14 +70,33 @@ function pdfText(s: string): string {
   return `<${hex.toUpperCase()}>`
 }
 
+/** PDF literal string, for ASCII-only values like a file name. */
+function pdfLiteral(s: string): string {
+  return `(${s.replace(/[^\x20-\x7e]/g, '_').replace(/[\\()]/g, '\\$&')})`
+}
+
+/** A file carried inside the PDF, listed in a reader's attachments panel. */
+export interface PdfAttachment {
+  name: string
+  /** MIME type, e.g. application/json. */
+  mime: string
+  description: string
+  data: Uint8Array
+}
+
 /**
  * Builds a PDF from pages painted on demand, one at a time, so only one
  * 300 DPI canvas is ever in memory (phones have tight canvas budgets).
+ *
+ * An attachment is embedded as the document's source data (PDF 2.0's
+ * /AFRelationship /Source), the way draw.io keeps an editable copy of a
+ * diagram inside its PDF export.
  */
 export async function buildPdf(
   pageCount: number,
   paint: (i: number) => HTMLCanvasElement,
   title: string,
+  attachment?: PdfAttachment,
 ): Promise<Blob> {
   const chunks: Uint8Array[] = []
   const offsets: number[] = []
@@ -95,11 +114,18 @@ export async function buildPdf(
   }
 
   // Header, with the customary binary comment so tools treat it as binary.
-  push('%PDF-1.4\n')
+  push('%PDF-1.7\n')
   push(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]))
 
   const pageIds = Array.from({ length: pageCount }, (_, i) => 4 + i * 3)
-  object(1, '<< /Type /Catalog /Pages 2 0 R >>')
+  // The attachment's two objects come after the pages.
+  const fileId = 4 + pageCount * 3
+  const specId = fileId + 1
+  const names = attachment
+    ? ` /Names << /EmbeddedFiles << /Names [${pdfLiteral(attachment.name)} ${specId} 0 R] >> >>` +
+      ` /AF [${specId} 0 R]`
+    : ''
+  object(1, `<< /Type /Catalog /Pages 2 0 R${names} >>`)
   object(2, `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageCount} >>`)
   object(3, `<< /Title ${pdfText(title)} /Creator (MD checklist) >>`)
 
@@ -128,7 +154,23 @@ export async function buildPdf(
     )
   }
 
-  const size = 4 + pageCount * 3
+  if (attachment) {
+    const { name, mime, description, data } = attachment
+    object(
+      fileId,
+      `<< /Type /EmbeddedFile /Subtype /${mime.replace('/', '#2F')} /Length ${data.length} ` +
+        `/Params << /Size ${data.length} >> >>\nstream\n`,
+      data,
+      '\nendstream',
+    )
+    object(
+      specId,
+      `<< /Type /Filespec /F ${pdfLiteral(name)} /UF ${pdfText(name)} /Desc ${pdfText(description)} ` +
+        `/AFRelationship /Source /EF << /F ${fileId} 0 R /UF ${fileId} 0 R >> >>`,
+    )
+  }
+
+  const size = attachment ? specId + 1 : 4 + pageCount * 3
   const xref = offset
   let table = `xref\n0 ${size}\n0000000000 65535 f \n`
   for (let n = 1; n < size; n++) table += `${String(offsets[n]).padStart(10, '0')} 00000 n \n`

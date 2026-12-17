@@ -14,7 +14,19 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 import SkeletonSetup from './SkeletonSetup'
 import SetBlock from './SetBlock'
 import ExportPanel from './ExportPanel'
-import { buildSkeleton, newSet } from '../../lib/checklist'
+import OpenButton from './OpenButton'
+import { buildSkeleton, longDate, newSet } from '../../lib/checklist'
+import { ChecklistFileError, openChecklistFile, type OpenFailure } from '../../lib/checklist-file'
+
+// What went wrong, in terms of what to do next.
+const OPEN_ERRORS: Record<OpenFailure, string> = {
+  unsupported: 'That file can’t be opened here. Choose a PDF or image saved from the MD checklist.',
+  'no-data':
+    'There’s no checklist inside that file. Only PDFs and images saved from here can be reopened.',
+  photo: 'That image was compressed, so the checklist inside it is gone. Open the PDF instead.',
+  newer: 'That checklist was saved by a newer version of this page. Reload and try again.',
+  damaged: 'That file looks damaged and can’t be opened. Try saving it again.',
+}
 
 type View = 'edit' | 'preview'
 
@@ -22,16 +34,47 @@ export default function ChecklistPage() {
   const { checklist, dispatch, template, saveTemplate, setChurch } = useChecklist()
   const [setupOpen, setSetupOpen] = useState(false)
   const [view, setView] = useState<View>('edit')
+  const [opening, setOpening] = useState(false)
   const wide = useMediaQuery('(min-width: 64rem)')
   const toast = useToast()
   const topRef = useRef<HTMLDivElement>(null)
   const ids = { date: useId(), title: useId(), church: useId() }
+
+  async function openFile(file: File) {
+    setOpening(true)
+    try {
+      const opened = await openChecklistFile(file)
+      const previous = checklist
+      dispatch({ type: 'replace', checklist: opened })
+      setSetupOpen(false)
+      setView('edit')
+      window.scrollTo({ top: 0 })
+      toast(
+        'success',
+        `Opened the checklist for ${longDate(opened.date)}.`,
+        previous
+          ? {
+              action: {
+                label: 'Undo',
+                onClick: () => dispatch({ type: 'replace', checklist: previous }),
+              },
+            }
+          : undefined,
+      )
+    } catch (e) {
+      toast('error', OPEN_ERRORS[e instanceof ChecklistFileError ? e.reason : 'damaged'])
+    } finally {
+      setOpening(false)
+    }
+  }
 
   if (!checklist || setupOpen) {
     return (
       <SkeletonSetup
         template={template}
         canCancel={!!checklist}
+        onOpen={openFile}
+        opening={opening}
         onCancel={() => {
           setSetupOpen(false)
           window.scrollTo({ top: 0 })
@@ -158,6 +201,9 @@ export default function ChecklistPage() {
               >
                 New checklist
               </Button>
+              <OpenButton size="sm" variant="ghost" busy={opening} onFile={openFile}>
+                Open a checklist
+              </OpenButton>
             </div>
           </div>
 

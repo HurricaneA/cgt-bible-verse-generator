@@ -203,6 +203,10 @@ export default function ExportPanel({ checklist, visible }: Props) {
         >
           Copy as WhatsApp text
         </Button>
+        <p className="mdpreview__note">
+          PDFs and images saved here can be opened again to keep editing. WhatsApp strips this from
+          images sent as photos, so keep the PDF.
+        </p>
       </div>
     </div>
   )
