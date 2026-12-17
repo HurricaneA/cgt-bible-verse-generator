@@ -286,12 +286,12 @@
 }
 
 .filebar .filebar__btn--export {
-  background: var(--apricot);
+  background: var(--flame);
   border-color: transparent;
-  color: var(--apricot-ink);
+  color: var(--flame-ink);
 }
 .filebar .filebar__btn--export:hover:not(:disabled) {
-  background: var(--apricot-hover);
+  background: var(--flame-hover);
   border-color: transparent;
 }
 
@@ -1021,8 +1021,8 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: var(--radius-sm);
-  background: var(--apricot);
-  color: var(--apricot-ink);
+  background: var(--flame);
+  color: var(--flame-ink);
 }
 
 .mdpreview__detail {
@@ -1077,10 +1077,10 @@
 
 @keyframes attention {
   from {
-    box-shadow: 0 0 0 0 var(--apricot);
+    box-shadow: 0 0 0 0 var(--flame);
   }
   30% {
-    box-shadow: 0 0 0 4px var(--apricot);
+    box-shadow: 0 0 0 4px var(--flame);
   }
   to {
     box-shadow: 0 0 0 10px transparent;
@@ -1090,7 +1090,7 @@
 @media (prefers-reduced-motion: reduce) {
   .md__preview[data-attention] {
     animation: none;
-    outline: 3px solid var(--apricot);
+    outline: 3px solid var(--flame);
     outline-offset: 3px;
   }
 }

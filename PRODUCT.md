@@ -14,7 +14,7 @@ The **music director** (MD) of the worship band is the second user. During the w
 
 ## Product Purpose
 
-**Tamil Worship Toolkit**: the tools a Tamil worship team needs to prepare a Sunday service.
+**Lampstand** ("Church tools"): the tools a Tamil worship team needs to prepare a Sunday service. The name and mark come from Psalm 119:105, "Your word is a lamp to my feet": an open Bible with a lamp burning over it. A home screen shows each tool by what it makes; the tools themselves keep their own addresses (`#images`, `#converter`, `#checklist`).
 
 - **Verse images.** Turn a Tamil scripture reference into ready-to-project images. Two output formats: a full 16:9 slide, and a transparent lower-third overlay sized for a 1920×1080 frame.
 - **Tamil converter.** A Unicode ↔ Bamini converter for the legacy Tamil encodings that older church presentation setups still require.
@@ -28,7 +28,7 @@ The one tool that renders Tamil scripture in the legacy encodings church present
 
 ## Brand Personality
 
-Warm and approachable, without being soft or decorative. The tool is used by volunteers, not operators — it should explain itself, name things in plain language, and never punish a wrong click. Warmth is carried by generous spacing, a warm accent, and helpful copy, never by ornament.
+Warm and approachable, without being soft or decorative. The tool is used by volunteers, not operators — it should explain itself, name things in plain language, and never punish a wrong click. Warmth is carried by generous spacing, the lamplight palette (a burnt-orange ember for actions, a bright flame for the few things that should glow, warm soot for ink), and helpful copy, never by ornament.
 
 Its voice is a calm colleague: it tells you what will happen before it happens, and what went wrong in terms of what to do next.
 

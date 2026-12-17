@@ -1,15 +1,14 @@
-// Bidirectional Tamil Unicode <-> Bamini converter (browser-side).
+// Bidirectional Tamil Unicode <-> Bamini converter. The one converter for the
+// whole app: the Tamil converter screen uses it, and scripts/build_legacy.mjs
+// uses it to turn the Unicode Bible (src/bible) into the Bamini one the verse
+// images draw (src/bible_legacy); scripts/check_bible.mjs proves every verse
+// decodes back.
 //
-// Forward rules are the standard Unicode->Bamini mapping (derived from
-// scripts/unicode-bamini.cjs, source: github.com/Pakeetharan/unicode-bamini-converter).
+// Forward rules are the standard Unicode->Bamini mapping (source:
+// github.com/Pakeetharan/unicode-bamini-converter, with its ரூ rule corrected).
 // Forward applies the ordered rules as sequential replacements; reverse uses a
 // single-pass longest-match scan (sequential replace would cascade, e.g. a
 // reversed ',' could be re-mapped by a later rule).
-//
-// NOTE: this is pure *standard* Bamini (the ';' slot is pulli, as church Bamini
-// fonts expect). The Tharmini-specific tweaks used when rendering the Bible
-// images (semicolon -> 0x40, double-matra normalize) live in the build script,
-// not here, so this tool round-trips cleanly.
 
 const RULES: ReadonlyArray<readonly [string, string]> = [
   ["ஸ்ரீ", "="],
@@ -190,7 +189,7 @@ const RULES: ReadonlyArray<readonly [string, string]> = [
   ["ரி", "up"],
   ["ரீ", "uP"],
   ["ரு", "U"],
-  ["ரூ", "\\&"],
+  ["ரூ", "&"], // Bamini's & (the source table had \\&, which draws ஷ + ரூ)
   ["ரெ", "nu"],
   ["ரே", "Nu"],
   ["ரை", "iu"],
@@ -315,10 +314,11 @@ const RULES: ReadonlyArray<readonly [string, string]> = [
   ["ஃ", "/"],
 ]
 
-// Tharmini conventions (must match scripts/build_legacy.mjs):
+// Tharmini conventions, applied before the rule table so they survive it:
 //  - a literal ';' becomes '@' (0x40), Tharmini's semicolon glyph, because the
-//    standard ';' slot (0x3b) is pulli. Done at input level so it survives the
-//    rule table.
+//    standard ';' slot (0x3b) is pulli.
+//  - square brackets become parentheses: Bamini fonts draw '[' as ஜ and ']' as
+//    ஸ and have no bracket glyph, so "[குமாரனாகிய]" would read ஜகுமாரனாகியஸ.
 //  - the source double-matra typo  ு + ூ  is normalized to ூ.
 const U = 'ு'
 const UU = 'ூ'
@@ -327,6 +327,7 @@ const SEMI_SENTINEL = '' // PUA placeholder the rule table ignores
 
 export function unicodeToBamini(text: string): string {
   text = text.split(U + UU).join(UU)
+  text = text.split('[').join('(').split(']').join(')')
   text = text.split(';').join(SEMI_SENTINEL)
   for (const [uni, bam] of RULES) text = text.split(uni).join(bam)
   return text.split(SEMI_SENTINEL).join(SEMI_GLYPH)
@@ -344,6 +345,15 @@ for (const [uni, bam] of RULES) {
 // Tharmini's '@' is a literal semicolon (not in the standard rule table).
 REV.set(SEMI_GLYPH, ';')
 
+// Bamini writes the au length mark with the same key as the consonant ள ('s'),
+// so "nts" is both வௌ and வெ + ள, and "xs" both ஔ and ஒ + ள. Read as au only
+// when nothing after the 's' belongs to it: a following ி ீ ா or pulli can
+// only sit on the consonant ள, so வெளி ("ntsp") and ஒளி ("xsp") stay intact.
+const AU_SIGN = 'ௌ'
+const ON_LLA = new Set(['p', 'P', 'h', ';'])
+const stealsLla = (uni: string, next: string | undefined) =>
+  (uni.endsWith(AU_SIGN) || uni === 'ஔ') && next !== undefined && ON_LLA.has(next)
+
 export function baminiToUnicode(text: string): string {
   let out = ''
   let i = 0
@@ -352,7 +362,7 @@ export function baminiToUnicode(text: string): string {
     for (let L = Math.min(REV_MAX, text.length - i); L >= 1; L--) {
       const sub = text.slice(i, i + L)
       const uni = REV.get(sub)
-      if (uni !== undefined) {
+      if (uni !== undefined && !stealsLla(uni, text[i + L])) {
         out += uni
         i += L
         matched = true

@@ -12,61 +12,82 @@ import ThemeToggle from './components/ThemeToggle'
 import ChecklistPage from './components/checklist/ChecklistPage'
 import type { OutputMode, PassageSelection } from './types'
 import BrandMark from './components/BrandMark'
+import Home from './components/Home'
+import { pageFromHash, pageUrl, type Page, type Tool } from './routes'
 
-type Tab = 'images' | 'converter' | 'checklist'
-
-const TABS = [
+const TABS: { value: Tool; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
-    value: 'images' as const,
+    value: 'images',
     label: 'Verse images',
     shortLabel: 'Images',
     icon: <IconPhoto size={16} />,
   },
   {
-    value: 'converter' as const,
+    value: 'converter',
     label: 'Tamil converter',
     shortLabel: 'Converter',
     icon: <IconLanguage size={16} />,
   },
   {
-    value: 'checklist' as const,
+    value: 'checklist',
     label: 'MD checklist',
     shortLabel: 'Checklist',
     icon: <IconListCheck size={16} />,
   },
 ]
 
-// Each tab has an address, so an MD can bookmark …/#checklist on their phone.
-const HASH: Record<Tab, string> = { images: '', converter: '#converter', checklist: '#checklist' }
-
-function tabFromHash(): Tab {
-  const hash = window.location.hash
-  return (Object.keys(HASH) as Tab[]).find((t) => HASH[t] && HASH[t] === hash) ?? 'images'
-}
+const TITLE = 'Lampstand · Church tools'
 
 export default function App() {
   const { state, generate, rerender, reset: clearResult } = useGenerateImages()
   const { settings, update, reset: resetSettings } = useRenderSettings()
 
-  const [tab, setTabState] = useState<Tab>(tabFromHash)
+  const [tab, setTabState] = useState<Page>(pageFromHash)
+  const tabsId = useId()
 
-  const setTab = useCallback((next: Tab) => {
+  // Switching tabs replaces the address; going home, or from home into a
+  // tool (a plain link), adds a history entry, so Back returns home.
+  const setTab = useCallback((next: Page) => {
     setTabState(next)
-    const url = HASH[next] || window.location.pathname + window.location.search
-    window.history.replaceState(null, '', url)
+    window.history.replaceState(null, '', pageUrl(next))
   }, [])
+
+  const goHome = (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    if (tab !== 'home') window.history.pushState(null, '', pageUrl('home'))
+    setTabState('home')
+    window.scrollTo({ top: 0 })
+  }
 
   useEffect(() => {
-    const onHash = () => setTabState(tabFromHash())
+    const onHash = () => setTabState(pageFromHash())
     window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    window.addEventListener('popstate', onHash)
+    return () => {
+      window.removeEventListener('hashchange', onHash)
+      window.removeEventListener('popstate', onHash)
+    }
   }, [])
+
+  // The tab names the page in the browser's tab and history.
+  useEffect(() => {
+    const t = TABS.find((x) => x.value === tab)
+    document.title = t ? `${t.label} · Lampstand` : TITLE
+  }, [tab])
+
+  // Opening a tool from the home screen removes the link that had focus;
+  // put it on the tool's tab, so the keyboard carries on from there.
+  useEffect(() => {
+    if (tab === 'home') return
+    const lost = !document.activeElement || document.activeElement === document.body
+    if (lost) document.getElementById(`${tabsId}-tab-${tab}`)?.focus({ preventScroll: true })
+  }, [tab, tabsId])
   const [outputMode, setOutputMode] = useState<OutputMode>('slide')
   const [selection, setSelection] = useState<PassageSelection | null>(null)
   const [frame, setFrame] = useState<HTMLImageElement | null>(null)
   const [frameName, setFrameName] = useState<string | null>(null)
 
-  const tabsId = useId()
   const exportRef = useRef<HTMLDivElement>(null)
 
   const busy = state.status === 'fetching' || state.status === 'rendering'
@@ -116,17 +137,33 @@ export default function App() {
     <>
       <header className="app-header">
         <div className="app-header__inner">
-          <div className="brand">
+          <a
+            className="brand"
+            href={pageUrl('home')}
+            onClick={goHome}
+            aria-current={tab === 'home' ? 'page' : undefined}
+          >
             <BrandMark />
-            <span className="brand__name">Tamil Worship Toolkit</span>
-          </div>
-          <TabList id={tabsId} label="Sections" value={tab} onChange={setTab} tabs={TABS} />
+            <span className="brand__text">
+              <span className="brand__name">Lampstand</span>{' '}
+              <span className="brand__sub">Church tools</span>
+            </span>
+          </a>
+          <TabList
+            id={tabsId}
+            label="Tools"
+            value={tab === 'home' ? null : tab}
+            onChange={setTab}
+            tabs={TABS}
+          />
           <ThemeToggle />
         </div>
       </header>
 
       <main className="main">
-        {tab === 'images' ? (
+        {tab === 'home' ? (
+          <Home />
+        ) : tab === 'images' ? (
           <TabPanel id={tabsId} value="images">
             <Step
               number={1}

@@ -2,34 +2,41 @@
  * Design tokens. Colours are OKLCH, fitted to the sRGB gamut and validated for
  * WCAG 2.1 AA in both themes (body >= 4.5:1, incl. placeholders; ink >= 7:1).
  *
- * Brand: deep indigo primary, warm clay accent, neutral surface. The warmth is
- * in the accent and the spacing — never in the background. See PRODUCT.md.
+ * Brand: lamplight. A burnt-orange ember for actions, a bright flame for the
+ * few things that should glow, warm soot for ink and the dark panel, and a
+ * pale gold for notes to remember. The surfaces stay neutral white and
+ * near-black: the warmth is in the brand colours, never in the background.
+ * See PRODUCT.md.
  */
 
 :root {
   /* ---- palette: light (default) ---------------------------------------- */
   --bg: oklch(1 0 0);
-  --surface: oklch(0.978 0.004 268);
-  --surface-2: oklch(0.958 0.006 268);
-  --border: oklch(0.884 0.009 268);
-  --border-strong: oklch(0.76 0.014 268);
+  --surface: oklch(0.979 0.002 60);
+  --surface-2: oklch(0.96 0.003 60);
+  --border: oklch(0.888 0.007 60);
+  --border-strong: oklch(0.74 0.012 60);
 
-  --ink: oklch(0.24 0.02 268);
-  --muted: oklch(0.505 0.018 268);
+  --ink: oklch(0.235 0.014 50);
+  --muted: oklch(0.5 0.014 55);
 
-  --primary: oklch(0.4 0.145 268);
-  --primary-hover: oklch(0.345 0.15 268);
-  --primary-text: oklch(0.4 0.145 268);
-  --primary-soft: oklch(0.955 0.02 268);
+  /* Ember: buttons, links, the selected tab, focus. */
+  --primary: oklch(0.54 0.153 46);
+  --primary-hover: oklch(0.48 0.141 44);
+  --primary-text: oklch(0.5 0.144 45);
+  --primary-soft: oklch(0.955 0.026 58);
   --on-primary: oklch(1 0 0);
 
-  --accent: oklch(0.615 0.15 45);
-  --accent-soft: oklch(0.955 0.028 60);
-  --accent-ink: oklch(0.4 0.11 42);
+  /* Glow: pale gold, for "Remember" notes. Kept clear of the ember tint so a
+     note never looks selected. */
+  --accent: oklch(0.74 0.15 75);
+  --accent-soft: oklch(0.955 0.055 92);
+  --accent-ink: oklch(0.43 0.09 72);
 
-  --danger: oklch(0.505 0.19 25);
-  --danger-soft: oklch(0.96 0.019 25);
-  --danger-ink: oklch(0.41 0.16 25);
+  /* Crimson, well away from the ember so an error never reads as brand. */
+  --danger: oklch(0.5 0.19 18);
+  --danger-soft: oklch(0.958 0.02 18);
+  --danger-ink: oklch(0.43 0.16 18);
 
   --success: oklch(0.48 0.118 155);
 
@@ -38,30 +45,39 @@
      app's own surface. */
   --checker-a: oklch(0.93 0 0);
   --checker-b: oklch(0.86 0 0);
-  --stage-dark: oklch(0.19 0.004 268);
+  --stage-dark: oklch(0.19 0 0);
   --stage-light: oklch(0.97 0 0);
 
-  /* Brand panel: the one committed indigo surface (the checklist's file bar).
-     Every pair is checked to WCAG AA in both themes. */
-  --brand-panel: oklch(0.4 0.145 268);
+  /* Brand panel: the one committed dark surface (the checklist's file bar), a
+     lamp in the dark. Every pair is checked to WCAG AA in both themes. */
+  --brand-panel: oklch(0.26 0.018 50);
   --on-brand: oklch(1 0 0);
-  --on-brand-muted: oklch(0.88 0.045 268);
-  --brand-raised: oklch(0.47 0.14 268);
-  --brand-raised-hover: oklch(0.52 0.14 268);
-  --brand-line: oklch(0.6 0.11 268);
+  --on-brand-muted: oklch(0.86 0.018 65);
+  --brand-raised: oklch(0.33 0.02 50);
+  --brand-raised-hover: oklch(0.38 0.022 50);
+  --brand-line: oklch(0.47 0.025 55);
   --brand-paper: oklch(1 0 0);
-  --brand-paper-hover: oklch(0.94 0.025 268);
-  --brand-paper-ink: oklch(0.4 0.145 268);
-  --apricot: oklch(0.85 0.1 62);
-  --apricot-hover: oklch(0.89 0.075 64);
-  --apricot-ink: oklch(0.37 0.1 42);
-  --on-brand-ok: oklch(0.87 0.13 158);
-  --on-brand-warn: oklch(0.88 0.1 75);
-  --on-brand-bad: oklch(0.84 0.085 22);
+  --brand-paper-hover: oklch(0.94 0.02 65);
+  --brand-paper-ink: oklch(0.26 0.018 50);
+  --on-brand-ok: oklch(0.84 0.13 158);
+  --on-brand-warn: oklch(0.88 0.12 92);
+  --on-brand-bad: oklch(0.8 0.1 22);
 
-  --shadow-sm: 0 1px 2px oklch(0.24 0.02 268 / 0.06);
-  --shadow-md: 0 2px 4px oklch(0.24 0.02 268 / 0.05), 0 6px 16px oklch(0.24 0.02 268 / 0.07);
-  --shadow-lg: 0 8px 24px oklch(0.24 0.02 268 / 0.1), 0 2px 6px oklch(0.24 0.02 268 / 0.06);
+  /* Flame: the few things that should glow (Export, the preview badge). */
+  --flame: oklch(0.8 0.15 66);
+  --flame-hover: oklch(0.85 0.121 72);
+  --flame-ink: oklch(0.3 0.07 45);
+
+  /* The mark (BrandMark.tsx, and the favicon in index.html): the same in
+     both themes, like any logo. */
+  --mark-tile: oklch(0.26 0.018 50);
+  --mark-pages: oklch(0.97 0.006 70);
+  --mark-flame: oklch(0.72 0.17 48);
+  --mark-core: oklch(0.93 0.097 92);
+
+  --shadow-sm: 0 1px 2px oklch(0.235 0.014 50 / 0.06);
+  --shadow-md: 0 2px 4px oklch(0.235 0.014 50 / 0.05), 0 6px 16px oklch(0.235 0.014 50 / 0.07);
+  --shadow-lg: 0 8px 24px oklch(0.235 0.014 50 / 0.1), 0 2px 6px oklch(0.235 0.014 50 / 0.06);
 
   /* ---- type ------------------------------------------------------------ */
   /* One humanist family in several weights — product register wants no
@@ -126,45 +142,47 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: oklch(0.15 0 0);
-  --surface: oklch(0.195 0.005 268);
-  --surface-2: oklch(0.24 0.006 268);
-  --border: oklch(0.31 0.01 268);
-  --border-strong: oklch(0.43 0.014 268);
+  --bg: oklch(0.155 0.003 55);
+  --surface: oklch(0.195 0.005 55);
+  --surface-2: oklch(0.24 0.007 55);
+  --border: oklch(0.31 0.01 55);
+  --border-strong: oklch(0.45 0.014 55);
 
-  --ink: oklch(0.95 0.004 268);
-  --muted: oklch(0.72 0.014 268);
+  --ink: oklch(0.95 0.005 65);
+  --muted: oklch(0.73 0.012 60);
 
-  --primary: oklch(0.5 0.16 268);
-  --primary-hover: oklch(0.55 0.16 268);
-  --primary-text: oklch(0.8 0.1 268);
-  --primary-soft: oklch(0.28 0.045 268);
-  --on-primary: oklch(1 0 0);
+  /* In the dark the ember brightens and takes dark text. */
+  --primary: oklch(0.74 0.15 60);
+  --primary-hover: oklch(0.79 0.13 64);
+  --primary-text: oklch(0.8 0.12 62);
+  --primary-soft: oklch(0.29 0.05 50);
+  --on-primary: oklch(0.19 0.025 45);
 
-  --accent: oklch(0.74 0.14 55);
-  --accent-soft: oklch(0.3 0.045 50);
-  --accent-ink: oklch(0.84 0.1 60);
+  --accent: oklch(0.78 0.13 80);
+  --accent-soft: oklch(0.3 0.05 82);
+  --accent-ink: oklch(0.87 0.1 88);
 
-  --danger: oklch(0.64 0.19 25);
-  --danger-soft: oklch(0.29 0.06 25);
-  --danger-ink: oklch(0.83 0.094 25);
+  --danger: oklch(0.66 0.19 18);
+  --danger-soft: oklch(0.29 0.06 18);
+  --danger-ink: oklch(0.83 0.094 18);
 
   --success: oklch(0.72 0.14 155);
 
-  --brand-panel: oklch(0.34 0.12 268);
-  --on-brand-muted: oklch(0.86 0.04 268);
-  --brand-raised: oklch(0.42 0.13 268);
-  --brand-raised-hover: oklch(0.47 0.13 268);
-  --brand-line: oklch(0.55 0.11 268);
-  --brand-paper: oklch(0.94 0.02 268);
-  --brand-paper-hover: oklch(0.89 0.035 268);
-  --brand-paper-ink: oklch(0.34 0.12 268);
-  --apricot: oklch(0.8 0.1 60);
-  --apricot-hover: oklch(0.84 0.085 62);
-  --apricot-ink: oklch(0.32 0.09 42);
-  --on-brand-ok: oklch(0.85 0.13 158);
-  --on-brand-warn: oklch(0.86 0.1 75);
-  --on-brand-bad: oklch(0.82 0.09 22);
+  --brand-panel: oklch(0.25 0.02 50);
+  --on-brand-muted: oklch(0.85 0.018 65);
+  --brand-raised: oklch(0.32 0.022 50);
+  --brand-raised-hover: oklch(0.37 0.024 50);
+  --brand-line: oklch(0.46 0.025 55);
+  --brand-paper: oklch(0.95 0.008 65);
+  --brand-paper-hover: oklch(0.9 0.02 65);
+  --brand-paper-ink: oklch(0.25 0.02 50);
+  --on-brand-ok: oklch(0.83 0.13 158);
+  --on-brand-warn: oklch(0.87 0.12 92);
+  --on-brand-bad: oklch(0.79 0.1 22);
+
+  --flame: oklch(0.78 0.15 64);
+  --flame-hover: oklch(0.83 0.13 70);
+  --flame-ink: oklch(0.27 0.06 45);
 
   --checker-a: oklch(0.28 0 0);
   --checker-b: oklch(0.22 0 0);

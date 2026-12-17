@@ -18,12 +18,22 @@
   gap: var(--space-5);
 }
 
+/* The brand is the way home. */
 .brand {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   margin-right: auto;
   min-width: 0;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  margin-left: calc(var(--space-1) * -1);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand:hover .brand__name {
+  color: var(--primary-text);
 }
 
 /* An open Bible with a lamp over it (BrandMark.tsx). */
@@ -35,30 +45,449 @@
 }
 
 .brand__tile {
-  fill: var(--primary);
+  fill: var(--mark-tile);
 }
 
 .brand__pages {
-  fill: var(--on-primary);
+  fill: var(--mark-pages);
 }
 
 .brand__flame {
-  fill: var(--apricot);
+  fill: var(--mark-flame);
+}
+
+.brand__core {
+  fill: var(--mark-core);
+}
+
+.brand__text {
+  display: grid;
+  min-width: 0;
+}
+
+.brand__name,
+.brand__sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand__name {
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: 650;
+  line-height: var(--leading-tight);
   letter-spacing: -0.012em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  transition: color var(--dur-1) var(--ease-out-quart);
+}
+
+.brand__sub {
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  color: var(--muted);
 }
 
 .main {
   max-width: 76rem;
   margin-inline: auto;
   padding: var(--space-8) var(--space-5) var(--space-18);
+}
+
+/* ---- home --------------------------------------------------------------- */
+
+.home {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.home__title {
+  font-size: var(--text-3xl);
+  font-weight: 650;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+}
+
+.home__lede {
+  margin-top: var(--space-3);
+  max-width: 36rem;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.home__tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* One row per tool: what it does, then what it makes. The whole row is the
+   link (see .tool__open::after). */
+.tool {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  align-items: center;
+  gap: var(--space-10);
+  padding-block: var(--space-8);
+  border-bottom: 1px solid var(--border);
+}
+
+.tool__text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: 34rem;
+}
+
+.tool__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xl);
+  font-weight: 650;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.012em;
+}
+
+.tool__name > svg {
+  flex: none;
+  color: var(--primary-text);
+}
+
+.tool__does {
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.tool__open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font-weight: 600;
+  color: var(--primary-text);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.tool__open::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-2) calc(var(--space-3) * -1);
+  border-radius: var(--radius-lg);
+}
+
+.tool__open:focus-visible {
+  outline: none;
+}
+
+.tool__open:focus-visible::after {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+}
+
+.tool__open > svg {
+  transition: transform var(--dur-2) var(--ease-out-quart);
+}
+
+.tool:hover .tool__open {
+  text-decoration: underline;
+}
+
+.tool:hover .tool__open > svg {
+  transform: translateX(3px);
+}
+
+.tool__shot > * {
+  transition: box-shadow var(--dur-2) var(--ease-out-quart);
+}
+
+/* A Verse images slide, laid out in the canvas's own units (lib/config.ts)
+   as a percentage of its 1920px width, so it scales like the real PNG. */
+.shot-slides {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.shot-slide {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: oklch(0 0 0);
+  color: oklch(1 0 0);
+  font-family: var(--font-tamil);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-sm);
+}
+
+.tool:hover .shot-slide,
+.tool:hover .shot-convert,
+.tool:hover .shot-sheet {
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-md);
+}
+
+.shot-slide__rule {
+  position: absolute;
+  top: 8.85cqw;
+  inset-inline: 9.375cqw;
+  height: 1px;
+  background: oklch(1 0 0 / 0.35);
+}
+
+.shot-slide__title {
+  position: absolute;
+  top: 10.9cqw;
+  inset-inline: 14.58cqw;
+  display: flex;
+  justify-content: space-between;
+  font-size: 2.6cqw;
+  line-height: 1;
+}
+
+.shot-slide__title > :first-child {
+  font-weight: 700;
+}
+
+.shot-slide__verse {
+  position: absolute;
+  top: 16.67cqw;
+  bottom: 4.17cqw;
+  inset-inline: 9.375cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 4.1cqw;
+  font-weight: 700;
+  line-height: 1.5;
+  word-spacing: 0.42cqw;
+}
+
+.shot-files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+/* The converter: the same words, before and after. */
+.shot-convert {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-5);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.shot-convert__label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.shot-convert__bamini {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.shot-convert__tamil {
+  font-family: var(--font-tamil);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.shot-convert__swap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-2);
+  color: var(--primary-text);
+}
+
+.shot-convert__swap::before,
+.shot-convert__swap::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* The band's sheet. Paper, so it keeps the export's colours
+   (lib/checklist-render.ts) in either theme. */
+.shot-sheet {
+  --sheet-ink: #241c18;
+  --sheet-muted: #6a615c;
+  --sheet-rule: #ded9d5;
+  --sheet-ember: #b34a00;
+  --sheet-ember-soft: #feece0;
+  --sheet-glow: #fdf0c7;
+  --sheet-glow-ink: #6e4604;
+  --sheet-amber: #b26f19;
+
+  display: grid;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--sheet-ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-sm);
+}
+
+.shot-sheet__title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.shot-sheet__date {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--sheet-muted);
+}
+
+.shot-sheet__date b {
+  font-weight: 650;
+  color: var(--sheet-glow-ink);
+}
+
+.shot-sheet__set {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-weight: 700;
+  color: var(--sheet-ember);
+}
+
+.shot-sheet__set small {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--sheet-muted);
+}
+
+.shot-sheet__set::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--sheet-rule);
+}
+
+.shot-sheet__song {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  border-radius: 8px;
+  background: var(--sheet-ember-soft);
+  font-weight: 700;
+}
+
+.shot-sheet__num {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--sheet-ember);
+  color: #ffffff;
+  font-size: 0.6875rem;
+}
+
+.shot-sheet__key {
+  margin-left: auto;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--sheet-ember);
+  border-radius: var(--radius-pill);
+  color: var(--sheet-ember);
+  font-size: 0.6875rem;
+  font-weight: 650;
+}
+
+.shot-sheet__part {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--sheet-rule);
+}
+
+.shot-sheet__part > :first-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--sheet-muted);
+}
+
+.shot-sheet__part--remember {
+  margin-top: var(--space-1);
+  border-bottom: 0;
+  border-radius: 7px;
+  background: var(--sheet-glow);
+}
+
+.shot-sheet__part--remember > :first-child {
+  color: var(--sheet-glow-ink);
+}
+
+.shot-sheet__part--remember svg {
+  color: var(--sheet-amber);
+}
+
+.shot-sheet__chip {
+  margin-right: 4px;
+  padding-inline: 0.4rem;
+  border: 1px solid #b1a9a3;
+  border-radius: var(--radius-pill);
+  background: #f3f1f0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool__open > svg {
+    transition: none;
+  }
+
+  .tool:hover .tool__open > svg {
+    transform: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .home {
+    gap: var(--space-6);
+  }
+
+  .home__title {
+    font-size: var(--text-2xl);
+  }
+
+  .tool {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: var(--space-6);
+  }
+
+  .tool__shot {
+    max-width: 27rem;
+  }
 }
 
 /* Short tab labels only appear on narrow screens (see below). */

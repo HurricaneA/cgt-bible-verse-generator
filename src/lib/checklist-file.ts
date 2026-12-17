@@ -76,7 +76,7 @@ export function checklistPayload(c: Checklist): Uint8Array {
       items: s.items.map((i) => (i.kind === 'song' ? { ...i, collapsed: undefined } : i)),
     })),
   }
-  return enc.encode(JSON.stringify({ format: FORMAT, v: VERSION, app: 'Tamil Worship Toolkit', checklist }))
+  return enc.encode(JSON.stringify({ format: FORMAT, v: VERSION, app: 'Lampstand', checklist }))
 }
 
 type Found = Checklist | 'newer' | null

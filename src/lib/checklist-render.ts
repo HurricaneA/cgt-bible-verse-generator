@@ -47,20 +47,21 @@ export const EXPORT_SCALE: Record<SheetFormat, number> = { a4: 300 / 96, phone: 
 const PHONE_MAX_CONTENT = 4400
 
 // The light palette from tokens.css, converted to sRGB. The sheet is paper:
-// it ignores the UI theme.
+// it ignores the UI theme. The Remember badge's amber is deeper than the UI's
+// glow so its white "!" still reads (4:1), on paper and on its pale gold bar.
 const C = {
   paper: '#ffffff',
-  ink: '#1b1f29',
-  muted: '#60656f',
-  border: '#d6d9df',
-  borderStrong: '#adb1ba',
-  primary: '#273e94',
-  primarySoft: '#eaf0fe',
-  accent: '#cc622b',
-  accentSoft: '#ffecde',
-  accentInk: '#762e0d',
-  surface: '#f6f8fb',
-  surface2: '#eff1f5',
+  ink: '#241c18',
+  muted: '#6a615c',
+  border: '#ded9d5',
+  borderStrong: '#b1a9a3',
+  primary: '#b34a00',
+  primarySoft: '#feece0',
+  accent: '#b26f19',
+  accentSoft: '#fdf0c7',
+  accentInk: '#6e4604',
+  surface: '#f9f8f7',
+  surface2: '#f3f1f0',
 }
 
 const FAMILY = `"Source Sans 3", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", sans-serif`

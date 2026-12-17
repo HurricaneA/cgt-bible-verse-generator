@@ -14,7 +14,8 @@ export interface TabDef<T extends string> {
 
 interface Props<T extends string> {
   label: string
-  value: T
+  /** null when the page shown isn't one of the tabs (the home screen). */
+  value: T | null
   onChange: (v: T) => void
   tabs: TabDef<T>[]
   /** Owned by the parent so <TabPanel> can point back at the right tab. */
@@ -24,9 +25,12 @@ interface Props<T extends string> {
 /** ARIA tablist with manual activation and roving tabindex. */
 export function TabList<T extends string>({ label, value, onChange, tabs, id }: Props<T>) {
   const refs = useRef(new Map<T, HTMLButtonElement>())
+  // With nothing selected, the first tab is the one Tab lands on.
+  const tabbable = tabs.some((t) => t.value === value) ? value : tabs[0]?.value
 
   function onKeyDown(e: React.KeyboardEvent) {
-    const i = tabs.findIndex((t) => t.value === value)
+    // From the focused tab, which isn't the selected one when nothing is.
+    const i = tabs.findIndex((t) => refs.current.get(t.value) === e.target)
     let next = -1
     if (e.key === 'ArrowRight') next = (i + 1) % tabs.length
     else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length
@@ -56,7 +60,7 @@ export function TabList<T extends string>({ label, value, onChange, tabs, id }: 
             className="tab"
             aria-selected={selected}
             aria-controls={`${id}-panel-${t.value}`}
-            tabIndex={selected ? 0 : -1}
+            tabIndex={t.value === tabbable ? 0 : -1}
             onClick={() => onChange(t.value)}
           >
             {t.icon}
