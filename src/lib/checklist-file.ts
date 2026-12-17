@@ -14,6 +14,7 @@
 
 import JSZip from 'jszip'
 import { normalizeChecklist, type Checklist } from './checklist'
+import { markdownToChecklist } from './checklist-markdown'
 
 const FORMAT = 'md-checklist'
 /** Raise when the envelope changes shape; older apps then say "reload". */
@@ -21,7 +22,23 @@ const VERSION = 1
 const PNG_KEYWORD = 'md-checklist'
 
 export const OPEN_ACCEPT =
-  '.pdf,.png,.zip,.json,application/pdf,image/png,application/zip,application/json'
+  '.md,.markdown,.txt,.pdf,.png,.zip,.json,' +
+  'text/markdown,text/plain,application/pdf,image/png,application/zip,application/json'
+
+/** The same list, for the File System Access picker. */
+export const OPEN_TYPES = [
+  {
+    description: 'MD checklist',
+    accept: {
+      'text/markdown': ['.md', '.markdown'],
+      'text/plain': ['.txt'],
+      'application/pdf': ['.pdf'],
+      'image/png': ['.png'],
+      'application/zip': ['.zip'],
+      'application/json': ['.json'],
+    },
+  },
+]
 
 export type OpenFailure =
   /** Not a file this could ever hold a checklist. */
@@ -210,7 +227,7 @@ async function fromPdf(b: Uint8Array): Promise<Found> {
 
 /* ---- opening a file ------------------------------------------------------ */
 
-type Kind = 'pdf' | 'png' | 'zip' | 'json' | 'photo'
+type Kind = 'pdf' | 'png' | 'zip' | 'json' | 'text' | 'photo'
 
 function sniff(b: Uint8Array): Kind | null {
   const head = latin1.decode(b.subarray(0, 1024))
@@ -222,6 +239,8 @@ function sniff(b: Uint8Array): Kind | null {
   const webp = head.startsWith('RIFF') && head.slice(8, 12) === 'WEBP'
   const heic = head.slice(4, 8) === 'ftyp' && /^(heic|heix|mif1|msf1|avif)/.test(head.slice(8, 12))
   if (jpeg || webp || heic) return 'photo'
+  // Text with no NUL bytes: the Markdown file Save writes, or one typed by hand.
+  if (b.length && !b.subarray(0, 4096).includes(0)) return 'text'
   return null
 }
 
@@ -229,6 +248,7 @@ async function extract(b: Uint8Array, kind: Kind): Promise<Found> {
   if (kind === 'png') return fromPng(b)
   if (kind === 'pdf') return fromPdf(b)
   if (kind === 'json') return fromPayload(b)
+  if (kind === 'text') return markdownToChecklist(utf8.decode(b))
   return null
 }
 
@@ -252,8 +272,14 @@ async function fromZip(b: Uint8Array): Promise<{ found: Found; photos: boolean }
   return { found: newer ? 'newer' : null, photos }
 }
 
-/** Reads the checklist out of a saved PDF, PNG, ZIP of pages, or the JSON itself. */
-export async function openChecklistFile(file: File): Promise<Checklist> {
+export interface Opened {
+  checklist: Checklist
+  /** A Markdown checklist: Save can write straight back to it. Exports can't be. */
+  editable: boolean
+}
+
+/** Reads a checklist from its Markdown file, a saved PDF or PNG, a ZIP of pages, or JSON. */
+export async function openChecklistFile(file: File): Promise<Opened> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   const kind = sniff(bytes)
   if (!kind) throw new ChecklistFileError('unsupported')
@@ -275,5 +301,5 @@ export async function openChecklistFile(file: File): Promise<Checklist> {
 
   if (found === 'newer') throw new ChecklistFileError('newer')
   if (!found) throw new ChecklistFileError(kind === 'json' ? 'damaged' : 'no-data')
-  return found
+  return { checklist: found, editable: kind === 'text' }
 }

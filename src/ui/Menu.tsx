@@ -16,6 +16,8 @@ interface Props {
   /** Accessible name of the trigger, e.g. "Options for Chorus". */
   label: string
   items: MenuEntry[]
+  /** Extra class for the trigger, e.g. to sit on a coloured surface. */
+  triggerClassName?: string
 }
 
 /**
@@ -24,7 +26,7 @@ interface Props {
  * list is absolutely positioned (ancestors keep overflow visible) and flips
  * above the trigger when there's no room below.
  */
-export function Menu({ label, items }: Props) {
+export function Menu({ label, items, triggerClassName }: Props) {
   const [open, setOpen] = useState(false)
   const [placement, setPlacement] = useState<'bottom' | 'top'>('bottom')
   const rootRef = useRef<HTMLDivElement>(null)
@@ -89,7 +91,7 @@ export function Menu({ label, items }: Props) {
       <button
         ref={triggerRef}
         type="button"
-        className="btn btn--icon"
+        className={['btn', 'btn--icon', triggerClassName].filter(Boolean).join(' ')}
         aria-label={label}
         title={label}
         aria-haspopup="menu"

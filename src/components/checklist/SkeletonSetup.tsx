@@ -1,8 +1,7 @@
 import { useId, useState } from 'react'
-import { IconArrowDown, IconArrowUp, IconPlus, IconX } from '@tabler/icons-react'
+import { IconArrowDown, IconArrowUp, IconFolderOpen, IconPlus, IconX } from '@tabler/icons-react'
 import { Button, IconButton } from '../../ui/Button'
 import { Stepper, ToggleChip } from '../../ui/controls'
-import OpenButton from './OpenButton'
 import {
   MOMENTS,
   PARTS,
@@ -20,7 +19,7 @@ interface Props {
   onCreate: (template: SkeletonTemplate, meta: { date: string; title: string }) => void
   onCancel: () => void
   /** Open a checklist saved earlier, instead of building one. */
-  onOpen: (file: File) => void
+  onOpen: () => void
   opening: boolean
 }
 
@@ -83,10 +82,15 @@ export default function SkeletonSetup({
           can still add, move or remove anything afterwards.
         </p>
         <div className="mdsetup__open">
-          <OpenButton size="sm" variant="ghost" busy={opening} onFile={onOpen}>
+          <Button
+            variant="tonal"
+            loading={opening}
+            leftSection={<IconFolderOpen size={18} aria-hidden="true" />}
+            onClick={onOpen}
+          >
             Open a saved checklist
-          </OpenButton>
-          <span className="mdsetup__open-hint">A PDF or image you saved here before</span>
+          </Button>
+          <span className="mdsetup__open-hint">A .md file, or a PDF or image saved from here</span>
         </div>
       </div>
 

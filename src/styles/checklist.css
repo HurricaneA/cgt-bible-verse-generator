@@ -114,6 +114,216 @@
   }
 }
 
+/* ---- file bar ------------------------------------------------------------
+ * The checklist's file: name, save state, Open / Save / Export. The one
+ * committed brand surface in the app, since it's where the work leaves the
+ * page. Colours come from the --brand-* tokens, checked to AA in both themes.
+ */
+
+.filebar {
+  /* Sized by its own width, not the viewport: the editor column is narrow
+     beside the preview on a laptop. */
+  container: filebar / inline-size;
+  /* Above the fields below, so the "more" menu isn't painted under them. */
+  position: relative;
+  z-index: var(--z-dropdown);
+  --focus-ring: 2px solid var(--on-brand);
+  color: var(--on-brand);
+  background: var(--brand-panel);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.filebar__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'doc actions more';
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.filebar__doc {
+  grid-area: doc;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* A sheet of paper: the file itself. */
+.filebar__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--brand-paper);
+  color: var(--brand-paper-ink);
+}
+
+.filebar__text {
+  min-width: 0;
+}
+
+.filebar__name {
+  overflow: hidden;
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: var(--leading-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--on-brand);
+}
+
+.filebar__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--on-brand-muted);
+}
+
+.filebar__status-icon {
+  display: inline-grid;
+  margin-inline-end: 2px;
+}
+
+.filebar__status[data-tone='ok'] .filebar__status-icon {
+  color: var(--on-brand-ok);
+}
+.filebar__status[data-tone='warn'] .filebar__status-icon {
+  color: var(--on-brand-warn);
+}
+.filebar__status[data-tone='bad'] .filebar__status-icon {
+  color: var(--on-brand-bad);
+}
+
+/* Saving: a dot that breathes while edits are on their way to the file. */
+.filebar__pulse {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: 4px 6px;
+  border-radius: 50%;
+  background: var(--on-brand);
+  animation: filebar-pulse 0.7s var(--ease-out-quart) infinite alternate;
+}
+
+@keyframes filebar-pulse {
+  from {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+}
+
+.filebar__link {
+  margin-inline-start: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  color: var(--on-brand);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.filebar__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.filebar__actions {
+  grid-area: actions;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.filebar .filebar__btn {
+  font-weight: 650;
+}
+
+.filebar .filebar__btn--open {
+  background: var(--brand-raised);
+  border-color: var(--brand-line);
+  color: var(--on-brand);
+}
+.filebar .filebar__btn--open:hover:not(:disabled) {
+  background: var(--brand-raised-hover);
+  border-color: var(--brand-line);
+}
+
+.filebar .filebar__btn--save {
+  background: var(--brand-paper);
+  border-color: transparent;
+  color: var(--brand-paper-ink);
+}
+.filebar .filebar__btn--save:hover:not(:disabled) {
+  background: var(--brand-paper-hover);
+  border-color: transparent;
+}
+
+.filebar .filebar__btn--export {
+  background: var(--apricot);
+  border-color: transparent;
+  color: var(--apricot-ink);
+}
+.filebar .filebar__btn--export:hover:not(:disabled) {
+  background: var(--apricot-hover);
+  border-color: transparent;
+}
+
+.filebar__more {
+  grid-area: more;
+}
+
+.filebar .filebar__menu {
+  color: var(--on-brand-muted);
+}
+.filebar .filebar__menu:hover:not(:disabled),
+.filebar .filebar__menu[aria-expanded='true'] {
+  background: var(--brand-raised);
+  color: var(--on-brand);
+}
+
+/* The menu itself is an ordinary surface again. */
+.filebar .menu__list {
+  --focus-ring: 2px solid var(--primary-text);
+  color: var(--ink);
+}
+
+/* Narrow: name and menu on top, the three actions sharing the row below. */
+@container filebar (max-width: 36rem) {
+  .filebar__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'doc more'
+      'actions actions';
+    gap: var(--space-4) var(--space-2);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  }
+
+  .filebar__name {
+    font-size: var(--text-md);
+  }
+
+  .filebar__actions > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filebar__pulse {
+    animation: none;
+  }
+}
+
 .mdmeta__toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -553,15 +763,13 @@
 
 .mdsetup__open {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-top: var(--space-3);
-  /* Ghost button: align its text, not its hit area, with the lede. */
-  margin-inline-start: calc(var(--space-3) * -1);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-4);
 }
 
 .mdsetup__open-hint {
-  padding-inline-start: var(--space-3);
   font-size: var(--text-sm);
   color: var(--muted);
 }
@@ -694,6 +902,32 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+/* Export in the file bar points here on a wide screen. */
+.mdpreview__actions[data-attention] {
+  border-radius: var(--radius-md);
+  animation: attention 0.9s var(--ease-out-quart);
+}
+
+@keyframes attention {
+  from {
+    box-shadow: 0 0 0 0 var(--apricot);
+  }
+  30% {
+    box-shadow: 0 0 0 6px var(--apricot);
+  }
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mdpreview__actions[data-attention] {
+    animation: none;
+    outline: 3px solid var(--apricot);
+    outline-offset: 4px;
+  }
 }
 
 .mdpreview__note {

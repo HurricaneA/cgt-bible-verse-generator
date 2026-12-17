@@ -55,6 +55,17 @@
   border-color: var(--muted);
 }
 
+/* A coloured action that doesn't compete with the one primary on screen. */
+.btn--tonal {
+  background: var(--primary-soft);
+  border-color: color-mix(in oklch, var(--primary-text) 22%, transparent);
+  color: var(--primary-text);
+}
+.btn--tonal:hover:not(:disabled) {
+  border-color: color-mix(in oklch, var(--primary-text) 45%, transparent);
+  background: color-mix(in oklch, var(--primary-soft), var(--primary-text) 8%);
+}
+
 .btn--ghost {
   background: transparent;
   color: var(--muted);
