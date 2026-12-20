@@ -8,6 +8,11 @@ export interface Option {
   sub?: string
   /** More words it can be found by, not shown. */
   keywords?: string
+  /**
+   * Other names for the same choice, e.g. D# for Eb. Typed in full, one finds
+   * its option first; shown as "also D#" where there's no sub.
+   */
+  aliases?: string[]
 }
 
 interface Props {
@@ -30,8 +35,15 @@ interface Props {
   className?: string
   /** Options that start with what's typed, or have a word that does, come first. */
   preferPrefix?: boolean
-  /** Tab takes the highlighted option, as a select does, then moves on. */
+  /**
+   * Tab takes the highlighted option, as a select does, then moves on. Only
+   * once something's been typed or arrowed to: tabbing past changes nothing.
+   */
   commitOnTab?: boolean
+  /** Leaving the field after typing takes the highlighted option, so a typed choice isn't dropped. */
+  commitOnBlur?: boolean
+  /** Enter or Tab with typed text that matches nothing: the text, so it isn't lost. */
+  onNoMatch?: (typed: string, via: 'enter' | 'tab') => void
   /** Sees each key first; preventDefault() keeps the built-in handling out. */
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void
   /** A choice was made from the list, and how. */
@@ -59,12 +71,16 @@ export function Combobox({
   className,
   preferPrefix,
   commitOnTab,
+  commitOnBlur,
+  onNoMatch,
   onKeyDown: onKeyDownProp,
   onCommit,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+  // Arrowed through the list since it opened: the highlight is a choice.
+  const moved = useRef(false)
 
   const rootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -80,19 +96,25 @@ export function Combobox({
   const filtered = useMemo(() => {
     if (!open || !query.trim()) return options
     const q = query.trim().toLowerCase()
+    const aliases = (o: Option) => (o.aliases ?? []).map((a) => a.toLowerCase())
     const found = options.filter(
       (o) =>
         o.label.toLowerCase().includes(q) ||
         o.sub?.toLowerCase().includes(q) ||
-        o.keywords?.toLowerCase().includes(q),
+        o.keywords?.toLowerCase().includes(q) ||
+        aliases(o).some((a) => a.includes(q)),
     )
     if (!preferPrefix) return found
     // "ch" → Chorus, Chords, then Pre-chorus. The sort is stable, so each
     // rank keeps the list's own order.
     const rank = (o: Option) => {
       const label = o.label.toLowerCase()
+      // Typed in full ("G"), it beats the longer ones it starts (Gb, G#m);
+      // so does another name typed in full ("d#" is Eb, before D#m).
+      if (label === q) return -2
+      if (aliases(o).includes(q)) return -1
       if (label.startsWith(q)) return 0
-      const words = [label, o.sub ?? '', o.keywords ?? ''].join(' ').toLowerCase()
+      const words = [label, o.sub ?? '', o.keywords ?? '', ...aliases(o)].join(' ').toLowerCase()
       return words.split(/[\s-]+/).some((w) => w.startsWith(q)) ? 1 : 2
     }
     return found.map((o) => [rank(o), o] as const).sort((a, b) => a[0] - b[0]).map(([, o]) => o)
@@ -108,6 +130,7 @@ export function Combobox({
   // Open onto the current selection rather than the top of the list.
   useEffect(() => {
     if (!open) return
+    moved.current = false
     const i = filtered.findIndex((o) => o.value === value)
     setActiveIndex(i >= 0 ? i : 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -116,28 +139,65 @@ export function Combobox({
   useEffect(() => {
     if (!open) return
     function onPointerDown(e: PointerEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) close()
+      if (rootRef.current?.contains(e.target as Node)) return
+      commitTyped()
+      close()
     }
     document.addEventListener('pointerdown', onPointerDown)
     return () => document.removeEventListener('pointerdown', onPointerDown)
   }, [open])
 
+  // This render's state, for the outside-press listener and blur, which can
+  // run before the next render.
+  const live = useRef({ open, query, filtered, activeIndex, onChange })
+  live.current = { open, query, filtered, activeIndex, onChange }
+
   function close() {
+    live.current.open = false
     setOpen(false)
     setQuery('')
+  }
+
+  /** With commitOnBlur: what was typed, left by pressing or tabbing away, takes its highlighted match. */
+  function commitTyped() {
+    const { open, query, filtered, activeIndex, onChange } = live.current
+    const option = filtered[activeIndex]
+    if (!commitOnBlur || !open || !query.trim() || !option) return
+    close()
+    onChange(option.value)
   }
 
   function commit(option: Option, via: 'enter' | 'tab' | 'click') {
     onChange(option.value)
     close()
-    // Tab moves on by itself; the others stay here unless onCommit moves on.
-    if (via !== 'tab') inputRef.current?.focus()
+    // Tab moves on by itself; the others stay here unless onCommit moves on,
+    // with the choice selected, so typing again replaces it.
+    if (via !== 'tab') {
+      inputRef.current?.focus()
+      requestAnimationFrame(() => {
+        if (searchable && document.activeElement === inputRef.current) inputRef.current?.select()
+      })
+    }
     onCommit?.(via)
+  }
+
+  /** Something's been typed or arrowed to: Tab and leaving take the highlight. */
+  const chosen = () => open && (query.trim() !== '' || moved.current) && !!filtered[activeIndex]
+
+  /** Typed text that matches nothing goes to onNoMatch, if it's wanted, instead of away. */
+  function noMatch(e: React.KeyboardEvent<HTMLInputElement>, via: 'enter' | 'tab') {
+    const typed = query.trim()
+    if (!open || !onNoMatch || !typed || filtered.length > 0) return false
+    e.preventDefault()
+    close()
+    onNoMatch(typed, via)
+    return true
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     onKeyDownProp?.(e)
-    if (e.defaultPrevented) return
+    // An IME (Tamil input) is mid-word: Enter and Tab are its own.
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.keyCode === 229) return
     switch (e.key) {
       case 'ArrowDown':
       case 'ArrowUp': {
@@ -147,6 +207,7 @@ export function Combobox({
           return
         }
         if (filtered.length === 0) return
+        moved.current = true
         const dir = e.key === 'ArrowDown' ? 1 : -1
         setActiveIndex((i) => (i + dir + filtered.length) % filtered.length)
         break
@@ -167,7 +228,7 @@ export function Combobox({
         if (open && filtered[activeIndex]) {
           e.preventDefault()
           commit(filtered[activeIndex], 'enter')
-        }
+        } else noMatch(e, 'enter')
         break
       case 'Escape':
         if (open) {
@@ -176,8 +237,8 @@ export function Combobox({
         }
         break
       case 'Tab':
-        if (open && commitOnTab && !e.shiftKey && filtered[activeIndex])
-          commit(filtered[activeIndex], 'tab')
+        if (commitOnTab && !e.shiftKey && chosen()) commit(filtered[activeIndex], 'tab')
+        else if (!e.shiftKey && noMatch(e, 'tab')) return
         else if (open) close()
         break
     }
@@ -223,6 +284,9 @@ export function Combobox({
               if (!open) setOpen(true)
             }}
             onKeyDown={onKeyDown}
+            // A typed choice left by clicking away is still chosen. (Pressing
+            // an option keeps focus here, so this never races a pick.)
+            onBlur={commitTyped}
             // Typing replaces the shown choice rather than appending to it.
             onFocus={(e) => searchable && e.currentTarget.select()}
             onClick={() => !disabled && !loading && setOpen((o) => !o)}
@@ -233,12 +297,21 @@ export function Combobox({
         </div>
 
         {open && (
-          <ul className="combobox__list" id={listId} role="listbox" ref={listRef} aria-label={label}>
+          <ul
+            className="combobox__list"
+            id={listId}
+            role="listbox"
+            ref={listRef}
+            aria-label={label}
+            // Pressing an option keeps focus in the field, so its blur never races the pick.
+            onMouseDown={(e) => e.preventDefault()}
+          >
             {filtered.length === 0 && (
               <li className="combobox__empty">No match for “{query}”</li>
             )}
             {filtered.map((o, i) => {
               const isSelected = o.value === value
+              const sub = o.sub ?? (o.aliases?.length ? `also ${o.aliases.join(', ')}` : undefined)
               return (
                 // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                 <li
@@ -254,8 +327,8 @@ export function Combobox({
                   <span>{o.label}</span>
                   {isSelected ? (
                     <IconCheck size={16} aria-hidden="true" />
-                  ) : o.sub ? (
-                    <span className="combobox__option-sub">{o.sub}</span>
+                  ) : sub ? (
+                    <span className="combobox__option-sub">{sub}</span>
                   ) : null}
                 </li>
               )

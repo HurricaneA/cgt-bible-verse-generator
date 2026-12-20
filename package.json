@@ -8,11 +8,14 @@
     "build": "node scripts/check_bible.mjs && tsc -b && vite build",
     "check:bible": "node scripts/check_bible.mjs",
     "build:bible": "node scripts/build_legacy.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync:sengine": "node scripts/sync-sengine.mjs"
   },
   "dependencies": {
+    "@fontsource/hind-madurai": "^5.3.1",
     "@tabler/icons-react": "^3.44.0",
     "jszip": "^3.10.1",
+    "mupdf": "^1.28.6",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
@@ -22,5 +25,6 @@
     "@vitejs/plugin-react": "^4.4.1",
     "typescript": "~5.8.3",
     "vite": "^6.3.5"
-  }
+  },
+  "license": "AGPL-3.0-or-later"
 }

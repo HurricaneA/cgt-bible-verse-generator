@@ -3,6 +3,7 @@ import { IconArrowDown, IconArrowUp, IconTrash } from '@tabler/icons-react'
 import { AutoTextarea } from '../../ui/controls'
 import { Menu, type MenuEntry } from '../../ui/Menu'
 import Handle from './Handle'
+import { MarginLabel, useMarginFit } from './MarginLabel'
 import type { Cue } from '../../lib/checklist'
 import type { useSortable } from '../../ui/useSortable'
 import { afterRemoval, isRemoveKey, selectBlock } from '../../ui/blockNav'
@@ -22,6 +23,7 @@ interface Props {
 export default function CueRow({ cue, index, count, sortable, moveTo, autoFocus, onChange, onRemove }: Props) {
   const name = cue.label.trim() || 'cue'
   const labelRef = useRef<HTMLInputElement>(null)
+  const fit = useMarginFit(cue.label.trim())
 
   useEffect(() => {
     if (autoFocus) labelRef.current?.focus()
@@ -32,6 +34,7 @@ export default function CueRow({ cue, index, count, sortable, moveTo, autoFocus,
       className="cue"
       role="group"
       aria-label={cue.label.trim() || 'Cue'}
+      data-label-above={fit.above || undefined}
       data-block="item"
       tabIndex={-1}
       onKeyDown={(e) => {
@@ -43,17 +46,20 @@ export default function CueRow({ cue, index, count, sortable, moveTo, autoFocus,
       }}
     >
       <Handle name={name} {...sortable.handleProps(cue.id)} />
-      <input
-        ref={labelRef}
-        className="cue__label"
-        data-nav="line"
-        data-block-edit
-        enterKeyHint="next"
-        value={cue.label}
-        placeholder="Cue name"
-        aria-label="Cue name"
-        onChange={(e) => onChange({ label: e.target.value })}
-      />
+      <div className="cue__name">
+        <input
+          ref={labelRef}
+          className="cue__label"
+          data-nav="line"
+          data-block-edit
+          enterKeyHint="next"
+          value={cue.label}
+          placeholder="Cue name"
+          aria-label="Cue name"
+          onChange={(e) => onChange({ label: e.target.value })}
+        />
+        <MarginLabel text={cue.label.trim()} textRef={fit.ref} />
+      </div>
       <AutoTextarea
         className="cue__text"
         data-nav="text"

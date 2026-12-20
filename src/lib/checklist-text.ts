@@ -1,4 +1,5 @@
-import { PARTS, ENDINGS, longDate, songNumbers, type Checklist, type Part } from './checklist'
+import { PARTS, ENDINGS, isBlankPart, longDate, songNumbers, type Checklist, type Part } from './checklist'
+import { sectionSummaries } from './chordsheet'
 
 /*
  * The checklist as a WhatsApp message. WhatsApp's own markup only: *bold*,
@@ -43,7 +44,12 @@ export function checklistToText(c: Checklist): string {
       const name = item.name.trim() || 'Untitled song'
       const key = item.key ? ` — Key ${item.key}` : ''
       out.push(`${bold(`${n ? `${n}. ` : ''}${name}`)}${key}`)
-      item.parts.forEach((p) => out.push(partLine(p)))
+      for (const s of sectionSummaries(item)) {
+        const chords = s.chords.length ? `[${s.chords.join(' ')}]` : ''
+        const text = [chords, indent(s.text)].filter(Boolean).join(' ')
+        out.push(`• ${s.label}: ${text}`)
+      }
+      item.parts.filter((p) => !isBlankPart(p)).forEach((p) => out.push(partLine(p)))
       out.push('')
     }
     while (out[out.length - 1] === '') out.pop()

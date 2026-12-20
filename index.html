@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The browser chrome on phones takes the cloth green of the header. -->
+    <meta name="theme-color" content="#1e4d3a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#173d2e" media="(prefers-color-scheme: dark)" />
     <title>Lampstand · Church tools</title>
     <meta
       name="description"
@@ -10,7 +13,7 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b221c'/%3E%3Cpath fill='%23f8f4f1' d='M4.5 14.4C8.2 12.9 11.9 13.1 15.2 15V27.2C11.9 25.4 8.2 25.2 4.5 26.7Z M27.5 14.4C23.8 12.9 20.1 13.1 16.8 15V27.2C20.1 25.4 23.8 25.2 27.5 26.7Z'/%3E%3Cpath fill='%23f77e35' d='M16 12.6C13.8 12.6 12.3 11.1 12.3 9.1C12.3 6.9 14.2 5.7 15.3 4C15.7 3.4 15.9 2.8 15.9 2.2C17.9 3.6 19.7 6.1 19.7 9.1C19.7 11.1 18.2 12.6 16 12.6Z'/%3E%3Cpath fill='%23ffe79c' d='M16 11.4C15 11.4 14.4 10.7 14.4 9.8C14.4 8.8 15.4 8.1 16 6.9C16.7 8.1 17.6 8.8 17.6 9.8C17.6 10.7 17 11.4 16 11.4Z'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%231e4d3a'/%3E%3Cpath fill='%23ffffff' d='M4.5 14.4C8.2 12.9 11.9 13.1 15.2 15V27.2C11.9 25.4 8.2 25.2 4.5 26.7Z M27.5 14.4C23.8 12.9 20.1 13.1 16.8 15V27.2C20.1 25.4 23.8 25.2 27.5 26.7Z'/%3E%3Cpath fill='%23ffffff' d='M16 12.6C13.8 12.6 12.3 11.1 12.3 9.1C12.3 6.9 14.2 5.7 15.3 4C15.7 3.4 15.9 2.8 15.9 2.2C17.9 3.6 19.7 6.1 19.7 9.1C19.7 11.1 18.2 12.6 16 12.6Z'/%3E%3Cpath fill='%231e4d3a' d='M16 11.4C15 11.4 14.4 10.7 14.4 9.8C14.4 8.8 15.4 8.1 16 6.9C16.7 8.1 17.6 8.8 17.6 9.8C17.6 10.7 17 11.4 16 11.4Z'/%3E%3C/svg%3E"
     />
 
     <!-- Resolve the theme before first paint so there is no light-mode flash. -->
@@ -27,16 +30,6 @@
         }
       })()
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Source Sans 3: the whole UI — humanist, warm, built for interface sizes.
-         Noto Sans Tamil: Unicode Tamil in the converter and the brand mark.
-         The rendered PNGs use Tharmini (self-hosted) and Arial (system). -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300..700&family=Noto+Sans+Tamil:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <div id="root"></div>

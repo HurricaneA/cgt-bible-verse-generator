@@ -1,68 +1,157 @@
-/* MD checklist: setup, editor, and the preview/export column. */
+/* MD checklist: setup, the page (editor) and the cloth (preview and export).
+ *
+ * The song book's page: ink on the page's own ground, a 3px rule over each
+ * set, and a margin column on the left that holds each song's number and the
+ * names of its parts in small capitals, right-aligned against the text. The
+ * song you are in shows its number reversed. Beside the page, the green cloth
+ * holds the band's sheet and the ways to send it. Nothing on the page is
+ * coloured.
+ */
 
-/* ---- page layout -------------------------------------------------------- */
+/* ---- route ----------------------------------------------------------------
+ * The checklist uses the width a laptop has: the page and the cloth run to
+ * the window's edges, and the header's brand lines up with the page. */
+
+:root:has(.md) {
+  --shell-max: 85rem;
+}
+
+.main:has(.md) {
+  max-width: none;
+  padding: 0;
+}
 
 .md {
-  scroll-margin-top: 6rem;
+  container: md / inline-size;
+  /* The page's own ground, kept here so paper inside the cloth can use it. */
+  --paper-bg: var(--bg);
+  --paper-ink: var(--ink);
+  --paper-muted: var(--muted);
+  --paper-border: var(--border);
+  --paper-border-strong: var(--border-strong);
+  --paper-surface-2: var(--surface-2);
+  /* The margin column and the text beside it. */
+  --md-margin: 7.5rem;
+  --md-gap: var(--space-4);
+  --md-tools: 2.25rem;
+  --md-header: 3.5rem;
 }
 
-.md__switch {
-  margin-bottom: var(--space-6);
+/* The margin layout every row of the page shares, so columns never move:
+   margin | gap | text | gap | tools. */
+.song__head,
+.part,
+.cue,
+.mddetails,
+.mdkeys-region {
+  display: grid;
+  grid-template-columns:
+    [margin-start] var(--md-margin)
+    [margin-end] var(--md-gap)
+    [text-start] minmax(0, 1fr)
+    [text-end] var(--space-2)
+    [tools-start] var(--md-tools)
+    [tools-end];
 }
 
-.md__switch .segmented {
-  display: flex;
-  width: 100%;
-}
-
-.md__switch .segmented__option {
-  flex: 1;
-}
+/* ---- layout --------------------------------------------------------------- */
 
 .md__layout {
   display: grid;
-  gap: var(--space-10);
   align-items: start;
 }
 
-/* Preview and export is its own panel: what goes to the band, set apart
-   from the editing. A second neutral layer, framed, at every size. */
-.md__preview {
-  padding: var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+.md__editor {
+  container: editor / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-14);
 }
 
-/* Wide: edit on the left, the real export alongside, kept in view. */
-@media (min-width: 64rem) {
-  .md__layout {
-    grid-template-columns: minmax(0, 46rem) minmax(24rem, 1fr);
-  }
-
-  .md__preview {
-    position: sticky;
-    top: 4.75rem;
-    max-height: calc(100dvh - 6rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-strong) transparent;
-  }
+/* Nothing on the page reads wider than a comfortable sheet. */
+.md__editor > * {
+  width: 100%;
+  max-width: 58rem;
 }
 
-/* Narrow: one at a time, switched at the top. */
+/* Narrow: one side at a time, switched under the file bar. */
 .md__layout[data-view='edit'] .md__preview,
 .md__layout[data-view='preview'] .md__editor {
   display: none;
 }
 
-.md__editor {
+.md__top {
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.md__switch {
+  margin-top: var(--space-3);
+}
+
+.md__switch .tabs {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
+  gap: 0;
+  border: var(--line-control) solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+
+.md__switch .tab {
+  flex: 1;
+  justify-content: center;
+  border-radius: 0;
+}
+
+.md__switch .tab + .tab {
+  border-left: 1px solid var(--ink);
+}
+
+/* The cloth: a field of the green cover beside (or, on a phone, under) the page. */
+.md__preview {
   min-width: 0;
-  max-width: 46rem;
+  /* On the cloth the small print is white too: a grey-green on green reads
+     washed out. Size and weight carry the order instead. (The paper inside,
+     .md-paper, keeps the page's own grey.) */
+  --muted: var(--on-brand);
+}
+
+.md__pane {
+  padding: var(--space-5) var(--space-4) var(--space-10);
+}
+
+@media (min-width: 64rem) {
+  .md__layout {
+    grid-template-columns: minmax(0, 1fr) clamp(27.5rem, 38vw, 35rem);
+    min-height: calc(100dvh - var(--md-header));
+  }
+
+  /* The page starts where the header's brand does. */
+  .md__editor {
+    --md-left: calc(max(0px, (100cqw - var(--shell-max)) / 2) + var(--space-8));
+    padding: 0 var(--space-8) var(--space-18) var(--md-left);
+  }
+
+  .md__preview {
+    align-self: stretch;
+  }
+
+  .md__pane {
+    position: sticky;
+    top: var(--md-header);
+    max-height: calc(100dvh - var(--md-header));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    padding: var(--space-6) var(--space-8) var(--space-10) var(--space-6);
+  }
+}
+
+/* The header's padding follows the page's, so the brand and the page align. */
+@media (min-width: 64rem) {
+  :root:has(.md) .app-header__inner {
+    padding-inline: var(--space-8);
+  }
 }
 
 .md__foot {
@@ -70,307 +159,289 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-3);
+  margin-top: var(--space-10);
+  padding-top: var(--space-4);
+  border-top: var(--line-rule) solid var(--ink);
 }
 
-/* Ghost "+ Add …" buttons carry the brand colour: they are the main verb of
-   the page, but there are many of them, so they stay quiet. */
-.addbtn.btn--ghost {
-  color: var(--primary-text);
+/* ---- document bar ----------------------------------------------------------
+ * Which Sunday, where it's saved, and the file's actions. Sticky under the
+ * header on a wide screen; a 3px rule closes it like the head of a page. */
+
+.docbar {
+  container: docbar / inline-size;
+  padding-block: var(--space-4) var(--space-3);
+  background: var(--bg);
+  border-bottom: var(--line-rule) solid var(--ink);
 }
 
-.addbtn.btn--ghost:hover:not(:disabled) {
-  background: var(--primary-soft);
-  color: var(--primary-text);
-}
-
-/* ---- checklist meta ----------------------------------------------------- */
-
-.mdmeta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.mdmeta__heading,
-.mdsetup__heading {
-  font-size: var(--text-xl);
-}
-
-.mdmeta__lede,
-.mdsetup__lede {
-  margin-top: var(--space-1);
-  color: var(--muted);
-  max-width: 60ch;
-}
-
-.mdmeta__fields,
-.mdsetup__meta {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-4);
-}
-
-.mdmeta__wide,
-.mdsetup__wide {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 26rem) {
-  .mdmeta__fields,
-  .mdsetup__meta {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* ---- file bar ------------------------------------------------------------
- * The checklist's file: name, save state, Open / Save / Export. The one
- * committed brand surface in the app, since it's where the work leaves the
- * page. Colours come from the --brand-* tokens, checked to AA in both themes.
- */
-
-.filebar {
-  /* Sized by its own width, not the viewport: the editor column is narrow
-     beside the preview on a laptop. */
-  container: filebar / inline-size;
-  /* Above the fields below, so the "more" menu isn't painted under them. */
-  position: relative;
-  z-index: var(--z-dropdown);
-  --focus-ring: 2px solid var(--on-brand);
-  color: var(--on-brand);
-  background: var(--brand-panel);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-
-.filebar__inner {
+.docbar__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'doc more'
-    'actions actions';
   align-items: center;
-  gap: var(--space-4) var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-3) var(--space-5);
 }
 
-.filebar__doc {
-  grid-area: doc;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
+@media (min-width: 64rem) {
+  .md__editor > .docbar {
+    position: sticky;
+    top: var(--md-header);
+    /* Above the songs scrolling under it, below the header and every menu. */
+    z-index: calc(var(--z-dropdown) - 1);
+    padding-top: var(--space-5);
+  }
 
-/* A sheet of paper: the file itself. */
-.filebar__tile {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-md);
-  background: var(--brand-paper);
-  color: var(--brand-paper-ink);
-}
-
-.filebar__text {
-  min-width: 0;
-}
-
-.filebar__name {
-  overflow: hidden;
-  font-size: var(--text-lg);
-  font-weight: 650;
-  line-height: var(--leading-tight);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--on-brand);
-}
-
-.filebar__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-1);
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
-  color: var(--on-brand-muted);
-}
-
-.filebar__status-icon {
-  display: inline-grid;
-  margin-inline-end: 2px;
-}
-
-.filebar__status[data-tone='ok'] .filebar__status-icon {
-  color: var(--on-brand-ok);
-}
-.filebar__status[data-tone='warn'] .filebar__status-icon {
-  color: var(--on-brand-warn);
-}
-.filebar__status[data-tone='bad'] .filebar__status-icon {
-  color: var(--on-brand-bad);
-}
-
-/* Saving: a dot that breathes while edits are on their way to the file. */
-.filebar__pulse {
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-inline: 4px 6px;
-  border-radius: 50%;
-  background: var(--on-brand);
-  animation: filebar-pulse 0.7s var(--ease-out-quart) infinite alternate;
-}
-
-@keyframes filebar-pulse {
-  from {
-    opacity: 0.3;
-    transform: scale(0.8);
+  /* A menu opened in the bar sits over the page below it. */
+  .md__editor > .docbar:has([aria-expanded='true']) {
+    z-index: var(--z-dropdown);
   }
 }
 
-.filebar__link {
-  margin-inline-start: var(--space-1);
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 650;
-  color: var(--on-brand);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.filebar__link:hover {
-  text-decoration-thickness: 2px;
+.docbar__doc {
+  min-width: 0;
 }
 
-/* New and Open bring a checklist in; Save and Export send it out. */
-.filebar__actions {
-  grid-area: actions;
+.docbar__title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  letter-spacing: 0;
+}
+
+.docbar__date,
+.docbar__occasion {
+  display: block;
+}
+
+.docbar__occasion {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.docbar__status {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-6);
+  align-items: center;
+  gap: 0 var(--space-2);
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--muted);
 }
 
-.filebar__group {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.filebar .filebar__btn {
-  font-weight: 650;
-}
-
-.filebar .filebar__btn--quiet {
-  background: var(--brand-raised);
-  border-color: var(--brand-line);
-  color: var(--on-brand);
-}
-.filebar .filebar__btn--quiet:hover:not(:disabled) {
-  background: var(--brand-raised-hover);
-  border-color: var(--brand-line);
-}
-
-.filebar .filebar__btn--save {
-  background: var(--brand-paper);
-  border-color: transparent;
-  color: var(--brand-paper-ink);
-}
-.filebar .filebar__btn--save:hover:not(:disabled) {
-  background: var(--brand-paper-hover);
-  border-color: transparent;
-}
-
-.filebar .filebar__btn--export {
-  background: var(--flame);
-  border-color: transparent;
-  color: var(--flame-ink);
-}
-.filebar .filebar__btn--export:hover:not(:disabled) {
-  background: var(--flame-hover);
-  border-color: transparent;
-}
-
-.filebar__more {
-  grid-area: more;
-}
-
-.filebar .filebar__menu {
-  color: var(--on-brand-muted);
-}
-.filebar .filebar__menu:hover:not(:disabled),
-.filebar .filebar__menu[aria-expanded='true'] {
-  background: var(--brand-raised);
-  color: var(--on-brand);
-}
-
-/* The menu itself is an ordinary surface again. */
-.filebar .menu__list {
-  --focus-ring: 2px solid var(--primary-text);
+.docbar__file {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
   color: var(--ink);
 }
 
-/* Narrow: each pair becomes a row of two equal buttons, in then out. */
-@container filebar (max-width: 30rem) {
-  .filebar__inner {
-    gap: var(--space-4) var(--space-2);
-    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-  }
+.docbar__state {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+}
 
-  .filebar__name {
-    font-size: var(--text-md);
-  }
+.docbar__status-icon {
+  display: inline-grid;
+}
 
-  .filebar__actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
-  }
+.docbar__status[data-tone='ok'] .docbar__status-icon {
+  color: var(--success);
+}
+.docbar__status[data-tone='warn'] .docbar__status-icon {
+  color: var(--ink);
+}
+.docbar__status[data-tone='bad'] .docbar__status-icon,
+.docbar__status[data-tone='bad'] {
+  color: var(--danger-ink);
+}
 
-  .filebar__group {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
+/* Saving: a dot that fades in and out while edits are on their way. */
+.docbar__pulse {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: docbar-saving 0.8s ease-in-out infinite alternate;
+}
 
-  .filebar__group > .btn {
-    min-width: 0;
-    padding-inline: var(--space-2);
+@keyframes docbar-saving {
+  from {
+    opacity: 0.25;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .filebar__pulse {
+  .docbar__pulse {
     animation: none;
   }
 }
 
-.mdmeta__toolbar {
+.docbar__link {
+  padding: 0;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.docbar__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.docbar__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-2);
-  /* Ghost buttons: align their text, not their hit area, with the fields. */
-  margin-inline-start: calc(var(--space-3) * -1);
+  gap: var(--space-2);
 }
 
-/* The editor's keys, in two rows: while writing, and on a selected block.
-   Only where there's a keyboard: a phone has no Tab, arrows or ⌥, and the
-   rows would just push the songs down. */
+.docbar__actions .btn--sm {
+  --btn-h: 2.25rem;
+}
+
+.docbar__actions .btn svg,
+.song__meta .btn svg,
+.mdset__head .btn svg {
+  flex: none;
+}
+
+/* The file's own actions, then the one that sends it out. */
+.docbar__export {
+  margin-inline-start: var(--space-2);
+}
+
+.docbar__keys {
+  text-decoration: none;
+}
+
+/* The shortcuts say so in words; only the narrowest bar keeps the icon alone. */
+@container docbar (max-width: 24rem) {
+  .docbar__keys {
+    width: var(--btn-h);
+    padding-inline: 0;
+  }
+
+  .docbar__keys-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Narrow: the date on top, the actions in one row under it. */
+@container docbar (max-width: 46rem) {
+  .docbar__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docbar__actions {
+    gap: var(--space-1);
+  }
+
+  .docbar__actions .btn--sm {
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
+  }
+
+  .docbar__export {
+    margin-inline-start: auto;
+  }
+}
+
+/* The smallest phones: Export keeps its word and drops its arrow, so the row stays one row. */
+@container docbar (max-width: 22rem) {
+  .docbar__export svg {
+    display: none;
+  }
+}
+
+/* ---- details (date, occasion, church) ------------------------------------- */
+
+.mddetails {
+  row-gap: var(--space-3);
+  padding-block: var(--space-3) 0;
+}
+
+.mddetails__line,
+.mddetails__fields {
+  grid-column: text;
+}
+
+.mddetails__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.mddetails__church {
+  font-weight: 600;
+}
+
+.mddetails__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.mddetails__toggle:hover {
+  text-decoration-thickness: 2px;
+}
+
+.mddetails__chevron {
+  transition: transform var(--dur-2) var(--ease-out-quart);
+}
+
+.mddetails__toggle[aria-expanded='true'] .mddetails__chevron {
+  transform: rotate(90deg);
+}
+
+.mddetails__fields {
+  display: grid;
+  grid-template-columns: minmax(10rem, 12rem) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  padding-bottom: var(--space-3);
+}
+
+.mddetails__fields[hidden] {
+  display: none;
+}
+
+/* ---- keyboard shortcuts ---------------------------------------------------- */
+
+.mdkeys-region {
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.mdkeys-region[hidden] {
+  display: none;
+}
+
 .mdkeys {
+  grid-column: text;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   font-size: var(--text-xs);
   color: var(--muted);
-}
-
-/* Reads as part of the toolbar above it. */
-.mdmeta__toolbar + .mdkeys {
-  margin-top: calc(var(--space-2) * -1);
 }
 
 .mdkeys__row {
@@ -382,7 +453,7 @@
 .mdkeys__label {
   flex: none;
   width: 3.5rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -405,46 +476,61 @@
   margin-inline-end: 0.1875rem;
 }
 
-@media (hover: none), (pointer: coarse) {
-  .mdkeys {
-    display: none;
-  }
-}
-
-/* ---- set ---------------------------------------------------------------- */
+/* ---- set ----------------------------------------------------------------- */
 
 .mdset {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-5);
+  margin-top: var(--space-8);
 }
 
+.mddetails + .mdset {
+  margin-top: var(--space-5);
+}
+
+/* The set's name in tracked small capitals, under a 3px rule. */
 .mdset__head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
+  padding-top: var(--space-2);
+  border-top: var(--line-rule) solid var(--ink);
 }
 
 .mdset__title {
   flex: 0 1 auto;
-  min-width: 6ch;
+  min-width: calc(var(--md-margin) + var(--md-gap) - var(--space-2));
   max-width: 70%;
   height: 2.25rem;
   margin-inline-start: calc(var(--space-2) * -1);
   padding-inline: var(--space-2);
   background: transparent;
-  border: 1px solid transparent;
+  border: var(--line-control) solid transparent;
   border-radius: var(--radius-sm);
-  font-size: var(--text-md);
-  font-weight: 650;
-  color: var(--primary-text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
   field-sizing: content;
   transition: border-color var(--dur-1) var(--ease-out-quart);
 }
 
 .mdset__title:hover {
-  border-color: var(--border);
+  border-color: var(--border-strong);
+}
+
+/* Focus changes only the box: the name keeps its capitals, so nothing beside it moves. */
+.mdset__title:focus {
+  border-color: var(--ink);
+}
+
+.mdset__title:placeholder-shown {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--text-sm);
 }
 
 .mdset__title::placeholder {
@@ -454,23 +540,21 @@
 }
 
 .mdset__count {
-  flex: none;
+  flex: 1 1 auto;
   font-size: var(--text-sm);
   color: var(--muted);
   white-space: nowrap;
 }
 
-.mdset__rule {
-  flex: 1;
-  min-width: var(--space-4);
-  height: 1px;
-  background: var(--border);
+.mdset__fold {
+  text-decoration: none;
+  color: var(--ink);
 }
 
 .mdset__items {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -480,125 +564,208 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-2);
-  margin-inline-start: calc(var(--space-3) * -1);
+  gap: var(--space-1) var(--space-2);
+  padding-inline-start: calc(var(--md-margin) + var(--md-gap) - var(--space-2));
 }
 
 .mdset__foot > .tray {
   flex-basis: 100%;
-  margin-inline-start: var(--space-3);
+  margin-inline-start: var(--space-2);
 }
 
-/* ---- song card ---------------------------------------------------------- */
+/* "+ Add …": ink links that do something here, never a colour. */
+.addbtn.btn--ghost {
+  color: var(--ink);
+}
+
+/* ---- song ------------------------------------------------------------------ */
 
 .song {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  transition:
-    box-shadow var(--dur-2) var(--ease-out-quart),
-    border-color var(--dur-2) var(--ease-out-quart);
-}
-
-[data-dragging] > .song,
-[data-dragging] > .cue,
-.part[data-dragging] {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-lg);
+  position: relative;
 }
 
 .song__head {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) 6.5rem auto;
-  grid-template-areas: 'handle num name key tools';
+  position: relative;
   align-items: center;
-  column-gap: var(--space-2);
-  row-gap: var(--space-1);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  min-height: 3rem;
 }
 
-.song__head > .handle {
-  grid-area: handle;
+/* The song's rule: 1.5px of ink under its name, across the text and tools. */
+.song__head::after {
+  content: '';
+  grid-column: text-start / tools-end;
+  grid-row: 2;
+  height: var(--line-control);
+  background: var(--ink);
 }
 
+/* The number sits at the top of the margin, level with the name's first
+   line, with the song's chevron under it. */
+.song__margin {
+  grid-column: margin;
+  grid-row: 1;
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+}
+
+/* The big number. The song you're in (or have selected) shows it reversed. */
 .song__num {
-  grid-area: num;
   display: grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: var(--text-xs);
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-num);
   font-weight: 700;
-}
-
-/* Reads as the card's title until touched; the border appears on hover. */
-.song__name.input,
-.cue__label {
-  min-width: 0;
-  height: 2.5rem;
-  padding-inline: var(--space-2);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  line-height: 1;
   color: var(--ink);
   transition:
-    border-color var(--dur-1) var(--ease-out-quart),
-    background-color var(--dur-1) var(--ease-out-quart);
+    background-color var(--dur-1) var(--ease-out-quart),
+    color var(--dur-1) var(--ease-out-quart);
 }
 
-.song__name.input {
-  grid-area: name;
-  width: 100%;
-  height: auto;
-  min-height: 2.5rem;
-  padding-block: 0.4375rem;
-  font-size: var(--text-md);
-  font-weight: 650;
-  line-height: var(--leading-snug);
+.song:focus-within .song__num {
+  background: var(--ink);
+  color: var(--bg);
 }
 
-.song__summary-key {
-  display: none;
-}
-
-.song__name.input:hover,
-.cue__label:hover {
-  border-color: var(--border-strong);
-  background: var(--bg);
-}
-
-.song__name.input:focus,
-.cue__label:focus {
-  background: var(--bg);
-  border-color: var(--border-strong);
-}
-
-.song__name.input::placeholder,
-.cue__label::placeholder {
-  color: var(--muted);
-  font-weight: 500;
-  opacity: 1;
-}
-
-.song__key {
-  grid-area: key;
+.song__line {
+  grid-column: text;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   min-width: 0;
-}
-
-.song__key .input {
-  font-weight: 600;
+  padding-block: var(--space-1);
 }
 
 .song__tools {
-  grid-area: tools;
+  grid-column: tools;
+  grid-row: 1;
   display: flex;
   align-items: center;
+}
+
+/* Reads as the song's title until touched; the box appears on hover. */
+.song__name.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  min-height: 2.5rem;
+  margin-inline-start: calc(var(--space-2) * -1);
+  padding: 0.375rem var(--space-2);
+  background: transparent;
+  border-color: transparent;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+}
+
+.song__name.input:hover {
+  border-color: var(--border-strong);
+}
+
+.song__name.input:focus {
+  background: var(--bg);
+  border-color: var(--ink);
+}
+
+.song__name.input::placeholder {
+  font-weight: 500;
+}
+
+/* The chord sheet, then the key: importing a sheet can set the key. */
+.song__meta {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* No sheet: a quiet link. A sheet: an outlined button, as a thing that's there. */
+.song__sheetbtn {
+  white-space: nowrap;
+}
+
+.song__sheetbtn.btn--ghost {
+  color: var(--muted);
+}
+
+.song__sheetbtn.btn--ghost:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.song__key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.song__key-word {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.song__key[data-empty] .song__key-word {
+  display: none;
+}
+
+/* As wide as the key it shows, so its caret sits right after it: "Key G ▾". */
+.song__key .field {
+  width: auto;
+}
+
+.song__key .input {
+  height: 2.25rem;
+  min-width: 3.25rem;
+  max-width: 6rem;
+  padding-inline: var(--space-2) 1.375rem;
+  font-weight: 700;
+  field-sizing: content;
+}
+
+@supports not (field-sizing: content) {
+  .song__key .input {
+    width: 4.5rem;
+  }
+}
+
+.song__key .combobox__caret {
+  right: var(--space-1);
+}
+
+/* The key's list, wider than the key, so "also Db" fits beside a choice. */
+.song__key .combobox__list {
+  right: auto;
+  min-width: 9rem;
+}
+
+/* "Key G ▾" reads as words with its caret; the box shows once the song is
+   in hand. The caret is the only chevron by the name: the song's own
+   disclosure sits under its number. */
+.song:not(:focus-within):not(:hover) .song__key .input:not([aria-invalid='true']) {
+  border-color: transparent;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .song .song__key .input:not([aria-invalid='true']) {
+    border-color: var(--border-strong);
+  }
+}
+
+/* Show or hide the song's parts: a small chevron under its number, so the
+   number and the chevron are the song's handle in the margin. */
+.song__toggle.btn--icon {
+  --btn-h: 1.5rem;
+  position: absolute;
+  z-index: 1;
+  top: 3rem;
+  left: 0;
+  width: 3rem;
 }
 
 .song__toggle svg {
@@ -609,15 +776,8 @@
   transform: rotate(-90deg);
 }
 
-.song[data-collapsed] .song__head {
-  border-bottom-color: transparent;
-}
-
 .song__summary {
-  padding: 0 var(--space-4) var(--space-3) 3.75rem;
-  margin-top: calc(var(--space-2) * -1);
-  background: var(--surface);
-  border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
+  padding: var(--space-2) 0 0 calc(var(--md-margin) + var(--md-gap));
   font-size: var(--text-sm);
   color: var(--muted);
 }
@@ -625,25 +785,118 @@
 .song__body {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-3) var(--space-1);
+  padding-top: var(--space-2);
+}
+
+.song__body > .addbtn,
+.song__body > .tray {
+  align-self: flex-start;
+  margin-inline-start: calc(var(--md-margin) + var(--md-gap) - var(--space-2));
 }
 
 .song__body > .tray {
-  margin-inline-start: var(--space-2);
-  width: calc(100% - var(--space-2));
+  align-self: stretch;
+  margin-inline: calc(var(--md-margin) + var(--md-gap)) calc(var(--md-tools) + var(--space-2));
 }
 
-.song__body > .addbtn {
-  margin-inline-start: var(--space-1);
+/* Reading a dropped or picked PDF. */
+.song__reading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 0 calc(var(--md-margin) + var(--md-gap));
+  font-size: var(--text-sm);
+  color: var(--muted);
 }
 
-/* ---- parts -------------------------------------------------------------- */
+/* A PDF held over the song: it will become the song's sheet. */
+.song[data-dropping] {
+  outline: 2px dashed var(--ink);
+  outline-offset: 6px;
+}
+
+/* ---- the grip ---------------------------------------------------------------
+ * Hangs in the page's left gutter, beside the margin, where a pointer finds
+ * it on hover; on touch, on the block you are in. */
+
+.song__margin > .handle {
+  position: absolute;
+  top: 1.5rem;
+  right: 100%;
+  margin-right: var(--space-1);
+  transform: translateY(-50%);
+}
+
+.part > .handle,
+.cue > .handle {
+  position: absolute;
+  top: var(--space-1);
+  right: 100%;
+  margin-right: var(--space-1);
+  height: 2.25rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .song__margin > .handle,
+  .part > .handle,
+  .cue > .handle,
+  .part > .part__menu,
+  .cue > .cue__menu {
+    opacity: 0;
+    transition: opacity var(--dur-1) var(--ease-out-quart);
+  }
+
+  .song__head:hover > .song__margin > .handle,
+  .song__head:focus-within > .song__margin > .handle,
+  .part:hover > .handle,
+  .part:focus-within > .handle,
+  .part:hover > .part__menu,
+  .part:focus-within > .part__menu,
+  .part:focus-visible > .part__menu,
+  .cue:hover > .handle,
+  .cue:focus-within > .handle,
+  .cue:hover > .cue__menu,
+  .cue:focus-within > .cue__menu,
+  [data-dragging] .handle {
+    opacity: 1;
+  }
+}
+
+/* Touch: the grip and the options show on the block you are in (tap its
+   note), so a column of parts isn't a column of ⋯. They stay in the page for
+   the keyboard and a screen reader; Move up and down are in each menu. */
+@media (hover: none), (pointer: coarse) {
+  .song__margin > .handle,
+  .song__tools,
+  .part > .handle,
+  .part > .part__menu,
+  .cue > .handle,
+  .cue > .cue__menu {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .song:focus .song__margin > .handle,
+  .song__head:focus-within .song__margin > .handle,
+  .song:focus .song__tools,
+  .song__head:focus-within .song__tools,
+  .part:focus-within > .handle,
+  .part:focus-within > .part__menu,
+  .cue:focus-within > .handle,
+  .cue:focus-within > .cue__menu,
+  [data-dragging] .handle {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ---- parts --------------------------------------------------------------- */
 
 .parts {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
   width: 100%;
   margin: 0;
   padding: 0;
@@ -651,186 +904,305 @@
 }
 
 .part {
-  display: grid;
-  grid-template-columns: 1.75rem 8.75rem minmax(0, 1fr) auto;
-  grid-template-areas: 'handle label body menu';
+  position: relative;
   align-items: start;
-  column-gap: var(--space-2);
-  row-gap: var(--space-1);
-  padding-block: var(--space-2);
-  background: var(--bg);
-  border-top: 1px solid var(--border);
+  padding-block: var(--space-1);
 }
 
-.part:first-child {
-  border-top-color: transparent;
-}
-
-/* Rounded only when it stands alone: highlighted, or lifted by a drag. A
-   radius on a plain row would bend its top rule at the ends. */
-.part[data-remember],
-.part[data-dragging] {
-  border-top-color: transparent;
-  border-radius: var(--radius-md);
-}
-
-.part > .handle {
-  grid-area: handle;
-}
-
-/* The part's type: reads as its label, and is a picker you can type into.
-   Quiet until hovered or focused, so a column of blocks still scans as
-   labels and notes rather than a wall of inputs. */
+/* The part's type: its name in the margin, in small capitals against the
+   text. It is a picker you can type into: it greys on hover, and its chevron
+   shows once it has focus, so a long name like "Between songs" keeps the
+   whole margin. */
 .part__type {
-  grid-area: label;
+  grid-column: margin;
+  position: relative;
   min-width: 0;
 }
 
-.part__picker .input {
-  padding-inline: var(--space-2) var(--space-8);
-  font-size: var(--text-sm);
-  font-weight: 600;
+/* The phone's two-line margin words (MarginLabel); the wide margin's picker
+   shows its own. */
+.mlabel {
+  display: none;
+}
+
+.part__picker .input,
+.cue__label {
+  height: 2.25rem;
+  padding-inline: 2px var(--space-1);
   background: transparent;
   border-color: transparent;
+  font-size: 0.78125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: right;
   text-overflow: ellipsis;
+  color: var(--ink);
 }
 
-.part__picker .input::placeholder {
+.part__picker .input:not(:focus):not(:placeholder-shown),
+.cue__label:not(:focus):not(:placeholder-shown) {
+  text-transform: uppercase;
+}
+
+.part__picker .input::placeholder,
+.cue__label::placeholder {
   font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+  opacity: 1;
 }
 
-.part__picker .input:hover:not(:disabled) {
+.part__picker .input:hover:not(:disabled),
+.cue__label:hover {
   background: var(--surface-2);
   border-color: transparent;
 }
 
-.part__picker .input:focus {
+.part__picker .input:focus,
+.cue__label:focus {
   background: var(--bg);
-  border-color: var(--border-strong);
+  border-color: var(--ink);
+  letter-spacing: 0;
+  font-size: var(--text-sm);
+}
+
+.part__picker .input:focus {
+  padding-right: 1.25rem;
 }
 
 .part__picker .combobox__caret {
-  right: var(--space-2);
+  right: 2px;
+  opacity: 0;
 }
 
-/* Wider than the label column, so "Between songs" and its check fit. */
+.part__picker .combobox:focus-within .combobox__caret {
+  opacity: 1;
+}
+
+/* No hover on touch: the chevron always says it's a picker. */
+@media (hover: none), (pointer: coarse) {
+  .part__picker .input {
+    padding-right: 1.25rem;
+  }
+
+  .part__picker .combobox__caret {
+    opacity: 1;
+  }
+}
+
+/* Wider than the margin, so "Between-song progression" and its check fit. */
 .part__picker .combobox__list {
   right: auto;
-  min-width: 12rem;
+  min-width: 13rem;
+  text-align: left;
 }
 
-.part__menu {
-  grid-area: menu;
+.part__menu,
+.cue__menu {
+  grid-column: tools;
 }
 
 .part__body {
-  grid-area: body;
+  grid-column: text;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.part__body .autotext {
-  width: 100%;
+/* Notes keep a visible box: the people writing them are not technical. */
+.part__body .autotext,
+.cue__text {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding-block: 0.3125rem;
+  border-width: 1px;
 }
 
-/* A "Remember" note: tinted, relabelled with an icon, and printed the same
-   way, so it can't be skimmed past. */
-.part[data-remember] {
-  background: var(--accent-soft);
+.part__body .autotext:focus,
+.cue__text:focus {
+  border-color: var(--ink);
 }
 
-.part[data-remember] + .part {
-  border-top-color: transparent;
+.part__body .segmented--sm .segmented__option {
+  height: calc(2.25rem - 2 * var(--line-control));
 }
 
-.part[data-remember] .part__picker .input:not(:focus) {
-  color: var(--accent-ink);
+.part__body .chip {
+  height: 2.25rem;
 }
 
-/* ---- cue ---------------------------------------------------------------- */
+/* A new block: one wide field for what it is, as a new bullet would be. Its
+   note shows once it has a type. */
+.part[data-fresh] .part__type {
+  grid-column: margin-start / text-end;
+}
+
+.part[data-fresh] .part__picker .input {
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--text-sm);
+  border-color: var(--border-strong);
+}
+
+.part[data-fresh] .part__body {
+  display: none;
+}
+
+.part__picker .field__hint {
+  padding-inline-start: var(--space-1);
+}
+
+/* Remember: a ruled box with the word, so it can't be skimmed past. */
+.part[data-remember] .part__body .autotext {
+  border: 2px solid var(--ink);
+  font-weight: 600;
+}
+
+/* ---- chord sheet sections ---------------------------------------------------
+ * A song with a chord sheet lists its sections first, named from the sheet.
+ * Sections added here (sung again, or a cue) are set in italic. */
+
+.parts--sheet + .parts {
+  margin-top: var(--space-1);
+}
+
+.part__section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.part--section[data-added] .part__picker .input:not(:focus) {
+  font-style: italic;
+}
+
+/* A section reads as the printed page does: a plain row over a 1px rule, its
+   note in the page's own type. The note's box shows only while a pointer is
+   over the row or you are in it; parts keep theirs. */
+.part--section::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--md-margin) + var(--md-gap));
+  right: calc(var(--md-tools) + var(--space-2));
+  bottom: 0;
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+
+.part--section .part__body .autotext {
+  border-width: var(--line-control);
+  border-color: transparent;
+  background: transparent;
+}
+
+.part--section:hover .part__body .autotext,
+.part--section:focus-within .part__body .autotext {
+  border-color: var(--border-strong);
+}
+
+.part--section .part__body .autotext:focus {
+  border-color: var(--ink);
+}
+
+/* The intro's chords, in the song's key, under its name. */
+.part__section-chords {
+  padding-inline-end: calc(var(--space-1) + var(--line-control));
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* The section the MD is on, here or in the sheet's Markdown: its name
+   reversed in the margin, as the song's number is. */
+.part--section[data-active] .part__picker .input:not(:focus) {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ---- cue (a moment that isn't a song) -------------------------------------- */
 
 .cue {
-  display: grid;
-  grid-template-columns: 1.75rem minmax(0, 11rem) minmax(0, 1fr) auto;
-  grid-template-areas: 'handle label text menu';
+  position: relative;
   align-items: start;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  transition: box-shadow var(--dur-2) var(--ease-out-quart);
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--border);
 }
 
-.cue > .handle {
-  grid-area: handle;
+.cue__name {
+  grid-column: margin;
+  position: relative;
+  min-width: 0;
 }
 
 .cue__label {
-  grid-area: label;
-  font-size: var(--text-base);
-  font-weight: 650;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  border: var(--line-control) solid transparent;
 }
 
 .cue__text {
-  grid-area: text;
+  grid-column: text;
 }
 
-.cue__menu {
-  grid-area: menu;
-}
-
-/* ---- a selected block ---------------------------------------------------
-   Sets, songs, cues and parts can be selected whole from the keyboard (Esc,
-   arrows; see blockNav). Selected = focused: the ring goes round the whole
-   block, keeping the block's own corners. A part is a row inside a card, so
-   it also takes a tint to stand apart from its neighbours. */
+/* ---- a selected block -------------------------------------------------------
+ * Sets, songs, cues and parts can be selected whole from the keyboard (Esc,
+ * arrows; see blockNav). Selected = focused: the ring goes round the block,
+ * and a selected song also shows its number reversed. */
 
 [data-block] {
-  /* Clear of the sticky header when selection scrolls to it. */
+  /* Clear of the sticky header and file bar when selection scrolls to it. */
   scroll-margin-top: 6rem;
   scroll-margin-bottom: var(--space-4);
 }
 
+@media (min-width: 64rem) {
+  [data-block] {
+    scroll-margin-top: 10rem;
+  }
+}
+
+/* Square, as every block on the page is: only controls have 2px corners. */
 [data-block]:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: 3px;
+  outline-offset: var(--space-2);
+  border-radius: 0;
 }
 
 .mdset:focus-visible {
-  border-radius: var(--radius-lg);
-  outline-offset: var(--space-2);
-}
-
-.song:focus-visible,
-.cue:focus-visible {
-  border-radius: var(--radius-lg);
+  outline-offset: var(--space-3);
 }
 
 .part:focus-visible {
-  border-radius: var(--radius-md);
-  border-top-color: transparent;
   outline-offset: 0;
-  background: var(--primary-soft);
+  background: var(--surface-2);
 }
 
-.part:focus-visible + .part {
-  border-top-color: transparent;
+/* Lifted by a drag: an ink edge on the page's ground. */
+[data-dragging] > .song,
+[data-dragging] > .cue,
+.part[data-dragging] {
+  background: var(--bg);
+  box-shadow: var(--shadow-lg);
 }
 
-/* ---- add tray ----------------------------------------------------------- */
+/* ---- add tray -------------------------------------------------------------- */
 
 .tray {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-3) var(--space-4) var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   animation: pop var(--dur-2) var(--ease-out-quart);
 }
 
@@ -842,8 +1214,10 @@
 }
 
 .tray__title {
-  font-size: var(--text-sm);
-  font-weight: 650;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .tray__group {
@@ -868,29 +1242,27 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: 2.25rem;
+  height: 2rem;
   padding: 0 var(--space-3) 0 var(--space-2);
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   font-size: var(--text-sm);
-  font-weight: 550;
+  font-weight: 600;
   color: var(--ink);
   white-space: nowrap;
   transition:
     background-color var(--dur-1) var(--ease-out-quart),
-    border-color var(--dur-1) var(--ease-out-quart),
-    color var(--dur-1) var(--ease-out-quart);
+    border-color var(--dur-1) var(--ease-out-quart);
 }
 
 .tray__chip svg {
-  color: var(--primary-text);
+  flex: none;
 }
 
 .tray__chip:hover {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  color: var(--primary-text);
+  background: var(--surface-2);
+  border-color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -899,13 +1271,600 @@
   }
 }
 
-/* ---- skeleton setup ----------------------------------------------------- */
+/* ---- middle widths: a narrower margin --------------------------------------- */
+
+@container editor (max-width: 40rem) {
+  .md__editor > * {
+    --md-margin: 6.5rem;
+    --md-gap: var(--space-3);
+  }
+
+  .part__picker .input,
+  .cue__label {
+    font-size: 0.71875rem;
+    letter-spacing: 0.02em;
+  }
+
+  .song__num {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: var(--text-3xl);
+  }
+
+  .song__toggle.btn--icon {
+    top: 2.75rem;
+    width: 2.75rem;
+  }
+
+  .song__margin > .handle {
+    top: 1.375rem;
+  }
+
+  /* The name keeps the line; the sheet and the key go under it. */
+  .song__line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'name'
+      'meta';
+    gap: 0 var(--space-2);
+  }
+
+  .song__line > .song__name {
+    grid-area: name;
+  }
+
+  .song__line > .song__meta {
+    grid-area: meta;
+    flex-wrap: wrap;
+    margin-inline-start: calc(var(--space-2) * -1);
+  }
+
+  /* The number and the options stay level with the name. */
+  .song__margin,
+  .song__tools {
+    align-self: start;
+  }
+
+  .mddetails__fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .mddetails__church-field {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- narrow (a phone): a 72px margin -----------------------------------------
+ * The page keeps its margin column, as the phone export does: the song's
+ * number, and each part's name in small capitals over two lines at most, so
+ * a part is one row. A name that can't fit two lines puts that row's name
+ * over its note instead (data-label-above, measured by useMarginFit). */
+
+@container editor (max-width: 32rem) {
+  .md__editor > * {
+    --md-margin: 4.5rem;
+    --md-gap: var(--space-2);
+  }
+
+  .mddetails,
+  .mdkeys-region {
+    display: block;
+  }
+
+  .mddetails__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The grips hang in the page's 16px gutter, as they do on a wide screen. */
+  .song__margin > .handle,
+  .part > .handle,
+  .cue > .handle {
+    width: 1rem;
+    margin-right: 0;
+  }
+
+  .song__num {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: var(--text-xl);
+  }
+
+  .song__margin > .handle {
+    top: 1.125rem;
+  }
+
+  /* The name with the song's chevron at its right; the sheet and the key under it. */
+  .song__line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name toggle'
+      'meta meta';
+    column-gap: var(--space-1);
+  }
+
+  .song__toggle.btn--icon {
+    --btn-h: 2.25rem;
+    grid-area: toggle;
+    position: static;
+    width: var(--btn-h);
+  }
+
+  .song__line > .song__meta {
+    padding-bottom: var(--space-1);
+  }
+
+  /* The song's options, like its grip, show on the song in hand. */
+  .song__tools {
+    opacity: 0;
+    transition: opacity var(--dur-1) var(--ease-out-quart);
+  }
+
+  .song:focus .song__tools,
+  .song__head:hover .song__tools,
+  .song__head:focus-within .song__tools {
+    opacity: 1;
+  }
+
+  /* Collapsed: one line for the name, one for "Key C · Intro…". */
+  .song[data-collapsed] .song__meta {
+    display: none;
+  }
+
+  .song__body > .tray {
+    margin-inline: 0;
+  }
+
+  /* The margin's words: 11px small capitals. A tap opens the list, so the
+     narrow column carries no chevron, and focus changes only the box. */
+  .part__picker .input,
+  .cue__label {
+    padding-right: var(--space-1);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+  }
+
+  .part__picker .input:focus,
+  .cue__label:focus {
+    padding-right: var(--space-1);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .part__picker .combobox__caret {
+    display: none;
+  }
+
+  /* Drawn over the picker (MarginLabel): the same words, free to take two lines. */
+  .mlabel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: var(--md-margin);
+    height: 2.25rem;
+    padding-inline: 0 calc(var(--space-1) + var(--line-control));
+    color: var(--ink);
+    pointer-events: none;
+  }
+
+  .mlabel__text {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    text-align: right;
+    text-transform: uppercase;
+  }
+
+  .part--section[data-added] .mlabel__text {
+    font-style: italic;
+  }
+
+  .part--section[data-active] .mlabel {
+    color: var(--bg);
+  }
+
+  .part:not([data-fresh]):not([data-label-above]) .part__picker .input:not(:focus),
+  .cue:not([data-label-above]) .cue__label:not(:focus) {
+    color: transparent;
+  }
+
+  .part__type:focus-within > .mlabel,
+  .cue__name:focus-within > .mlabel,
+  [data-label-above] .mlabel {
+    visibility: hidden;
+  }
+
+  /* In hand: the name shows its box, so it reads as the picker it is. */
+  .part:focus-within .part__picker .input:not(:focus),
+  .cue:focus-within .cue__label:not(:focus) {
+    border-color: var(--border-strong);
+  }
+
+  /* A name too long for the margin: over its note, like a heading. */
+  .part[data-label-above] .part__type,
+  .cue[data-label-above] .cue__name {
+    grid-column: text;
+    grid-row: 1;
+  }
+
+  .part[data-label-above] .part__body,
+  .part[data-label-above] .part__menu,
+  .cue[data-label-above] .cue__text,
+  .cue[data-label-above] .cue__menu {
+    grid-row: 2;
+  }
+
+  .part[data-label-above] .part__picker .input,
+  .cue[data-label-above] .cue__label {
+    height: 1.75rem;
+    text-align: left;
+  }
+
+  .part[data-label-above] .part__section-chords {
+    text-align: left;
+  }
+}
+
+/* ---- the cloth: preview and export ------------------------------------------ */
+
+.md__panetabs {
+  margin-bottom: var(--space-5);
+}
+
+/* On the cloth, white fill means one thing: the Download button. The pane's
+   tabs are white words, the current one over a 3px white rule, the page's
+   own rule; a faint line of the cloth runs under them all. */
+.md__panetabs .tabs {
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.md__panetabs .tab {
+  height: 2.5rem;
+  margin-bottom: -1px;
+  padding-inline: 0;
+  border-bottom: var(--line-rule) solid transparent;
+  border-radius: 0;
+  color: var(--ink);
+  transition: border-color var(--dur-1) var(--ease-out-quart);
+}
+
+.md__panetabs .tab:hover {
+  background: transparent;
+  border-bottom-color: var(--border-strong);
+}
+
+.md__panetabs .tab[aria-selected='true'] {
+  background: transparent;
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* The pane's choices: the chosen one outlined in white with a check, no fill. */
+.md__preview .segmented {
+  border-color: var(--border-strong);
+}
+
+.md__preview .segmented__option + .segmented__option {
+  border-left-color: var(--border-strong);
+}
+
+.md__preview .segmented__option:has(input:checked) {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  outline: var(--line-control) solid var(--ink);
+  outline-offset: calc(var(--line-control) * -1);
+}
+
+.md__preview .segmented__option:has(input:checked):hover {
+  background: var(--surface-2);
+}
+
+/* Keyboard focus is the cloth's ring, outside the chosen outline. */
+.md__preview .segmented__option:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.mdpreview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mdpreview__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.mdpreview__title {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-1);
+}
+
+.mdpreview__head .segmented {
+  max-width: 100%;
+}
+
+.mdpreview__detail {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--muted);
+}
+
+/* The one primary on the cloth, then the other ways out. */
+.mdpreview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: outline-color var(--dur-3) var(--ease-out-quart);
+  outline: 2px solid transparent;
+  outline-offset: var(--space-2);
+}
+
+.mdpreview__actions .btn svg {
+  flex: none;
+}
+
+/* Export in the file bar lands here. */
+.mdpreview__actions[data-attention] {
+  outline-color: var(--ink);
+}
+
+.mdpreview__include {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.mdpreview__include .mdpreview__detail {
+  padding-inline-start: calc(1.125rem + var(--space-2));
+}
+
+/* The sheet is paper on the cloth, in both themes. */
+.mdpreview__stage {
+  margin-top: var(--space-1);
+}
+
+.mdpreview__pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.mdpreview__page {
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+}
+
+.mdpreview__stage[data-format='phone'] .mdpreview__page {
+  max-width: 420px;
+}
+
+.mdpreview__count {
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  text-align: center;
+}
+
+.mdpreview__note {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--muted);
+}
+
+/* ---- chord sheet pane -------------------------------------------------------- */
+
+.mdsheet .mdpreview__head {
+  gap: var(--space-3);
+}
+
+.mdsheet__pick {
+  width: 100%;
+}
+
+/* Paper inside the cloth: the page's own ground and ink come back. The focus
+   ring stays the cloth's, since it is drawn outside the paper. */
+.md-paper {
+  --bg: var(--paper-bg);
+  --ink: var(--paper-ink);
+  --muted: var(--paper-muted);
+  --border: var(--paper-border);
+  --border-strong: var(--paper-border-strong);
+  --surface-2: var(--paper-surface-2);
+  --primary: var(--paper-ink);
+  --primary-text: var(--paper-ink);
+  color: var(--ink);
+}
+
+/* What the PDF reader couldn't read: a ruled notice, never an error red. */
+.mdsheet__review {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: start;
+  padding: var(--space-3) var(--space-4);
+  border: var(--line-control) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.mdsheet__review > svg {
+  margin-top: 2px;
+  color: var(--ink);
+}
+
+.mdsheet__review > .btn {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.mdsheet__field {
+  position: relative;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+
+/* Behind the lines of the section being worked on, on the card or here. */
+.mdsheet__mark {
+  position: absolute;
+  left: var(--line-control);
+  right: var(--line-control);
+  background: var(--surface-2);
+  pointer-events: none;
+  transition:
+    top var(--dur-2) var(--ease-out-quart),
+    height var(--dur-2) var(--ease-out-quart);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mdsheet__mark {
+    transition: none;
+  }
+}
+
+/* Where the mark ends up, for scrolling to it. */
+.mdsheet__anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  visibility: hidden;
+  pointer-events: none;
+  scroll-margin-block: var(--space-8);
+}
+
+.mdsheet__text.input {
+  width: 100%;
+  min-height: 16rem;
+  padding: var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  tab-size: 2;
+  /* Its own text is invisible: the copy behind it shows the type. */
+  position: relative;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--ink);
+}
+
+.mdsheet__text.input::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+/* The Markdown's type: a copy of the text behind the textarea, in the same
+   box and face (SheetPanel copies the textarea's metrics onto it). Nothing
+   here may change a glyph's width, or the caret would drift from the
+   letters: weight shows as a stroke, and notes slant only when the face has
+   no italic of its own. */
+.mdsheet__highlight {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  padding: var(--space-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 2;
+}
+
+/* Chords: bold ink on a grey chip; colour stays on the cloth. The stroke
+   and the chip add no width, so the caret in the textarea stays on its letter. */
+.mdsheet__tok-chord {
+  color: var(--ink);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  -webkit-text-stroke: 0.04em currentColor;
+}
+
+.mdsheet__tok-heading {
+  color: var(--ink);
+  -webkit-text-stroke: 0.04em currentColor;
+}
+
+.mdsheet__tok-note {
+  color: var(--muted);
+}
+
+/* Set by SheetPanel only when slanting keeps the widths. */
+.mdsheet__highlight[data-slant] .mdsheet__tok-note {
+  font-style: italic;
+}
+
+.mdsheet__tok-esc {
+  color: var(--muted);
+}
+
+.mdsheet__help {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  line-height: var(--leading-normal);
+}
+
+.mdsheet__help code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---- skeleton setup ---------------------------------------------------------- */
 
 .mdsetup {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  max-width: 44rem;
+  max-width: 48rem;
+}
+
+.mdsetup__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.mdsetup__heading {
+  font-size: var(--text-2xl);
+}
+
+.mdsetup__lede {
+  margin-top: var(--space-2);
+  color: var(--muted);
+  max-width: 62ch;
 }
 
 .mdsetup__open {
@@ -921,29 +1880,55 @@
   color: var(--muted);
 }
 
+/* Each part of the form opens under a rule, its name in small capitals. */
+.mdsetup__group,
+.mdsetup__meta {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  border: none;
+  border-top: var(--line-control) solid var(--ink);
+}
+
 .mdsetup__group {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: none;
 }
 
+/* Floated, so the legend sits under the rule instead of in it. */
 .mdsetup__legend {
+  float: left;
+  width: 100%;
   margin-bottom: var(--space-3);
   padding: 0;
-  font-size: var(--text-md);
-  font-weight: 650;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mdsetup__legend .field__optional {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.mdsetup__legend + * {
+  clear: both;
+}
+
+.mdsetup__meta {
+  display: grid;
+  grid-template-columns: minmax(10rem, 12rem) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
 .mdsetup__hint {
   margin-top: calc(var(--space-2) * -1);
   font-size: var(--text-sm);
   color: var(--muted);
-  max-width: 60ch;
+  max-width: 62ch;
 }
 
 /* Under its control rather than its legend. */
@@ -952,7 +1937,7 @@
 }
 
 .mdsetup__group > .addbtn {
-  margin-inline-start: calc(var(--space-3) * -1);
+  margin-inline-start: calc(var(--space-2) * -1);
 }
 
 .setrows {
@@ -976,13 +1961,71 @@
   display: flex;
 }
 
+/* Chordsheet PDFs picked at setup, numbered by the song they'll fill. */
+.sheetrows {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.sheetrow {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sheetrow__num {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.sheetrow__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sheetrow__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sheetrow__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.sheetrow[data-state='failed'] .sheetrow__meta {
+  color: var(--danger-ink);
+}
+
+.sheetrow[data-state='failed'] .sheetrow__title {
+  color: var(--muted);
+}
+
+.mdsetup__drop {
+  width: 100%;
+}
+
 .mdsetup__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3) var(--space-4);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--border);
+  padding-top: var(--space-5);
+  border-top: var(--line-rule) solid var(--ink);
 }
 
 .mdsetup__summary {
@@ -991,176 +2034,13 @@
   color: var(--muted);
 }
 
-/* ---- preview & export --------------------------------------------------- */
-
-.mdpreview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.mdpreview__head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.mdpreview__title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-lg);
-}
-
-/* The Export button's mark and colour: that button leads here. */
-.mdpreview__tile {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: var(--radius-sm);
-  background: var(--flame);
-  color: var(--flame-ink);
-}
-
-.mdpreview__detail {
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-
-/* The sheet is paper, so it sits on a neutral desk in both themes. */
-.mdpreview__stage {
-  padding: var(--space-4);
-  background: var(--surface-2);
-  border-radius: var(--radius-md);
-}
-
-.mdpreview__pages {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.mdpreview__page {
-  width: 100%;
-  height: auto;
-  border-radius: 2px;
-  background: oklch(1 0 0);
-  box-shadow: var(--shadow-md);
-}
-
-.mdpreview__stage[data-format='phone'] .mdpreview__page {
-  max-width: 420px;
-  border-radius: var(--radius-md);
-}
-
-.mdpreview__count {
-  margin-top: var(--space-3);
-  font-size: var(--text-xs);
-  color: var(--muted);
-  text-align: center;
-}
-
-.mdpreview__actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-/* Export in the file bar points here on a wide screen. */
-.md__preview[data-attention] {
-  animation: attention 0.9s var(--ease-out-quart);
-}
-
-@keyframes attention {
-  from {
-    box-shadow: 0 0 0 0 var(--flame);
-  }
-  30% {
-    box-shadow: 0 0 0 4px var(--flame);
-  }
-  to {
-    box-shadow: 0 0 0 10px transparent;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .md__preview[data-attention] {
-    animation: none;
-    outline: 3px solid var(--flame);
-    outline-offset: 3px;
-  }
-}
-
-.mdpreview__note {
-  margin-top: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
-
-/* ---- narrow ------------------------------------------------------------- */
-
 @media (max-width: 40rem) {
-  .md__editor {
-    gap: var(--space-8);
+  .mdsetup__meta {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  /* Name and tools on top; the key drops under the name. */
-  .song__head {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'handle num name tools'
-      '. . key .';
-  }
-
-  .song__key {
-    width: 7.5rem;
-  }
-
-  .song__summary {
-    padding-inline-start: var(--space-4);
-    margin-top: 0;
-  }
-
-  /* Label and actions on top; the text gets the full width below. */
-  .part {
-    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
-    grid-template-areas:
-      'handle label menu'
-      'body body body';
-    padding-inline-end: var(--space-1);
-  }
-
-  .part__body {
-    padding-inline-start: var(--space-2);
-  }
-
-  .song__body {
-    padding-inline-end: var(--space-2);
-  }
-
-  .cue {
-    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
-    grid-template-areas:
-      'handle label menu'
-      'text text text';
-  }
-
-  .cue__text.input {
-    width: auto;
-    margin-inline-start: var(--space-2);
-  }
-
-  /* Collapsed on a phone: one line for the name, one for "Key C · Intro…". */
-  .song[data-collapsed] .song__key {
-    display: none;
-  }
-
-  .song[data-collapsed] .song__summary-key {
-    display: inline;
+  .mdsetup__meta > .mdsetup__wide {
+    grid-column: 1 / -1;
   }
 
   .setrow {
@@ -1170,12 +2050,10 @@
   .setrow__title {
     grid-column: 1 / -1;
   }
+}
 
-  .md__preview {
-    padding: var(--space-4) var(--space-3);
-  }
-
-  .mdpreview__stage {
-    padding: var(--space-3);
+@media (max-width: 26rem) {
+  .mdsetup__meta {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

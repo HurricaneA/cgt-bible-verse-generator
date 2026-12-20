@@ -1,12 +1,5 @@
 import type { ReactNode } from 'react'
-import {
-  IconAlertCircleFilled,
-  IconArrowRight,
-  IconArrowsUpDown,
-  IconLanguage,
-  IconListCheck,
-  IconPhoto,
-} from '@tabler/icons-react'
+import { IconArrowRight, IconArrowsUpDown } from '@tabler/icons-react'
 import { HASH, type Tool } from '../routes'
 
 /*
@@ -62,39 +55,38 @@ function ConvertShot() {
   )
 }
 
-/** The band's sheet: paper, so it ignores the theme, as the export does. */
+/**
+ * The band's sheet: paper, so it ignores the theme, as the export does. Set
+ * like a page of the song book: the song's number and its parts in the
+ * margin, Remember in a ruled box.
+ */
 function SheetShot() {
   return (
     <div className="shot-sheet">
       <span className="shot-sheet__title">MD checklist</span>
+      {/* Who, which Sunday, what Sunday: each kept whole, as the export sets them. */}
       <span className="shot-sheet__date">
-        Sunday, 20 December · <b>Christmas Sunday</b>
+        <span>Tamil Fellowship Worship Team</span> · <span>Sunday, 20 December</span> ·{' '}
+        <b>Christmas Sunday</b>
       </span>
-      <span className="shot-sheet__set">
-        Worship <small>1 song</small>
-      </span>
-      <span className="shot-sheet__song">
+      <div className="shot-sheet__body">
+        <span className="shot-sheet__set">
+          Worship <small>1 song</small>
+        </span>
         <span className="shot-sheet__num">1</span>
-        Amazing Grace
-        <span className="shot-sheet__key">Key G</span>
-      </span>
-      <span className="shot-sheet__part">
-        <span>Intro</span>
-        <span>Keys only, 4 bars</span>
-      </span>
-      <span className="shot-sheet__part">
-        <span>Ending</span>
-        <span>
+        <span className="shot-sheet__song">
+          Amazing Grace
+          <span className="shot-sheet__key">Key G</span>
+        </span>
+        <span className="shot-sheet__label">Intro</span>
+        <span className="shot-sheet__note">Keys only, 4 bars</span>
+        <span className="shot-sheet__label">Ending</span>
+        <span className="shot-sheet__note">
           <span className="shot-sheet__chip">Hold</span> last chord, then pray
         </span>
-      </span>
-      <span className="shot-sheet__part shot-sheet__part--remember">
-        <span>
-          <IconAlertCircleFilled size={14} />
-          Remember
-        </span>
-        <span>Capo 2 on acoustic</span>
-      </span>
+        <span className="shot-sheet__label">Remember</span>
+        <span className="shot-sheet__note shot-sheet__note--remember">Capo 2 on acoustic</span>
+      </div>
     </div>
   )
 }
@@ -102,7 +94,6 @@ function SheetShot() {
 const TOOLS: {
   tool: Tool
   name: string
-  icon: ReactNode
   does: string
   open: string
   shot: ReactNode
@@ -110,7 +101,6 @@ const TOOLS: {
   {
     tool: 'images',
     name: 'Verse images',
-    icon: <IconPhoto size={20} />,
     does: 'Pick a passage and download it as 1920×1080 PNGs: full slides for the projector, or transparent lower thirds for the livestream. Named in order, ready for ProPresenter, OBS or vMix.',
     open: 'Make verse images',
     shot: <SlideShot />,
@@ -118,7 +108,6 @@ const TOOLS: {
   {
     tool: 'converter',
     name: 'Tamil converter',
-    icon: <IconLanguage size={20} />,
     does: 'Turn lyrics typed in the old Bamini font into Unicode Tamil that shows up anywhere, or back into Bamini for software that still needs it.',
     open: 'Convert Tamil text',
     shot: <ConvertShot />,
@@ -126,8 +115,7 @@ const TOOLS: {
   {
     tool: 'checklist',
     name: 'MD checklist',
-    icon: <IconListCheck size={20} />,
-    does: "Plan Sunday song by song: the keys, how each song starts and ends, and the cues the band mustn't miss. Send it to the band as a PDF, an image or WhatsApp text.",
+    does: "Plan Sunday song by song: the keys, how each song starts and ends, and the cues the band mustn't miss. Add a song's chord sheet and your notes sit beside its lines. Send it to the band as a PDF, an image or WhatsApp text.",
     open: 'Write a checklist',
     shot: <SheetShot />,
   },
@@ -150,13 +138,11 @@ export default function Home() {
         {TOOLS.map((t) => (
           <li key={t.tool} className="tool">
             <div className="tool__text">
-              <h2 className="tool__name">
-                {t.icon}
-                {t.name}
-              </h2>
+              <h2 className="tool__name">{t.name}</h2>
               <p className="tool__does">{t.does}</p>
-              {/* Stretched over the whole row, preview included. */}
-              <a className="tool__open" href={HASH[t.tool]}>
+              {/* A standard button, stretched over the whole row, preview
+                  included. */}
+              <a className="btn btn--secondary tool__open" href={HASH[t.tool]}>
                 {t.open}
                 <IconArrowRight size={16} aria-hidden="true" />
               </a>
@@ -167,6 +153,15 @@ export default function Home() {
           </li>
         ))}
       </ul>
+
+      {/* The AGPL asks that people using the site can get its source. */}
+      <p className="home__foot">
+        Free software under the AGPL.{' '}
+        <a href="https://github.com/HurricaneA/cgt-bible-verse-generator" rel="noopener">
+          Source code
+        </a>{' '}
+        · <a href="THIRD-PARTY.txt">Third-party notices</a>
+      </p>
     </section>
   )
 }

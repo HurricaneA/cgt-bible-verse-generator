@@ -5,7 +5,23 @@
  * (songs and cues) → parts (the blocks of a song: intro, chorus, a note…).
  * Everything is addressed by id, never by index, so a stale closure in an Undo
  * toast can't touch the wrong row.
+ *
+ * A song may carry a chord sheet (chordsheet.ts). Its title and key are the
+ * song's name and key; its sections carry the notes that would otherwise be
+ * the song's intro, verse, chorus… parts.
  */
+
+import {
+  attachSheet,
+  cloneSheet,
+  detachSheet,
+  isAdded,
+  normalizeSheet,
+  rekey,
+  setSectionKind,
+  type ChordSheet,
+  type SheetSection,
+} from './chordsheet'
 
 export type PartType =
   | 'intro'
@@ -40,6 +56,8 @@ export interface Song {
   key: string
   parts: Part[]
   collapsed?: boolean
+  /** The chord sheet, when one was imported for this song. */
+  sheet?: ChordSheet
 }
 
 /** A non-song moment in the service: Announcement, Mingle time, Closer… */
@@ -124,6 +142,20 @@ const MAJOR = ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'Ab', 'A',
 const MINOR = ['Cm', 'C#m', 'Dm', 'D#m', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm']
 export const KEYS = [...MAJOR, ...MINOR]
 
+/**
+ * The same key by its other name, where the list has only one spelling: typed
+ * as "D#", it's found as Eb. The key itself is stored as the list spells it.
+ */
+export const KEY_ALIASES: Record<string, string[]> = {
+  Eb: ['D#'],
+  Ab: ['G#'],
+  Bb: ['A#'],
+  'C#m': ['Dbm'],
+  'F#m': ['Gbm'],
+  'G#m': ['Abm'],
+  Bbm: ['A#m'],
+}
+
 /* ---- factories ----------------------------------------------------------- */
 
 export function uid(): string {
@@ -135,6 +167,15 @@ export function newPart(type: PartType): Part {
   const part: Part = { id: uid(), type, text: '' }
   if (type === 'ending') part.ending = 'crash'
   return part
+}
+
+/**
+ * A part that says nothing yet: no text, and no choice that prints on its own
+ * (an Ending's Crash or Continue does). Kept in the file, left off the band's
+ * sheet and message. An empty Remember has nothing to remember.
+ */
+export function isBlankPart(p: Part): boolean {
+  return !p.text.trim() && p.type !== 'ending'
 }
 
 /** The patch that turns a part into another type, dropping what no longer applies. */
@@ -161,7 +202,12 @@ export function newSet(title = ''): ChecklistSet {
 /** Deep copy with fresh ids, so the copy and the original never collide. */
 export function cloneItem(item: Item): Item {
   if (item.kind === 'cue') return { ...item, id: uid() }
-  return { ...item, id: uid(), parts: item.parts.map((p) => ({ ...p, id: uid() })) }
+  return {
+    ...item,
+    id: uid(),
+    parts: item.parts.map((p) => ({ ...p, id: uid() })),
+    ...(item.sheet ? { sheet: cloneSheet(item.sheet) } : {}),
+  }
 }
 
 /* ---- dates --------------------------------------------------------------- */
@@ -322,6 +368,25 @@ export type Action =
   | { type: 'movePart'; songId: string; from: number; to: number }
   | { type: 'removePart'; songId: string; partId: string }
   | { type: 'collapseAll'; collapsed: boolean }
+  /** A sheet for a song: see attachSheet in chordsheet.ts. */
+  | { type: 'attachSheet'; songId: string; sheet: ChordSheet; title: string; key: string }
+  /** The sheet off a song; its notes become parts. */
+  | { type: 'detachSheet'; songId: string }
+  | { type: 'updateSection'; songId: string; sectionId: string; note: string }
+  /** Chorus, Verse… picked on the card: renames the section and renumbers its kind. */
+  | { type: 'setSectionKind'; songId: string; sectionId: string; kind: string }
+  /** A repeat or cue added on the card, at `index` in the sheet. */
+  | { type: 'addSection'; songId: string; section: SheetSection; index: number }
+  /** Only sections added on the card can be removed or moved; the sheet's own keep their order. */
+  | { type: 'removeSection'; songId: string; sectionId: string }
+  | { type: 'moveSection'; songId: string; sectionId: string; to: number }
+  /** From the sheet's Markdown: nothing is transposed. */
+  | { type: 'setSheet'; songId: string; sheet: ChordSheet; name?: string; key?: string }
+  /**
+   * A song's sheet, name, key and parts put back as they were, for Undo of a
+   * whole-sheet change (import, replace, remove). Whether it's collapsed stays.
+   */
+  | { type: 'restoreSong'; song: Song }
 
 function move<T>(list: T[], from: number, to: number): T[] {
   if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list
@@ -385,7 +450,84 @@ export function checklistReducer(state: Checklist | null, action: Action): Check
       }
 
     case 'updateSong':
-      return mapSongs(c, action.songId, (s) => ({ ...s, ...action.patch }))
+      // A new key transposes the song's chord sheet with it.
+      return mapSongs(c, action.songId, (s) => {
+        const { key, ...rest } = action.patch
+        const next = { ...s, ...rest }
+        return key === undefined || key === s.key ? next : rekey(next, key)
+      })
+
+    case 'attachSheet':
+      // A replaced sheet hands its notes to the new one, through parts.
+      return mapSongs(c, action.songId, (s) =>
+        attachSheet(s.sheet ? detachSheet(s) : s, action.sheet, action.title, action.key),
+      )
+
+    case 'detachSheet':
+      return mapSongs(c, action.songId, detachSheet)
+
+    case 'updateSection':
+      return mapSongs(c, action.songId, (s) =>
+        s.sheet
+          ? {
+              ...s,
+              sheet: {
+                ...s.sheet,
+                sections: s.sheet.sections.map((sec) =>
+                  sec.id === action.sectionId ? { ...sec, note: action.note } : sec,
+                ),
+              },
+            }
+          : s,
+      )
+
+    case 'setSectionKind':
+      return mapSongs(c, action.songId, (s) =>
+        s.sheet ? { ...s, sheet: setSectionKind(s.sheet, action.sectionId, action.kind) } : s,
+      )
+
+    case 'addSection':
+      return mapSongs(c, action.songId, (s) =>
+        s.sheet
+          ? { ...s, sheet: { ...s.sheet, sections: insert(s.sheet.sections, action.section, action.index) } }
+          : s,
+      )
+
+    case 'removeSection':
+      return mapSongs(c, action.songId, (s) =>
+        s.sheet
+          ? {
+              ...s,
+              sheet: {
+                ...s.sheet,
+                sections: s.sheet.sections.filter((x) => x.id !== action.sectionId || !isAdded(x)),
+              },
+            }
+          : s,
+      )
+
+    case 'moveSection':
+      return mapSongs(c, action.songId, (s) => {
+        const from = s.sheet?.sections.findIndex((x) => x.id === action.sectionId) ?? -1
+        if (!s.sheet || from < 0 || !isAdded(s.sheet.sections[from])) return s
+        return { ...s, sheet: { ...s.sheet, sections: move(s.sheet.sections, from, action.to) } }
+      })
+
+    case 'setSheet':
+      return mapSongs(c, action.songId, (s) => ({
+        ...s,
+        sheet: action.sheet,
+        ...(action.name !== undefined ? { name: action.name } : {}),
+        ...(action.key !== undefined ? { key: action.key } : {}),
+      }))
+
+    case 'restoreSong':
+      return mapSongs(c, action.song.id, (s) => {
+        const { sheet, name, key, parts } = action.song
+        const { sheet: _drop, ...rest } = s
+        void _drop
+        return { ...rest, name, key, parts, ...(sheet ? { sheet } : {}) }
+      })
 
     case 'updateCue':
       return {
@@ -500,7 +642,8 @@ function normalizeItem(x: unknown): Item | null {
   if (i?.kind === 'cue') return { kind: 'cue', id: uid(), label: text(i.label), text: text(i.text) }
   if (i?.kind === 'song') {
     const parts = list(i.parts).map(normalizePart).filter(present)
-    return { kind: 'song', id: uid(), name: text(i.name), key: text(i.key), parts }
+    const sheet = normalizeSheet(i.sheet)
+    return { kind: 'song', id: uid(), name: text(i.name), key: text(i.key), parts, ...(sheet ? { sheet } : {}) }
   }
   return null
 }

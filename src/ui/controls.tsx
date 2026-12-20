@@ -147,23 +147,41 @@ export function ColorField({ label, value, onChange, swatches = [] }: ColorField
 interface FileDropProps {
   label: string
   hint: string
-  fileName: string | null
-  onPick: (file: File | null) => void
+  /** One file: shown as a pill once picked. Ignored with `onPickFiles`. */
+  fileName?: string | null
+  onPick?: (file: File | null) => void
+  /** Several files at once; the drop stays open for more. */
+  onPickFiles?: (files: File[]) => void
   accept?: string
+  icon?: ReactNode
 }
 
-export function FileDrop({ label, hint, fileName, onPick, accept = 'image/*' }: FileDropProps) {
+export function FileDrop({
+  label,
+  hint,
+  fileName = null,
+  onPick,
+  onPickFiles,
+  accept = 'image/*',
+  icon,
+}: FileDropProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
+
+  function take(list: FileList | null | undefined) {
+    const files = Array.from(list ?? [])
+    if (onPickFiles) {
+      if (files.length) onPickFiles(files)
+    } else if (files[0]) onPick?.(files[0])
+  }
 
   function handleDrop(e: DragEvent) {
     e.preventDefault()
     setDragging(false)
-    const file = e.dataTransfer.files?.[0]
-    if (file) onPick(file)
+    take(e.dataTransfer.files)
   }
 
-  if (fileName) {
+  if (fileName && !onPickFiles) {
     return (
       <div className="filepill">
         <span className="filepill__name" title={fileName}>
@@ -172,7 +190,7 @@ export function FileDrop({ label, hint, fileName, onPick, accept = 'image/*' }: 
         <IconButton
           label="Remove border image"
           onClick={() => {
-            onPick(null)
+            onPick?.(null)
             if (inputRef.current) inputRef.current.value = ''
           }}
         >
@@ -196,7 +214,7 @@ export function FileDrop({ label, hint, fileName, onPick, accept = 'image/*' }: 
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        <IconPhotoUp size={22} aria-hidden="true" />
+        {icon ?? <IconPhotoUp size={22} aria-hidden="true" />}
         <span className="filedrop__title">{label}</span>
         <span className="filedrop__hint">{hint}</span>
         <input
@@ -204,7 +222,14 @@ export function FileDrop({ label, hint, fileName, onPick, accept = 'image/*' }: 
           className="visually-hidden"
           type="file"
           accept={accept}
-          onChange={(e) => onPick(e.target.files?.[0] ?? null)}
+          multiple={!!onPickFiles}
+          onChange={(e) => {
+            if (onPickFiles) {
+              take(e.target.files)
+              // Cleared so the same files can be picked again.
+              e.target.value = ''
+            } else onPick?.(e.target.files?.[0] ?? null)
+          }}
         />
       </label>
     </>
@@ -261,21 +286,32 @@ export function Disclosure({
   title,
   children,
   defaultOpen = false,
+  open: openProp,
+  onOpenChange,
+  className,
 }: {
   title: string
   children: ReactNode
   defaultOpen?: boolean
+  /** Controlled, e.g. to remember it between visits; otherwise it keeps its own state. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  className?: string
 }) {
-  const [open, setOpen] = useState(defaultOpen)
+  const [ownOpen, setOwnOpen] = useState(defaultOpen)
+  const open = openProp ?? ownOpen
   const id = useId()
   return (
-    <div className="disclosure">
+    <div className={className ? `disclosure ${className}` : 'disclosure'}>
       <button
         type="button"
         className="disclosure__trigger"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (openProp === undefined) setOwnOpen(!open)
+          onOpenChange?.(!open)
+        }}
       >
         <span>{title}</span>
         <IconChevronRight size={16} className="disclosure__chevron" aria-hidden="true" />
@@ -350,6 +386,31 @@ export function Stepper({ label, value, min = 0, max = 20, onChange, hideLabel }
         </IconButton>
       </div>
     </div>
+  )
+}
+
+/* ---- Checkbox -----------------------------------------------------------
+ * A native checkbox with its words. Drawn as an outlined box that shows a
+ * check when on: no fill, so on the cloth white fill stays the one primary.
+ */
+
+interface CheckboxProps {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  children: ReactNode
+}
+
+export function Checkbox({ checked, onChange, children }: CheckboxProps) {
+  return (
+    <label className="check">
+      <input
+        type="checkbox"
+        className="check__box"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span>{children}</span>
+    </label>
   )
 }
 

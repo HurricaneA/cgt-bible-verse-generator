@@ -1,0 +1,42 @@
+Lampstand: third-party notices
+==============================
+
+Lampstand is free software under the GNU Affero General Public License,
+version 3 or later (see LICENSE in the source code). Source code:
+https://github.com/HurricaneA/cgt-bible-verse-generator
+
+
+MuPDF.js (the "mupdf" package)
+------------------------------
+Copyright (C) Artifex Software, Inc.
+License: GNU Affero General Public License, version 3 or later
+Source:  https://github.com/ArtifexSoftware/mupdf.js
+
+Reads chordsheet PDFs in the MD checklist. It runs in your browser; the PDF
+is never uploaded. It is downloaded only the first time a chord sheet is
+imported.
+
+
+Chord sheet converter (src/vendor/sengine)
+------------------------------------------
+Turns a chordsheet PDF's text into sections, lyrics and chords, and moves
+chords between keys. By Lampstand's author, under Lampstand's license.
+
+
+Hind Madurai (the "@fontsource/hind-madurai" package)
+----------------------------------------------------
+Copyright (c) 2015 Indian Type Foundry (info@indiantypefoundry.com)
+License: SIL Open Font License, Version 1.1 (https://openfontlicense.org)
+Source:  https://github.com/google/fonts (packaged by Fontsource)
+
+The typeface of the whole interface, for the Latin and the Tamil alike. It is
+served from this site, not from a font service. The OFL lets the font be used,
+studied, modified and redistributed freely as long as it is not sold by
+itself; the full licence text ships in the package's LICENSE file.
+
+
+Also used
+---------
+React, react-dom          MIT License
+@tabler/icons-react       MIT License
+JSZip                     MIT License (dual-licensed MIT or GPL-3.0-or-later)

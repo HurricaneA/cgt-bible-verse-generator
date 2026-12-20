@@ -1,21 +1,31 @@
 /* App shell + the three-step flow. */
 
+/* The width the shell's content lines up to: the header's brand and the
+   page's left edge share it. */
+:root {
+  --shell-max: 76rem;
+}
+
+/* ---- header: the cloth -------------------------------------------------
+ * The song book's green cover, one opaque row at every width. It carries the
+ * .on-cloth context (ui.css), so its tabs and buttons take the cloth's
+ * colours: white text, and the current tool as a white box.
+ */
+
 .app-header {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
-  background: color-mix(in oklch, var(--bg) 88%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border);
 }
 
 .app-header__inner {
-  max-width: 76rem;
+  max-width: var(--shell-max);
+  height: 3.5rem;
   margin-inline: auto;
-  padding: var(--space-3) var(--space-5);
+  padding-inline: var(--space-5);
   display: flex;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 /* The brand is the way home. */
@@ -27,25 +37,30 @@
   min-width: 0;
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
   margin-left: calc(var(--space-1) * -1);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   color: var(--ink);
   text-decoration: none;
 }
 
 .brand:hover .brand__name {
-  color: var(--primary-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 /* An open Bible with a lamp over it (BrandMark.tsx). */
 .brand__mark {
   display: block;
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
   flex: none;
 }
 
+/* Filled, with an edge in the same green, it is the favicon's full tile. */
 .brand__tile {
   fill: var(--mark-tile);
+  stroke: var(--mark-tile);
+  stroke-width: 1.5;
 }
 
 .brand__pages {
@@ -60,8 +75,21 @@
   fill: var(--mark-core);
 }
 
+/* On the cloth the tile would vanish into the green, so it is drawn as a
+   white outline, and the flame's core is cut out to the cloth. */
+.on-cloth .brand__tile {
+  fill: none;
+  stroke: var(--on-brand);
+}
+
+.on-cloth .brand__core {
+  fill: var(--brand-panel);
+}
+
 .brand__text {
-  display: grid;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
   min-width: 0;
 }
 
@@ -74,10 +102,8 @@
 
 .brand__name {
   font-size: var(--text-md);
-  font-weight: 650;
+  font-weight: 700;
   line-height: var(--leading-tight);
-  letter-spacing: -0.012em;
-  transition: color var(--dur-1) var(--ease-out-quart);
 }
 
 .brand__sub {
@@ -86,29 +112,46 @@
   color: var(--muted);
 }
 
+.app-header .tabs,
+.app-header__inner > .btn--icon {
+  flex: none;
+}
+
+/* Between phone and laptop the full tab labels need the room: the
+   descriptor goes first. */
+@media (max-width: 44rem) {
+  .brand__sub {
+    display: none;
+  }
+}
+
 .main {
-  max-width: 76rem;
+  max-width: var(--shell-max);
   margin-inline: auto;
   padding: var(--space-8) var(--space-5) var(--space-18);
 }
 
-/* ---- home --------------------------------------------------------------- */
+/* ---- home ---------------------------------------------------------------
+ * Three tools, each shown by what it makes. Each tool opens under a heavy
+ * ink rule, like a set in the song book; its artifact sits beside it in a
+ * ruled frame. The whole row is the link (see .tool__open::after).
+ */
 
 .home {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-10);
 }
 
 .home__title {
   font-size: var(--text-3xl);
-  font-weight: 650;
+  font-weight: 700;
   line-height: var(--leading-tight);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .home__lede {
-  margin-top: var(--space-3);
-  max-width: 36rem;
+  margin-top: var(--space-2);
+  max-width: 38rem;
   font-size: var(--text-md);
   line-height: var(--leading-normal);
   color: var(--muted);
@@ -119,19 +162,30 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--border);
+  display: grid;
+  gap: var(--space-10);
 }
 
-/* One row per tool: what it does, then what it makes. The whole row is the
-   link (see .tool__open::after). */
+.home__foot {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.home__foot a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .tool {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
-  align-items: center;
+  align-items: start;
   gap: var(--space-10);
-  padding-block: var(--space-8);
-  border-bottom: 1px solid var(--border);
+  padding-top: var(--space-5);
+  border-top: var(--line-rule) solid var(--ink);
 }
 
 .tool__text {
@@ -142,18 +196,9 @@
 }
 
 .tool__name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   font-size: var(--text-xl);
-  font-weight: 650;
+  font-weight: 700;
   line-height: var(--leading-tight);
-  letter-spacing: -0.012em;
-}
-
-.tool__name > svg {
-  flex: none;
-  color: var(--primary-text);
 }
 
 .tool__does {
@@ -163,26 +208,23 @@
   text-wrap: pretty;
 }
 
+/* A standard secondary button; its ::after stretches over the whole row, so
+   the artifact is clickable too. */
 .tool__open {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
-  font-weight: 600;
-  color: var(--primary-text);
+  margin-top: var(--space-2);
   text-decoration: none;
-  text-underline-offset: 3px;
 }
 
 .tool__open::after {
   content: '';
   position: absolute;
-  inset: var(--space-2) calc(var(--space-3) * -1);
-  border-radius: var(--radius-lg);
+  inset: var(--space-2) calc(var(--space-3) * -1) calc(var(--space-3) * -1);
+  border-radius: var(--radius-sm);
 }
 
 .tool__open:focus-visible {
   outline: none;
+  background: var(--surface-2);
 }
 
 .tool__open:focus-visible::after {
@@ -190,24 +232,13 @@
   outline-offset: 0;
 }
 
-.tool__open > svg {
-  transition: transform var(--dur-2) var(--ease-out-quart);
-}
-
 .tool:hover .tool__open {
-  text-decoration: underline;
-}
-
-.tool:hover .tool__open > svg {
-  transform: translateX(3px);
-}
-
-.tool__shot > * {
-  transition: box-shadow var(--dur-2) var(--ease-out-quart);
+  background: var(--surface-2);
 }
 
 /* A Verse images slide, laid out in the canvas's own units (lib/config.ts)
-   as a percentage of its 1920px width, so it scales like the real PNG. */
+   as a percentage of its 1920px width, so it scales like the real PNG. It is
+   the real output, so it stays black in either theme. */
 .shot-slides {
   display: grid;
   gap: var(--space-2);
@@ -218,17 +249,10 @@
   aspect-ratio: 16 / 9;
   container-type: inline-size;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: oklch(0 0 0);
-  color: oklch(1 0 0);
+  background: #000000;
+  color: #ffffff;
   font-family: var(--font-tamil);
-  box-shadow: 0 0 0 1px var(--border), var(--shadow-sm);
-}
-
-.tool:hover .shot-slide,
-.tool:hover .shot-convert,
-.tool:hover .shot-sheet {
-  box-shadow: 0 0 0 1px var(--border), var(--shadow-md);
+  border: var(--line-control) solid var(--ink);
 }
 
 .shot-slide__rule {
@@ -285,15 +309,17 @@
   display: grid;
   gap: var(--space-1);
   padding: var(--space-5);
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 0 0 1px var(--border);
+  background: var(--bg);
+  border: var(--line-control) solid var(--ink);
+  border-radius: var(--radius-sm);
 }
 
 .shot-convert__label {
   font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
 .shot-convert__bamini {
@@ -314,7 +340,7 @@
   align-items: center;
   gap: var(--space-3);
   margin-block: var(--space-2);
-  color: var(--primary-text);
+  color: var(--ink);
 }
 
 .shot-convert__swap::before,
@@ -325,26 +351,22 @@
   background: var(--border);
 }
 
-/* The band's sheet. Paper, so it keeps the export's colours
-   (lib/checklist-render.ts) in either theme. */
+/* The band's sheet, as the export prints it: black and white, the song's
+   number and its parts in the margin, Remember in a ruled box. Paper, so it
+   keeps the export's colours in either theme. */
 .shot-sheet {
-  --sheet-ink: #241c18;
-  --sheet-muted: #6a615c;
-  --sheet-rule: #ded9d5;
-  --sheet-ember: #b34a00;
-  --sheet-ember-soft: #feece0;
-  --sheet-glow: #fdf0c7;
-  --sheet-glow-ink: #6e4604;
-  --sheet-amber: #b26f19;
+  --sheet-ink: #111111;
+  --sheet-muted: #555555;
+  --sheet-rule: #d6d6d6;
 
   display: grid;
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-5) var(--space-6);
   background: #ffffff;
   color: var(--sheet-ink);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   line-height: var(--leading-snug);
-  box-shadow: 0 0 0 1px var(--border), var(--shadow-sm);
+  border: var(--line-control) solid var(--ink);
+  border-radius: var(--radius-sm);
 }
 
 .shot-sheet__title {
@@ -355,134 +377,117 @@
 
 .shot-sheet__date {
   margin-top: 2px;
-  font-size: var(--text-xs);
   color: var(--sheet-muted);
+}
+
+.shot-sheet__date > * {
+  white-space: nowrap;
 }
 
 .shot-sheet__date b {
-  font-weight: 650;
-  color: var(--sheet-glow-ink);
+  font-weight: 600;
+  color: var(--sheet-ink);
+}
+
+/* The margin column (number, part names) and the text column. */
+.shot-sheet__body {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 .shot-sheet__set {
+  grid-column: 1 / -1;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-2);
-  margin-top: var(--space-4);
+  padding-top: var(--space-1);
+  border-top: 2px solid var(--sheet-ink);
+  font-size: 0.6875rem;
   font-weight: 700;
-  color: var(--sheet-ember);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .shot-sheet__set small {
-  font-size: var(--text-xs);
+  font-size: inherit;
   font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
   color: var(--sheet-muted);
 }
 
-.shot-sheet__set::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--sheet-rule);
+.shot-sheet__num {
+  padding-top: var(--space-2);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .shot-sheet__song {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding: var(--space-2);
-  border-radius: 8px;
-  background: var(--sheet-ember-soft);
+  padding: var(--space-2) 0 var(--space-1);
+  border-bottom: var(--line-control) solid var(--sheet-ink);
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
-.shot-sheet__num {
-  display: grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 50%;
-  background: var(--sheet-ember);
-  color: #ffffff;
-  font-size: 0.6875rem;
-}
-
+/* "Key G" as plain words, as the export sets it. */
 .shot-sheet__key {
+  flex: none;
   margin-left: auto;
-  padding-inline: 0.5rem;
-  border: 1px solid var(--sheet-ember);
-  border-radius: var(--radius-pill);
-  color: var(--sheet-ember);
-  font-size: 0.6875rem;
-  font-weight: 650;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
-.shot-sheet__part {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr;
-  gap: var(--space-2);
-  padding: var(--space-2);
+.shot-sheet__label {
+  align-self: center;
+  text-align: right;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.shot-sheet__note {
+  padding: var(--space-1) 0;
   border-bottom: 1px solid var(--sheet-rule);
 }
 
-.shot-sheet__part > :first-child {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--sheet-muted);
-}
-
-.shot-sheet__part--remember {
+.shot-sheet__note--remember {
   margin-top: var(--space-1);
-  border-bottom: 0;
-  border-radius: 7px;
-  background: var(--sheet-glow);
-}
-
-.shot-sheet__part--remember > :first-child {
-  color: var(--sheet-glow-ink);
-}
-
-.shot-sheet__part--remember svg {
-  color: var(--sheet-amber);
+  padding-inline: var(--space-2);
+  border: var(--line-control) solid var(--sheet-ink);
+  font-weight: 600;
 }
 
 .shot-sheet__chip {
   margin-right: 4px;
-  padding-inline: 0.4rem;
-  border: 1px solid #b1a9a3;
-  border-radius: var(--radius-pill);
-  background: #f3f1f0;
+  padding-inline: 0.375rem;
+  border: 1px solid var(--sheet-ink);
   font-size: 0.6875rem;
   font-weight: 600;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tool__open > svg {
-    transition: none;
-  }
-
-  .tool:hover .tool__open > svg {
-    transform: none;
-  }
-}
-
 @media (max-width: 48rem) {
   .home {
-    gap: var(--space-6);
+    gap: var(--space-8);
   }
 
   .home__title {
     font-size: var(--text-2xl);
   }
 
+  .home__tools {
+    gap: var(--space-8);
+  }
+
   .tool {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
-    padding-block: var(--space-6);
   }
 
   .tool__shot {
@@ -495,33 +500,41 @@
   display: none;
 }
 
-/* Narrow: three tabs don't fit beside the brand, so the header becomes two
-   rows: brand and theme toggle, then the tabs sharing the full width with
-   short labels. The full label stays the accessible name (WCAG 2.5.3). */
+/* Narrow: still one row. The descriptor goes, and the tabs take their short
+   labels; the full label stays the accessible name (WCAG 2.5.3). */
 @media (max-width: 40rem) {
   .app-header__inner {
-    flex-wrap: wrap;
+    height: 3.25rem;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
+    padding-inline: var(--space-3);
   }
 
-  .app-header__inner > .btn--icon {
-    order: 1;
+  .brand {
+    gap: var(--space-2);
   }
 
-  .app-header__inner > .tabs {
-    order: 2;
-    flex: 1 0 100%;
+  .brand__mark {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .app-header .tabs {
+    gap: 0;
   }
 
   .app-header .tab {
-    flex: 1;
-    justify-content: center;
+    height: 2.25rem;
     padding-inline: var(--space-2);
+    font-size: var(--text-sm);
   }
 
-  .app-header .tab > svg {
-    display: none;
+  .app-header .btn--icon {
+    --btn-h: 2.25rem;
+    margin-right: calc(var(--space-1) * -1);
   }
 
   .tab__label {
@@ -539,17 +552,29 @@
 
   .main {
     padding-inline: var(--space-4);
+    padding-top: var(--space-6);
   }
 
-  .step {
-    grid-template-columns: 1.75rem 1fr;
-    gap: var(--space-3);
+}
+
+/* Phones under ~412px: the brand's name, three tabs and the theme toggle
+   need 412px in one row, so the mark alone is the way home; the name stays
+   its accessible name. */
+@media (max-width: 26rem) {
+  .brand__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
 /* ---- step scaffold ------------------------------------------------------
  * These numbers are not decoration: the work genuinely is a three-step
- * sequence, and the rail shows how far along you are.
+ * sequence, and the rail shows how far along you are. They sit in the
+ * margin like the song book's numbers: the step you are on is reversed.
  */
 
 .step {
@@ -571,12 +596,13 @@
   width: 2rem;
   height: 2rem;
   flex: none;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  border: var(--line-control) solid var(--border-strong);
   background: var(--bg);
   color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 620;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   transition:
     background-color var(--dur-2) var(--ease-out-quart),
@@ -585,15 +611,15 @@
 }
 
 .step[data-state='active'] .step__number {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--on-primary);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
 }
 
 .step[data-state='done'] .step__number {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  color: var(--primary-text);
+  background: var(--bg);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .step__line {
@@ -614,7 +640,7 @@
 
 .step__title {
   font-size: var(--text-lg);
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .step__desc {
@@ -634,6 +660,21 @@
   align-self: stretch;
 }
 
+/* Phones: a narrower rail, so the step's text keeps its width. (After the
+   rules above, so it wins.) */
+@media (max-width: 40rem) {
+  .step {
+    grid-template-columns: 1.75rem 1fr;
+    gap: var(--space-3);
+  }
+
+  .step__number {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: var(--text-sm);
+  }
+}
+
 /* ---- format chooser ----------------------------------------------------- */
 
 .formats {
@@ -649,23 +690,35 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: var(--line-control) solid var(--border-strong);
+  border-radius: var(--radius-sm);
   background: var(--bg);
   cursor: pointer;
   transition:
     border-color var(--dur-2) var(--ease-out-quart),
-    background-color var(--dur-2) var(--ease-out-quart);
+    box-shadow var(--dur-2) var(--ease-out-quart);
 }
 
 .format:hover {
-  border-color: var(--border-strong);
-  background: var(--surface);
+  border-color: var(--ink);
 }
 
+/* Chosen: a doubled ink edge and a check before the name. */
 .format:has(input:checked) {
-  border-color: var(--primary);
-  background: var(--primary-soft);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 var(--line-control) var(--ink);
+}
+
+.format:has(input:checked) .format__name::before {
+  content: '';
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
 .format:has(input:focus-visible) {
@@ -678,7 +731,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .format__desc {
@@ -691,8 +744,7 @@
 .format__thumb {
   aspect-ratio: 16 / 9;
   width: 100%;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: oklch(0.18 0 0);
   position: relative;
   overflow: hidden;
@@ -717,14 +769,12 @@
 
 .format__bar {
   height: 3px;
-  border-radius: var(--radius-pill);
   background: oklch(1 0 0 / 0.85);
 }
 
 .format__ltbox {
   width: 100%;
   height: 42%;
-  border-radius: 4px;
   border: 2px solid var(--accent);
   background: oklch(0 0 0 / 0.35);
   display: flex;
@@ -770,7 +820,7 @@
 
 .passage-summary strong {
   color: var(--ink);
-  font-weight: 550;
+  font-weight: 600;
 }
 
 /* ---- export step: preview stage + controls ------------------------------ */
@@ -827,7 +877,7 @@
 
 .sheet__ref {
   font-size: var(--text-sm);
-  font-weight: 550;
+  font-weight: 600;
 }
 
 .sheet__file {
@@ -870,7 +920,6 @@
 .sheet__canvas img {
   width: 100%;
   height: auto;
-  border-radius: var(--radius-sm);
 }
 
 .stage__tools {
@@ -920,7 +969,7 @@
 
 .panel__title {
   font-size: var(--text-sm);
-  font-weight: 620;
+  font-weight: 700;
 }
 
 .panel__body {
@@ -939,18 +988,18 @@
   padding: var(--space-14) var(--space-5);
   max-width: 52rem;
   text-align: center;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  border: var(--line-control) dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
 }
 
 .empty__icon {
-  color: var(--muted);
+  color: var(--ink);
 }
 
 .empty__title {
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .empty__body {
@@ -982,8 +1031,8 @@
   font-size: var(--text-xs);
   padding: 2px 6px;
   border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 /* ---- converter ---------------------------------------------------------- */
@@ -1025,7 +1074,7 @@
 
 .pane__label {
   font-size: var(--text-sm);
-  font-weight: 550;
+  font-weight: 700;
 }
 
 .pane__area {
@@ -1034,8 +1083,8 @@
   padding: var(--space-3);
   resize: vertical;
   background: var(--bg);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
+  border: var(--line-control) solid var(--border-strong);
+  border-radius: var(--radius-sm);
   font-size: var(--text-md);
   line-height: var(--leading-normal);
 }

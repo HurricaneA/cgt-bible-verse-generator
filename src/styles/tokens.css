@@ -1,44 +1,49 @@
 /*
- * Design tokens. Colours are OKLCH, fitted to the sRGB gamut and validated for
- * WCAG 2.1 AA in both themes (body >= 4.5:1, incl. placeholders; ink >= 7:1).
+ * Design tokens. Every text/background pair below is checked for WCAG 2.1 AA
+ * in both themes (body and placeholders >= 4.5:1, ink >= 7:1, text on the
+ * cloth >= 4.5:1, control borders >= 3:1).
  *
- * Brand: lamplight. A burnt-orange ember for actions, a bright flame for the
- * few things that should glow, warm soot for ink and the dark panel, and a
- * pale gold for notes to remember. The surfaces stay neutral white and
- * near-black: the warmth is in the brand colours, never in the background.
- * See PRODUCT.md.
+ * World: the church song book. A black-and-white page (ink on white, grey
+ * rules) inside one bottle-green cloth cover. The cloth is the only colour,
+ * and it only covers the shell: the app header and the export pane. On the
+ * page, primary actions are solid ink, selection is a reversal (ink box, page
+ * text), and nothing is tinted. See PRODUCT.md.
+ *
+ * Several names are kept from the earlier palette so code that still uses
+ * them keeps working: --primary* is now the ink, --accent* (Remember notes) is
+ * ink on the page with no fill, --flame* is the same as --primary, and
+ * --brand-* is the cloth.
  */
 
 :root {
   /* ---- palette: light (default) ---------------------------------------- */
-  --bg: oklch(1 0 0);
-  --surface: oklch(0.979 0.002 60);
-  --surface-2: oklch(0.96 0.003 60);
-  --border: oklch(0.888 0.007 60);
-  --border-strong: oklch(0.74 0.012 60);
+  --bg: #ffffff; /* the page */
+  --surface: #f6f6f6; /* a second neutral layer: wells, read-only fields */
+  --surface-2: #ededed; /* hover */
+  --border: #d6d6d6; /* rules */
+  --border-strong: #767676; /* control borders (>= 3:1 on the page) */
 
-  --ink: oklch(0.235 0.014 50);
-  --muted: oklch(0.5 0.014 55);
+  --ink: #111111;
+  --muted: #555555;
 
-  /* Ember: buttons, links, the selected tab, focus. */
-  --primary: oklch(0.54 0.153 46);
-  --primary-hover: oklch(0.48 0.141 44);
-  --primary-text: oklch(0.5 0.144 45);
-  --primary-soft: oklch(0.955 0.026 58);
-  --on-primary: oklch(1 0 0);
+  /* Ink is the action colour: solid ink buttons, the selected tab, focus. */
+  --primary: #111111;
+  --primary-hover: #3a3a3a;
+  --primary-text: #111111;
+  --primary-soft: #ededed; /* a selected row */
+  --on-primary: #ffffff;
 
-  /* Glow: pale gold, for "Remember" notes. Kept clear of the ember tint so a
-     note never looks selected. */
-  --accent: oklch(0.74 0.15 75);
-  --accent-soft: oklch(0.955 0.055 92);
-  --accent-ink: oklch(0.43 0.09 72);
+  /* Remember notes: a ruled box with the word, never a fill. */
+  --accent: #111111;
+  --accent-soft: #ffffff;
+  --accent-ink: #111111;
 
-  /* Crimson, well away from the ember so an error never reads as brand. */
-  --danger: oklch(0.5 0.19 18);
-  --danger-soft: oklch(0.958 0.02 18);
-  --danger-ink: oklch(0.43 0.16 18);
+  /* Crimson, only for what went wrong; always with an icon and words. */
+  --danger: #b42318;
+  --danger-soft: #ffffff;
+  --danger-ink: #a11d13;
 
-  --success: oklch(0.48 0.118 155);
+  --success: #1d6b3f;
 
   /* Backdrops for previewing transparent PNGs. Theme-independent on purpose:
      they stand in for the video the overlay is composited onto, not for the
@@ -48,59 +53,66 @@
   --stage-dark: oklch(0.19 0 0);
   --stage-light: oklch(0.97 0 0);
 
-  /* Brand panel: the one committed dark surface (the checklist's file bar), a
-     lamp in the dark. Every pair is checked to WCAG AA in both themes. */
-  --brand-panel: oklch(0.26 0.018 50);
-  --on-brand: oklch(1 0 0);
-  --on-brand-muted: oklch(0.86 0.018 65);
-  --brand-raised: oklch(0.33 0.02 50);
-  --brand-raised-hover: oklch(0.38 0.022 50);
-  --brand-line: oklch(0.47 0.025 55);
-  --brand-paper: oklch(1 0 0);
-  --brand-paper-hover: oklch(0.94 0.02 65);
-  --brand-paper-ink: oklch(0.26 0.018 50);
-  --on-brand-ok: oklch(0.84 0.13 158);
-  --on-brand-warn: oklch(0.88 0.12 92);
-  --on-brand-bad: oklch(0.8 0.1 22);
+  /* The cloth: bottle-green bookcloth, the cover of the song book. Only the
+     app header and the export pane are cloth. */
+  --brand-panel: #1e4d3a;
+  --on-brand: #ffffff;
+  --on-brand-muted: #c4d6cc;
+  --brand-raised: #1e4d3a; /* flat: controls on the cloth are outlined */
+  --brand-raised-hover: #2b5e49;
+  --brand-line: #c4d6cc; /* outlines on the cloth */
+  --brand-paper: #ffffff; /* the primary action on the cloth */
+  --brand-paper-hover: #dde8e1;
+  --brand-paper-ink: #111111;
+  --on-brand-ok: #b5ecc8;
+  --on-brand-warn: #f4e7a1;
+  --on-brand-bad: #ffcbc5;
 
-  /* Flame: the few things that should glow (Export, the preview badge). */
-  --flame: oklch(0.8 0.15 66);
-  --flame-hover: oklch(0.85 0.121 72);
-  --flame-ink: oklch(0.3 0.07 45);
+  /* Kept for older code: the same as the primary. */
+  --flame: #111111;
+  --flame-hover: #3a3a3a;
+  --flame-ink: #ffffff;
 
   /* The mark (BrandMark.tsx, and the favicon in index.html): the same in
-     both themes, like any logo. */
-  --mark-tile: oklch(0.26 0.018 50);
-  --mark-pages: oklch(0.97 0.006 70);
-  --mark-flame: oklch(0.72 0.17 48);
-  --mark-core: oklch(0.93 0.097 92);
+     both themes, like any logo. On the cloth header the tile is drawn as a
+     white outline instead (app.css). */
+  --mark-tile: #1e4d3a;
+  --mark-pages: #ffffff;
+  --mark-flame: #ffffff;
+  --mark-core: #1e4d3a;
 
-  --shadow-sm: 0 1px 2px oklch(0.235 0.014 50 / 0.06);
-  --shadow-md: 0 2px 4px oklch(0.235 0.014 50 / 0.05), 0 6px 16px oklch(0.235 0.014 50 / 0.07);
-  --shadow-lg: 0 8px 24px oklch(0.235 0.014 50 / 0.1), 0 2px 6px oklch(0.235 0.014 50 / 0.06);
+  /* Flat: nothing floats on a soft shadow. Raised things (menus, a dragged
+     card) are drawn with a 1.5px ink edge instead. The none values are
+     written as an empty shadow so they still work inside a shadow list. */
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 0 1.5px var(--ink);
 
   /* ---- type ------------------------------------------------------------ */
-  /* One humanist family in several weights — product register wants no
-     display/body pairing, and the warmth belongs in the letterforms. */
-  --font-ui: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-tamil: 'Noto Sans Tamil', var(--font-ui);
+  /* Hind Madurai (Indian Type Foundry): the Latin is Hind and the Tamil was
+     drawn to match it, so one family sets both scripts. Self-hosted from
+     @fontsource/hind-madurai (main.tsx). */
+  --font-ui: 'Hind Madurai', ui-sans-serif, system-ui, sans-serif;
+  --font-tamil: 'Hind Madurai', ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* Fixed rem scale, ratio ~1.13. Product UI does not want fluid headings.
-     Runs a step larger than an Inter-based scale: Source Sans has a smaller
-     x-height, so 15px here reads like 14px there. */
-  --text-xs: 0.8125rem; /* 13 */
+     Hind's x-height is generous, so 15px is a comfortable body and 13px
+     still reads for labels. */
+  --text-xs: 0.8125rem; /* 13: labels, hints */
   --text-sm: 0.875rem; /* 14 */
-  --text-base: 0.9375rem; /* 15 — UI body */
-  --text-md: 1.0625rem; /* 17 — prose */
-  --text-lg: 1.1875rem; /* 19 */
-  --text-xl: 1.375rem; /* 22 */
-  --text-2xl: 1.625rem; /* 26 */
-  --text-3xl: 2rem; /* 32 */
+  --text-base: 0.9375rem; /* 15: UI body */
+  --text-md: 1rem; /* 16: prose */
+  --text-lg: 1.125rem; /* 18: a song's name */
+  --text-xl: 1.3125rem; /* 21 */
+  --text-2xl: 1.5rem; /* 24 */
+  --text-3xl: 1.875rem; /* 30 */
+  --text-num: 2.125rem; /* 34: song numbers in the margin */
 
+  /* Tamil needs room above and below the line; these keep it unclipped. */
   --leading-tight: 1.2;
-  --leading-snug: 1.4;
-  --leading-normal: 1.6;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
 
   /* ---- space (4px base, varied for rhythm) ----------------------------- */
   --space-1: 0.25rem;
@@ -115,10 +127,15 @@
   --space-18: 4.5rem;
 
   /* ---- radius ---------------------------------------------------------- */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* Controls share one small radius; panels a touch more; pills are rare. */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
   --radius-pill: 999px;
+
+  /* ---- lines ----------------------------------------------------------- */
+  --line-control: 1.5px; /* control borders */
+  --line-rule: 3px; /* the heavy rule over a set or a section */
 
   /* ---- z-index: semantic scale, never arbitrary ------------------------ */
   --z-dropdown: 100;
@@ -131,65 +148,63 @@
   /* ---- motion ---------------------------------------------------------- */
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-1: 120ms; /* state echo: hover, press */
+  --dur-1: 150ms; /* state echo: hover, press */
   --dur-2: 180ms; /* the default */
   --dur-3: 240ms; /* entrances, disclosure */
 
-  --focus-ring: 2px solid var(--primary-text);
+  --focus-ring: 2px solid var(--ink);
+  --focus-ring-on-cloth: 2px solid var(--on-brand);
   --focus-offset: 2px;
 
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: oklch(0.155 0.003 55);
-  --surface: oklch(0.195 0.005 55);
-  --surface-2: oklch(0.24 0.007 55);
-  --border: oklch(0.31 0.01 55);
-  --border-strong: oklch(0.45 0.014 55);
+  --bg: #121212;
+  --surface: #1a1a1a;
+  --surface-2: #262626;
+  --border: #333333;
+  --border-strong: #8a8a8a;
 
-  --ink: oklch(0.95 0.005 65);
-  --muted: oklch(0.73 0.012 60);
+  --ink: #f2f2f2;
+  --muted: #a8a8a8;
 
-  /* In the dark the ember brightens and takes dark text. */
-  --primary: oklch(0.74 0.15 60);
-  --primary-hover: oklch(0.79 0.13 64);
-  --primary-text: oklch(0.8 0.12 62);
-  --primary-soft: oklch(0.29 0.05 50);
-  --on-primary: oklch(0.19 0.025 45);
+  /* In the dark the reversal is light: a white box with dark text. */
+  --primary: #f2f2f2;
+  --primary-hover: #cfcfcf;
+  --primary-text: #f2f2f2;
+  --primary-soft: #262626;
+  --on-primary: #121212;
 
-  --accent: oklch(0.78 0.13 80);
-  --accent-soft: oklch(0.3 0.05 82);
-  --accent-ink: oklch(0.87 0.1 88);
+  --accent: #f2f2f2;
+  --accent-soft: #121212;
+  --accent-ink: #f2f2f2;
 
-  --danger: oklch(0.66 0.19 18);
-  --danger-soft: oklch(0.29 0.06 18);
-  --danger-ink: oklch(0.83 0.094 18);
+  --danger: #ff8a7f;
+  --danger-soft: #121212;
+  --danger-ink: #ffa49b;
 
-  --success: oklch(0.72 0.14 155);
+  --success: #6fcf97;
 
-  --brand-panel: oklch(0.25 0.02 50);
-  --on-brand-muted: oklch(0.85 0.018 65);
-  --brand-raised: oklch(0.32 0.022 50);
-  --brand-raised-hover: oklch(0.37 0.024 50);
-  --brand-line: oklch(0.46 0.025 55);
-  --brand-paper: oklch(0.95 0.008 65);
-  --brand-paper-hover: oklch(0.9 0.02 65);
-  --brand-paper-ink: oklch(0.25 0.02 50);
-  --on-brand-ok: oklch(0.83 0.13 158);
-  --on-brand-warn: oklch(0.87 0.12 92);
-  --on-brand-bad: oklch(0.79 0.1 22);
+  --brand-panel: #173d2e;
+  --on-brand: #ffffff;
+  --on-brand-muted: #b9cfc2;
+  --brand-raised: #173d2e;
+  --brand-raised-hover: #245140;
+  --brand-line: #b9cfc2;
+  --brand-paper: #f2f2f2;
+  --brand-paper-hover: #d3e0d8;
+  --brand-paper-ink: #121212;
+  --on-brand-ok: #b5ecc8;
+  --on-brand-warn: #f4e7a1;
+  --on-brand-bad: #ffcbc5;
 
-  --flame: oklch(0.78 0.15 64);
-  --flame-hover: oklch(0.83 0.13 70);
-  --flame-ink: oklch(0.27 0.06 45);
+  --flame: #f2f2f2;
+  --flame-hover: #cfcfcf;
+  --flame-ink: #121212;
 
   --checker-a: oklch(0.28 0 0);
   --checker-b: oklch(0.22 0 0);
-
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
-  --shadow-md: 0 2px 4px oklch(0 0 0 / 0.35), 0 6px 16px oklch(0 0 0 / 0.45);
-  --shadow-lg: 0 8px 24px oklch(0 0 0 / 0.55), 0 2px 6px oklch(0 0 0 / 0.4);
 
   color-scheme: dark;
 }

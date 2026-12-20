@@ -6,7 +6,7 @@ import { unicodeToBamini, baminiToUnicode } from '../lib/tamil-convert'
 
 type Direction = 'u2b' | 'b2u'
 
-const UNICODE_FONT = "'Noto Sans Tamil', sans-serif"
+const UNICODE_FONT = 'var(--font-tamil)'
 // Bamini is ASCII codes — show them raw (monospace) so the conversion is
 // visible, rather than rendering them through Tharmini (which would look like
 // Tamil and be indistinguishable from the Unicode side).

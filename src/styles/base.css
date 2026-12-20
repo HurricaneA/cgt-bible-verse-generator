@@ -29,8 +29,29 @@ body {
   font-family: var(--font-ui);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Native checkboxes, radios and the caret take the ink, not browser blue. */
+  accent-color: var(--ink);
+  caret-color: var(--ink);
+}
+
+/* Selected text is a reversal, like everything selected on the page. */
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Links are ink, underlined; the underline thickens on hover. */
+a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
 }
 
 img,
@@ -59,8 +80,8 @@ h1,
 h2,
 h3 {
   line-height: var(--leading-tight);
-  font-weight: 620;
-  letter-spacing: -0.011em;
+  font-weight: 700;
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
 
@@ -70,10 +91,11 @@ p {
 
 /* ---- focus ------------------------------------------------------------- */
 
+/* The ring follows the element's own corners: a control's 2px, and square
+   round a selected song, part or set (the page has no rounded blocks). */
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
-  border-radius: var(--radius-sm);
 }
 
 :focus:not(:focus-visible) {

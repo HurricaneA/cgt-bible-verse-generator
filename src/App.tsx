@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { IconPhoto, IconLanguage, IconListCheck } from '@tabler/icons-react'
 import { useGenerateImages } from './hooks/useGenerateImages'
 import { useRenderSettings } from './hooks/useRenderSettings'
 import { TabList, TabPanel } from './ui/Tabs'
@@ -15,25 +14,11 @@ import BrandMark from './components/BrandMark'
 import Home from './components/Home'
 import { pageFromHash, pageUrl, type Page, type Tool } from './routes'
 
-const TABS: { value: Tool; label: string; shortLabel: string; icon: React.ReactNode }[] = [
-  {
-    value: 'images',
-    label: 'Verse images',
-    shortLabel: 'Images',
-    icon: <IconPhoto size={16} />,
-  },
-  {
-    value: 'converter',
-    label: 'Tamil converter',
-    shortLabel: 'Converter',
-    icon: <IconLanguage size={16} />,
-  },
-  {
-    value: 'checklist',
-    label: 'MD checklist',
-    shortLabel: 'Checklist',
-    icon: <IconListCheck size={16} />,
-  },
+// Text only, as the song book's cover would set them.
+const TABS: { value: Tool; label: string; shortLabel: string }[] = [
+  { value: 'images', label: 'Verse images', shortLabel: 'Images' },
+  { value: 'converter', label: 'Tamil converter', shortLabel: 'Converter' },
+  { value: 'checklist', label: 'MD checklist', shortLabel: 'Checklist' },
 ]
 
 const TITLE = 'Lampstand · Church tools'
@@ -135,7 +120,8 @@ export default function App() {
 
   return (
     <>
-      <header className="app-header">
+      {/* The cloth: the green cover of the song book (.on-cloth, ui.css). */}
+      <header className="app-header on-cloth">
         <div className="app-header__inner">
           <a
             className="brand"

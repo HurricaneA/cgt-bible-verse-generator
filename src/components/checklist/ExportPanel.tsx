@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { IconArrowUpRight, IconBrandWhatsapp, IconDownload, IconShare } from '@tabler/icons-react'
+import { IconBrandWhatsapp, IconDownload, IconShare } from '@tabler/icons-react'
 import { Button } from '../../ui/Button'
-import { Segmented, Skeleton } from '../../ui/controls'
+import { Checkbox, Segmented, Skeleton } from '../../ui/controls'
 import { useToast } from '../../ui/Toast'
-import { layoutChecklist } from '../../lib/checklist-render'
 import {
   baseName,
   buildExport,
   canShareFiles,
   downloadFiles,
+  layoutExport,
+  sheetSongs,
   type ExportFormat,
 } from '../../lib/checklist-export'
 import { checklistToText } from '../../lib/checklist-text'
@@ -27,14 +28,17 @@ const DETAIL: Record<ExportFormat, string> = {
 }
 
 const FORMAT_KEY = 'tamil-bible-md-export-format'
+const SHEETS_KEY = 'tamil-bible-md-export-sheets'
 
 interface Props {
   checklist: Checklist
   /** False while hidden behind the Edit view on a phone: skip the rendering. */
   visible: boolean
+  /** Show its heading; off when the pane's tab already names it. */
+  titled: boolean
 }
 
-export default function ExportPanel({ checklist, visible }: Props) {
+export default function ExportPanel({ checklist, visible, titled }: Props) {
   const toast = useToast()
   const [format, setFormat] = useState<ExportFormat>(() => {
     try {
@@ -45,19 +49,35 @@ export default function ExportPanel({ checklist, visible }: Props) {
     }
     return 'pdf'
   })
+  // Chord sheets follow the checklist unless the MD turned them off.
+  const [withSheets, setWithSheets] = useState(() => {
+    try {
+      return localStorage.getItem(SHEETS_KEY) !== 'off'
+    } catch {
+      return true
+    }
+  })
   const [pages, setPages] = useState(0)
   const [busy, setBusy] = useState<'share' | 'download' | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  const prepared = useRef<{ checklist: Checklist; format: ExportFormat; files: File[] } | null>(null)
+  const prepared = useRef<{
+    checklist: Checklist
+    format: ExportFormat
+    sheets: boolean
+    files: File[]
+  } | null>(null)
   const [shareable] = useState(() => canShareFiles())
+  const sheetCount = sheetSongs(checklist).length
+  const sheets = withSheets && sheetCount > 0
 
   useEffect(() => {
     try {
       localStorage.setItem(FORMAT_KEY, format)
+      localStorage.setItem(SHEETS_KEY, withSheets ? 'on' : 'off')
     } catch {
       /* ignore */
     }
-  }, [format])
+  }, [format, withSheets])
 
   // Live preview: the real renderer at screen resolution, debounced while typing.
   useEffect(() => {
@@ -66,7 +86,7 @@ export default function ExportPanel({ checklist, visible }: Props) {
     const t = setTimeout(async () => {
       const stage = stageRef.current
       if (!stage) return
-      const layout = await layoutChecklist(checklist, format === 'phone' ? 'phone' : 'a4')
+      const layout = await layoutExport(checklist, format === 'phone' ? 'phone' : 'a4', { sheets })
       if (cancelled) return
       const width = Math.min(stage.clientWidth, format === 'phone' ? 420 : 9999)
       const scale = (width / layout.pageSize(0).width) * Math.min(window.devicePixelRatio || 1, 2)
@@ -87,13 +107,13 @@ export default function ExportPanel({ checklist, visible }: Props) {
       cancelled = true
       clearTimeout(t)
     }
-  }, [checklist, format, visible])
+  }, [checklist, format, sheets, visible])
 
   async function files(): Promise<File[]> {
     const p = prepared.current
-    if (p && p.checklist === checklist && p.format === format) return p.files
-    const built = await buildExport(checklist, format)
-    prepared.current = { checklist, format, files: built }
+    if (p && p.checklist === checklist && p.format === format && p.sheets === sheets) return p.files
+    const built = await buildExport(checklist, format, { sheets })
+    prepared.current = { checklist, format, sheets, files: built }
     return built
   }
 
@@ -145,19 +165,58 @@ export default function ExportPanel({ checklist, visible }: Props) {
     }
   }
 
+  const busyLabel = 'Preparing…'
+
   return (
     <div className="mdpreview">
       <div className="mdpreview__head">
-        <h2 className="mdpreview__title">
-          {/* Same mark as Export in the file bar: that button leads here. */}
-          <span className="mdpreview__tile" aria-hidden="true">
-            <IconArrowUpRight size={18} />
-          </span>
-          Preview and export
-        </h2>
+        <h2 className={titled ? 'mdpreview__title' : 'visually-hidden'}>Preview and export</h2>
         <Segmented label="Export format" value={format} onChange={setFormat} options={FORMATS} size="sm" />
         <p className="mdpreview__detail">{DETAIL[format]}</p>
       </div>
+
+      {/* What to do with it, above the page: Export in the file bar lands here. */}
+      <div className="mdpreview__actions">
+        <Button
+          variant="primary"
+          loading={busy === 'download'}
+          disabled={!!busy}
+          leftSection={<IconDownload size={16} aria-hidden="true" />}
+          onClick={onDownload}
+        >
+          {busy === 'download' ? busyLabel : `Download ${format === 'pdf' ? 'PDF' : 'image'}`}
+        </Button>
+        {shareable && (
+          <Button
+            loading={busy === 'share'}
+            disabled={!!busy}
+            leftSection={<IconShare size={16} aria-hidden="true" />}
+            onClick={onShare}
+          >
+            {busy === 'share' ? busyLabel : 'Share…'}
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          leftSection={<IconBrandWhatsapp size={16} aria-hidden="true" />}
+          onClick={onCopy}
+        >
+          Copy as WhatsApp text
+        </Button>
+      </div>
+
+      {sheetCount > 0 && (
+        <div className="mdpreview__include">
+          <Checkbox checked={withSheets} onChange={setWithSheets}>
+            {sheetCount === 1 ? 'Include the chord sheet' : `Include the ${sheetCount} chord sheets`}
+          </Checkbox>
+          <span className="mdpreview__detail">
+            {withSheets
+              ? `After the checklist, in each song’s key${format === 'phone' ? ', one image each' : ''}.`
+              : 'Left out. The file still keeps them, so they open here again.'}
+          </span>
+        </div>
+      )}
 
       <div className="mdpreview__stage" data-format={format}>
         {/* Canvases are mounted imperatively, so this div has no React children. */}
@@ -166,54 +225,10 @@ export default function ExportPanel({ checklist, visible }: Props) {
         {pages > 1 && <p className="mdpreview__count">{pages} pages</p>}
       </div>
 
-      <div className="mdpreview__actions">
-        {shareable ? (
-          <>
-            <Button
-              variant="primary"
-              block
-              loading={busy === 'share'}
-              disabled={!!busy}
-              leftSection={<IconShare size={16} aria-hidden="true" />}
-              onClick={onShare}
-            >
-              {busy === 'share' ? 'Preparing…' : 'Share…'}
-            </Button>
-            <Button
-              block
-              loading={busy === 'download'}
-              disabled={!!busy}
-              leftSection={<IconDownload size={16} aria-hidden="true" />}
-              onClick={onDownload}
-            >
-              Download
-            </Button>
-          </>
-        ) : (
-          <Button
-            variant="primary"
-            block
-            loading={busy === 'download'}
-            disabled={!!busy}
-            leftSection={<IconDownload size={16} aria-hidden="true" />}
-            onClick={onDownload}
-          >
-            {busy === 'download' ? 'Preparing…' : `Download ${format === 'pdf' ? 'PDF' : 'image'}`}
-          </Button>
-        )}
-        <Button
-          variant="ghost"
-          block
-          leftSection={<IconBrandWhatsapp size={16} aria-hidden="true" />}
-          onClick={onCopy}
-        >
-          Copy as WhatsApp text
-        </Button>
-        <p className="mdpreview__note">
-          PDFs and images also keep an editable copy, so they open here again. WhatsApp strips it
-          from images sent as photos.
-        </p>
-      </div>
+      <p className="mdpreview__note">
+        PDFs and images also keep an editable copy, so they open here again. WhatsApp strips it
+        from images sent as photos.
+      </p>
     </div>
   )
 }

@@ -1,5 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// Hind Madurai, self-hosted (OFL): one family for the Latin and the Tamil.
+import '@fontsource/hind-madurai/400.css'
+import '@fontsource/hind-madurai/500.css'
+import '@fontsource/hind-madurai/600.css'
+import '@fontsource/hind-madurai/700.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/ui.css'

@@ -1,5 +1,13 @@
 import { useLayoutEffect, useRef, useState, type Dispatch, type KeyboardEvent } from 'react'
-import { IconArrowDown, IconArrowUp, IconArrowsExchange, IconPlus, IconTrash } from '@tabler/icons-react'
+import {
+  IconArrowDown,
+  IconArrowUp,
+  IconArrowsExchange,
+  IconLayoutList,
+  IconListDetails,
+  IconPlus,
+  IconTrash,
+} from '@tabler/icons-react'
 import { Button } from '../../ui/Button'
 import { Menu, type MenuEntry } from '../../ui/Menu'
 import { useToast } from '../../ui/Toast'
@@ -35,6 +43,11 @@ interface Props {
   onLeave: () => void
   /** Just added: its name takes focus. */
   autoFocus?: boolean
+  /**
+   * On the first set, with two or more songs: whether any song shows its
+   * parts, for the "Collapse all songs" / "Expand all songs" switch.
+   */
+  collapseAll?: boolean
 }
 
 const itemName = (item: Item) =>
@@ -50,6 +63,7 @@ export default function SetBlock({
   dispatch,
   onLeave,
   autoFocus,
+  collapseAll,
 }: Props) {
   const toast = useToast()
   const [added, setAdded] = useState<string | null>(null)
@@ -68,6 +82,7 @@ export default function SetBlock({
   })
   const title = set.title.trim() || 'Untitled set'
   const numbers = songNumbers(set)
+  const anyOpen = checklist.sets.some((s) => s.items.some((i) => i.kind === 'song' && !i.collapsed))
   const songCount = set.items.filter((i) => i.kind === 'song').length
   const others = checklist.sets.filter((s) => s.id !== set.id)
 
@@ -129,12 +144,12 @@ export default function SetBlock({
     add(song)
   }
 
-  /** Takes an unnamed song that Enter made back out. */
-  function discardSong(i: number, then: 'leave' | 'back') {
+  /** Takes an unnamed song that Enter made back out; 'stay' when focus has already gone elsewhere. */
+  function discardSong(i: number, then: 'leave' | 'back' | 'stay') {
     const item = set.items[i]
     if (!item) return
     if (then === 'leave') onLeave()
-    else {
+    else if (then === 'back') {
       // Back to the end of the song before, or to the set's name.
       const prev = listRef.current?.children[i - 1]
       const fields = prev ? navFields(prev) : []
@@ -217,7 +232,23 @@ export default function SetBlock({
           }}
         />
         <span className="mdset__count">{count}</span>
-        <span className="mdset__rule" aria-hidden="true" />
+        {collapseAll !== undefined && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="mdset__fold"
+            leftSection={
+              collapseAll ? (
+                <IconLayoutList size={16} aria-hidden="true" />
+              ) : (
+                <IconListDetails size={16} aria-hidden="true" />
+              )
+            }
+            onClick={() => dispatch({ type: 'collapseAll', collapsed: collapseAll })}
+          >
+            {collapseAll ? 'Collapse all songs' : 'Expand all songs'}
+          </Button>
+        )}
         <Menu
           label={`Options for the ${title} set`}
           items={[
@@ -256,6 +287,7 @@ export default function SetBlock({
                       ? suggestTransition(checklist, item.id)
                       : null
                   }
+                  anyOpen={anyOpen}
                   autoFocus={item.id === added}
                   dispatch={dispatch}
                   onDuplicate={() => {

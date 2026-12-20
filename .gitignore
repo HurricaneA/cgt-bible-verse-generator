@@ -10,3 +10,11 @@ dist/
 
 # Claude Code machine-local settings (wires up the impeccable hook)
 .claude/settings.local.json
+
+# Local notes on the chord sheet work
+docs/chord-sheets.md
+
+# Impeccable review screenshots and machine-local caches (design.json and the briefs are committed)
+.impeccable/review/
+.impeccable/hook.cache.json
+.impeccable/config.local.json

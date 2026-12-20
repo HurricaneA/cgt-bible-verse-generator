@@ -17,8 +17,11 @@ import { normalizeChecklist, type Checklist } from './checklist'
 import { markdownToChecklist } from './checklist-markdown'
 
 const FORMAT = 'md-checklist'
-/** Raise when the envelope changes shape; older apps then say "reload". */
-const VERSION = 1
+/**
+ * Raise when the envelope changes shape; older apps then say "reload". 2 adds
+ * chord sheets on songs, and is written only when a song has one.
+ */
+const VERSION = 2
 const PNG_KEYWORD = 'md-checklist'
 
 export const OPEN_ACCEPT =
@@ -76,7 +79,8 @@ export function checklistPayload(c: Checklist): Uint8Array {
       items: s.items.map((i) => (i.kind === 'song' ? { ...i, collapsed: undefined } : i)),
     })),
   }
-  return enc.encode(JSON.stringify({ format: FORMAT, v: VERSION, app: 'Lampstand', checklist }))
+  const v = c.sets.some((s) => s.items.some((i) => i.kind === 'song' && i.sheet)) ? 2 : 1
+  return enc.encode(JSON.stringify({ format: FORMAT, v, app: 'Lampstand', checklist }))
 }
 
 type Found = Checklist | 'newer' | null

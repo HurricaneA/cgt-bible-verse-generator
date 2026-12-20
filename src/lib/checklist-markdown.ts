@@ -23,6 +23,10 @@
  *
  *   > **Announcement:** Pastor John                 a cue
  *
+ * A song with a chord sheet carries it after its parts, as a fenced block
+ * (```chordsheet … ```, see chordsheet.ts). Files with one are version 2, so
+ * an older page says "saved by a newer version" instead of misreading it.
+ *
  * Whatever this page writes reads back exactly: text is escaped the CommonMark
  * way, with backslashes, but only where it would otherwise change meaning, so
  * chords like F#m stay readable. Reading is forgiving, so a list typed by hand
@@ -41,9 +45,11 @@ import {
   type Part,
   type PartType,
 } from './checklist'
+import { SHEET_FENCE_INFO, sheetBlock, sheetFromBlock, type ChordSheet } from './chordsheet'
 
 const KEY = 'md-checklist'
-const VERSION = 1
+/** The newest this page reads. It writes 1 unless a song has a chord sheet. */
+const VERSION = 2
 
 /* ---- escaping ------------------------------------------------------------ */
 
@@ -95,9 +101,10 @@ function cueLines(c: Cue): string[] {
 
 export function checklistToMarkdown(c: Checklist): string {
   const title = c.title.trim()
+  const sheets = c.sets.some((s) => s.items.some((i) => i.kind === 'song' && i.sheet))
   const out = [
     '---',
-    `${KEY}: ${VERSION}`,
+    `${KEY}: ${sheets ? 2 : 1}`,
     `date: ${c.date}`,
     // JSON strings are valid YAML, so a colon or quote can't break the header.
     `occasion: ${JSON.stringify(oneLine(c.title))}`,
@@ -122,6 +129,7 @@ export function checklistToMarkdown(c: Checklist): string {
         const [first, rest] = textLines(p.text, '  ', '')
         out.push(`- **${partLabel(p)}:**${first}`, ...rest)
       }
+      if (item.sheet) out.push('', ...sheetBlock(item.sheet))
     }
   }
   return out.join('\n') + '\n'
@@ -188,7 +196,7 @@ function frontValue(raw: string): string {
 }
 
 type LooseItem =
-  | { kind: 'song'; name: string; key: string; parts: LoosePart[] }
+  | { kind: 'song'; name: string; key: string; parts: LoosePart[]; sheet?: ChordSheet }
   | { kind: 'cue'; label: string; text: string }
 
 /** Reads a checklist written by checklistToMarkdown, or typed by hand. */
@@ -260,6 +268,17 @@ export function markdownToChecklist(md: string): Checklist | 'newer' | null {
     if (blank) continue
 
     let m: RegExpExecArray | null
+    // A song's chord sheet: everything up to the closing fence, read as it is.
+    if (song && (m = new RegExp(`^(\`{3,})${SHEET_FENCE_INFO}[ \t]*$`).exec(line))) {
+      const fence = m[1]
+      const content: string[] = []
+      for (i++; i < lines.length; i++) {
+        if (new RegExp(`^${fence}\`*[ \t]*$`).test(lines[i])) break
+        content.push(lines[i])
+      }
+      song.sheet = sheetFromBlock(content.join('\n'))
+      continue
+    }
     if ((m = /^(#{1,6})(?:[ \t]+(.*))?$/.exec(line))) {
       const level = m[1].length
       if (level === 1) song = null // the title line is for people; the header holds the data

@@ -1,0 +1,492 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T00:00:00Z",
+  "title": "Design System: Lampstand",
+  "extensions": {
+    "colorMeta": {
+      "page": {
+        "role": "neutral",
+        "displayName": "Page",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#121212",
+          "#262626",
+          "#555555",
+          "#767676",
+          "#a8a8a8",
+          "#d6d6d6",
+          "#ededed",
+          "#f6f6f6"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "#111111",
+          "#262626",
+          "#3a3a3a",
+          "#555555",
+          "#767676",
+          "#a8a8a8",
+          "#d6d6d6",
+          "#f6f6f6"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#555555"
+      },
+      "rule-grey": {
+        "role": "neutral",
+        "displayName": "Rule Grey",
+        "canonical": "#d6d6d6"
+      },
+      "control-edge": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "#767676"
+      },
+      "page-well": {
+        "role": "neutral",
+        "displayName": "Page Well",
+        "canonical": "#f6f6f6"
+      },
+      "page-hover": {
+        "role": "neutral",
+        "displayName": "Page Hover",
+        "canonical": "#ededed"
+      },
+      "ink-hover": {
+        "role": "neutral",
+        "displayName": "Ink Hover",
+        "canonical": "#3a3a3a"
+      },
+      "bottle-green-cloth": {
+        "role": "primary",
+        "displayName": "Bottle-Green Cloth",
+        "canonical": "#1e4d3a",
+        "tonalRamp": [
+          "#0f2a1f",
+          "#173d2e",
+          "#1e4d3a",
+          "#2b5e49",
+          "#4f7d69",
+          "#86a898",
+          "#c4d6cc",
+          "#e6efea"
+        ]
+      },
+      "cloth-hover": {
+        "role": "primary",
+        "displayName": "Cloth Hover",
+        "canonical": "#2b5e49"
+      },
+      "on-cloth": {
+        "role": "primary",
+        "displayName": "On Cloth",
+        "canonical": "#ffffff"
+      },
+      "on-cloth-muted": {
+        "role": "primary",
+        "displayName": "On Cloth Muted",
+        "canonical": "#c4d6cc"
+      },
+      "cloth-paper-hover": {
+        "role": "primary",
+        "displayName": "Cloth Paper Hover",
+        "canonical": "#dde8e1"
+      },
+      "crimson-error": {
+        "role": "status",
+        "displayName": "Crimson Error",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#5c120c",
+          "#a11d13",
+          "#b42318",
+          "#d6473b",
+          "#ff8a7f",
+          "#ffa49b",
+          "#ffcbc5",
+          "#fdeceb"
+        ]
+      },
+      "crimson-error-ink": {
+        "role": "status",
+        "displayName": "Crimson Error Ink",
+        "canonical": "#a11d13"
+      },
+      "success-green": {
+        "role": "status",
+        "displayName": "Success Green",
+        "canonical": "#1d6b3f",
+        "tonalRamp": [
+          "#0f3d23",
+          "#1d6b3f",
+          "#2e8a55",
+          "#4fae77",
+          "#6fcf97",
+          "#98dfb5",
+          "#b5ecc8",
+          "#e3f7ea"
+        ]
+      },
+      "dark-page": {
+        "role": "neutral",
+        "displayName": "Dark Page",
+        "canonical": "#121212"
+      },
+      "dark-page-well": {
+        "role": "neutral",
+        "displayName": "Dark Page Well",
+        "canonical": "#1a1a1a"
+      },
+      "dark-page-hover": {
+        "role": "neutral",
+        "displayName": "Dark Page Hover",
+        "canonical": "#262626"
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink",
+        "canonical": "#f2f2f2"
+      },
+      "dark-muted-ink": {
+        "role": "neutral",
+        "displayName": "Dark Muted Ink",
+        "canonical": "#a8a8a8"
+      },
+      "dark-rule": {
+        "role": "neutral",
+        "displayName": "Dark Rule",
+        "canonical": "#333333"
+      },
+      "dark-control-edge": {
+        "role": "neutral",
+        "displayName": "Dark Control Edge",
+        "canonical": "#8a8a8a"
+      },
+      "dark-cloth": {
+        "role": "primary",
+        "displayName": "Dark Cloth",
+        "canonical": "#173d2e"
+      },
+      "dark-on-cloth-muted": {
+        "role": "primary",
+        "displayName": "Dark On Cloth Muted",
+        "canonical": "#b9cfc2"
+      }
+    },
+    "typographyMeta": {
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Song number in the margin, centred in a 48px square; reversed when current."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles on Home and setup."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "A song's name on the page; pane titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "UI body and notes."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Segmented options, chips, menu items, toasts."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, hints, detail lines."
+      },
+      "set-caps": {
+        "displayName": "Set Caps",
+        "purpose": "A set's name under its 3px rule."
+      },
+      "margin-caps": {
+        "displayName": "Margin Caps",
+        "purpose": "Part names in the margin, right-aligned."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Hex values and Markdown syntax hints only."
+      },
+      "verse-image-tamil": {
+        "displayName": "Verse-Image Tamil (Tharmini)",
+        "purpose": "Verse-image canvas renderer (src/lib/canvas.ts) only; self-hosted @font-face in src/styles/base.css from src/font/Tharmini.ttf; awaited before rasterising. A product constraint, never a UI face.",
+        "scope": "canvas-only"
+      },
+      "verse-image-english": {
+        "displayName": "Verse-Image English (Arial)",
+        "purpose": "Verse-image canvas renderer (src/lib/canvas.ts) only; a system face so the canvas never waits on a webfont. Never a UI face.",
+        "scope": "canvas-only"
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 0 #0000",
+        "purpose": "Empty: flat system."
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 0 #0000",
+        "purpose": "Empty: flat system."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 0 0 1.5px var(--ink)",
+        "purpose": "A dragged block's ink edge; white on the cloth."
+      },
+      {
+        "name": "swatch-chosen",
+        "value": "0 0 0 2px var(--bg), 0 0 0 4px var(--ink)",
+        "purpose": "Chosen colour swatch ring."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-quart",
+        "value": "cubic-bezier(0.25, 1, 0.5, 1)",
+        "purpose": "State transitions."
+      },
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Toast entrance."
+      },
+      {
+        "name": "dur-1",
+        "value": "150ms",
+        "purpose": "Hover, press."
+      },
+      {
+        "name": "dur-2",
+        "value": "180ms",
+        "purpose": "Default; menu and listbox pop (4px rise)."
+      },
+      {
+        "name": "dur-3",
+        "value": "240ms",
+        "purpose": "Entrances, disclosure, toast (8px rise)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Every animation and transition collapses under prefers-reduced-motion."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus-ring",
+        "value": "2px solid var(--ink)",
+        "offset": "2px",
+        "purpose": "Page."
+      },
+      {
+        "name": "focus-ring-on-cloth",
+        "value": "2px solid #ffffff",
+        "offset": "2px",
+        "purpose": "Cloth."
+      },
+      {
+        "name": "block-focus",
+        "value": "2px solid var(--ink)",
+        "offset": "8px",
+        "purpose": "Selected set, song, cue or part; square."
+      }
+    ],
+    "lines": [
+      {
+        "name": "line-control",
+        "value": "1.5px",
+        "purpose": "Control borders, song-name rule."
+      },
+      {
+        "name": "line-rule",
+        "value": "3px",
+        "purpose": "Heavy rule over a set, under the file bar, pane-tab underline."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "max-width 44rem (704px)",
+        "purpose": "Brand descriptor hides; 72px margin column on narrow layouts."
+      },
+      {
+        "name": "desktop",
+        "value": "min-width 64rem (1024px)",
+        "purpose": "Page and cloth pane side by side; sticky file bar and pane."
+      }
+    ],
+    "printPalette": {
+      "paper": "#ffffff",
+      "ink": "#111111",
+      "muted": "#555555",
+      "rule": "#d6d6d6",
+      "font": "Hind Madurai",
+      "marginA4": "100px",
+      "marginPhone": "70px",
+      "smallCapsTracking": "0.08em"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid ink; the one action that matters on the page.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Export</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:2px;border:1.5px solid transparent;font:600 15px/1 'Hind Madurai',system-ui,sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.25,1,0.5,1),border-color 150ms cubic-bezier(0.25,1,0.5,1)} .ds-btn:focus-visible{outline:2px solid #111111;outline-offset:2px} .ds-btn-primary{background:#111111;border-color:#111111;color:#ffffff} .ds-btn-primary:hover{background:#3a3a3a;border-color:#3a3a3a} .ds-btn-primary:active{background:#3a3a3a}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "An ink outline: New, Open, Save.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Open</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:2px;border:1.5px solid transparent;font:600 15px/1 'Hind Madurai',system-ui,sans-serif;cursor:pointer} .ds-btn-secondary{background:#ffffff;border-color:#111111;color:#111111} .ds-btn-secondary:hover{background:#ededed} .ds-btn-secondary:active{background:#ededed} .ds-btn-secondary:focus-visible{outline:2px solid #111111;outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Underlined ink text that does something here: Add part, Add song.",
+      "html": "<button class=\"ds-btn-ghost\">Add part</button>",
+      "css": ".ds-btn-ghost{height:40px;padding:0 8px;border:0;border-radius:2px;background:transparent;color:#111111;font:600 15px/1 'Hind Madurai',system-ui,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.25em;cursor:pointer} .ds-btn-ghost:hover{background:#ededed;text-decoration-thickness:2px} .ds-btn-ghost:active{background:#ededed} .ds-btn-ghost:focus-visible{outline:2px solid #111111;outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button on Cloth",
+      "kind": "button",
+      "refersTo": "button-primary-on-cloth",
+      "description": "White fill on the green cloth; the pane's one primary (Download).",
+      "html": "<div class=\"ds-cloth\"><button class=\"ds-btn-cloth\">Download PDF</button></div>",
+      "css": ".ds-cloth{background:#1e4d3a;color:#ffffff;padding:24px} .ds-btn-cloth{height:40px;padding:0 16px;border-radius:2px;border:1.5px solid #ffffff;background:#ffffff;color:#111111;font:600 15px/1 'Hind Madurai',system-ui,sans-serif;cursor:pointer} .ds-btn-cloth:hover{background:#dde8e1;border-color:#dde8e1} .ds-btn-cloth:active{background:#dde8e1} .ds-btn-cloth:focus-visible{outline:2px solid #ffffff;outline-offset:2px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Boxed note field; edge turns ink on hover.",
+      "html": "<input class=\"ds-input\" placeholder=\"Add a note\">",
+      "css": ".ds-input{width:100%;height:40px;padding:0 12px;background:#ffffff;border:1.5px solid #767676;border-radius:2px;color:#111111;font:400 15px/1.5 'Hind Madurai',system-ui,sans-serif} .ds-input::placeholder{color:#555555;opacity:1} .ds-input:hover{border-color:#111111} .ds-input:focus-visible{outline:2px solid #111111;outline-offset:2px;border-color:#111111}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented-option-checked",
+      "description": "Ink-outlined options; the chosen one a reversal with a check.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-opt\" aria-pressed=\"false\">Crash</button><button class=\"ds-seg-opt\" aria-pressed=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5l10 -10\"/></svg>Continue</button><button class=\"ds-seg-opt\" aria-pressed=\"false\">Other</button></div>",
+      "css": ".ds-seg{display:inline-flex;border:1.5px solid #111111;border-radius:2px;background:#ffffff} .ds-seg-opt{display:inline-flex;align-items:center;gap:4px;height:37px;padding:0 16px;border:0;background:transparent;color:#111111;font:600 14px/1 'Hind Madurai',system-ui,sans-serif;cursor:pointer} .ds-seg-opt+.ds-seg-opt{border-left:1px solid #111111} .ds-seg-opt:hover{background:#ededed} .ds-seg-opt[aria-pressed='true']{background:#111111;color:#ffffff} .ds-seg-opt:active{background:#ededed} .ds-seg-opt:focus-visible{outline:2px solid #111111;outline-offset:2px;position:relative;z-index:1}"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "header-tab-selected",
+      "description": "The green cloth header; the current tool a white box with green text.",
+      "html": "<nav class=\"ds-header\"><strong class=\"ds-brand\">Lampstand</strong><a class=\"ds-tab\" href=\"#\">Verse images</a><a class=\"ds-tab\" href=\"#\">Tamil converter</a><a class=\"ds-tab\" aria-current=\"page\" href=\"#\">MD checklist</a></nav>",
+      "css": ".ds-header{display:flex;align-items:center;gap:4px;height:56px;padding:0 20px;background:#1e4d3a;color:#ffffff;font-family:'Hind Madurai',system-ui,sans-serif} .ds-brand{margin-right:auto;font-size:16px} .ds-tab{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:2px;color:#c4d6cc;font-weight:600;font-size:15px;text-decoration:none} .ds-tab:hover{background:#2b5e49;color:#ffffff} .ds-tab[aria-current='page']{background:#ffffff;color:#1e4d3a;font-weight:700} .ds-tab:active{background:#2b5e49} .ds-tab:focus-visible{outline:2px solid #ffffff;outline-offset:2px}"
+    },
+    {
+      "name": "Song Block",
+      "kind": "custom",
+      "refersTo": "song-number-current",
+      "description": "Signature: margin numeral (reversed when current), title over a 1.5px rule, part names in margin capitals.",
+      "html": "<div class=\"ds-song\"><div class=\"ds-num\">1</div><div class=\"ds-name\">O Come All Ye Faithful</div><div class=\"ds-cap\">Intro</div><input class=\"ds-note\" value=\"Keys alone, 4 bars\"><div class=\"ds-cap\">Chorus</div><input class=\"ds-note\" value=\"Last chorus a cappella\"></div>",
+      "css": ".ds-song{display:grid;grid-template-columns:120px 1fr;column-gap:16px;row-gap:8px;align-items:center;font-family:'Hind Madurai',system-ui,sans-serif;color:#111111;background:#ffffff;padding:8px} .ds-num{width:48px;height:48px;display:grid;place-items:center;border-radius:2px;font-size:34px;font-weight:700;line-height:1;background:#111111;color:#ffffff} .ds-name{font-size:18px;font-weight:700;padding-bottom:8px;border-bottom:1.5px solid #111111} .ds-cap{text-align:right;font-size:12.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase} .ds-note{height:36px;padding:0 12px;border:1.5px solid #767676;border-radius:2px;font:inherit;font-size:15px;color:#111111;background:#ffffff} .ds-note:hover{border-color:#111111} .ds-note:focus-visible{outline:2px solid #111111;outline-offset:2px}"
+    },
+    {
+      "name": "Set Heading",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "A 3px ink rule, the set's name in tracked capitals in the margin, the count in muted ink.",
+      "html": "<div class=\"ds-set\"><span class=\"ds-set-name\">Praise</span><span class=\"ds-set-count\">2 songs</span></div>",
+      "css": ".ds-set{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:3px solid #111111;font-family:'Hind Madurai',system-ui,sans-serif;background:#ffffff} .ds-set-name{min-width:128px;font-size:13px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#111111} .ds-set-count{font-size:14px;color:#555555}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "A reversal; tone carried by icon shape and words.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5l10 -10\"/></svg><span>Saved</span></div>",
+      "css": ".ds-toast{display:flex;align-items:center;gap:12px;max-width:24rem;padding:12px 8px 12px 16px;background:#111111;color:#ffffff;border-radius:2px;font:400 14px/1.5 'Hind Madurai',system-ui,sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Band's Page of the Song Book",
+    "overview": "Lampstand is set like a Tamil church lyric book: a black-and-white page of ink on white, grey hairline rules, heavy black rules over each set, and a margin column on the left that carries each song's big number and each part's name in small capitals. That page sits inside one bottle-green bookcloth cover. The cover is the app header and the export pane, and it is the only colour in the product. With the content removed, what remains is a green band and side field, a white page, thick black rules and a column of numerals.\n\nThe system is built for operating, not for persuading. Standard web controls carry the work; the world lends them only type, palette, density and one signature move (the margin column). Primary actions are solid ink on the page and solid white on the cloth. Whatever is selected is a reversal: an ink box with page-coloured text, always with a check, a weight or a word beside it so colour never carries state alone. The exported PDF and image are the same page, margin and numbering included, so a photocopy at rehearsal loses nothing.\n\nIt replaced an earlier, undocumented \"lamplight\" world (ember orange primary, warm-soot file bar, amber flame accents). That palette is gone; several of its token names survive as aliases that now resolve to ink or cloth.",
+    "keyCharacteristics": [
+      "Black-and-white page, one bottle-green cloth; colour never on the page.",
+      "A margin column of numerals and small-capital part names, the same in the editor and the print.",
+      "Heavy 3px ink rules over sets; 1.5px ink rules under song names; 1px grey rules between rows.",
+      "Reversal for selection, ink outline for secondary, underlined ink text for quiet actions.",
+      "Square blocks, 2px controls, no shadows, no gradients, no glass.",
+      "One family, Hind Madurai, for Latin and Tamil."
+    ],
+    "rules": [
+      {
+        "name": "The Cloth Only Rule",
+        "body": "Colour lives on the cloth and nowhere else: the header and the export pane are green; the page, its controls and every export are black, white and grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reversal Rule",
+        "body": "Selection is drawn as an ink box with page-coloured text (on the cloth, a white box with green or ink text) and always carries a second sign: a check, a heavier weight, or the word itself.",
+        "section": "colors"
+      },
+      {
+        "name": "The Photocopy Rule",
+        "body": "Exports use only the light page values (paper #ffffff, ink #111111, muted #555555, rule #d6d6d6), in both themes, so a black-and-white photocopy loses nothing.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Hind Madurai sets every word of the UI and the exports, Latin and Tamil alike. The verse-image canvas is the single exception and keeps Tharmini and Arial.",
+        "section": "typography"
+      },
+      {
+        "name": "The Capitals Are Labels Rule",
+        "body": "Tracked capitals appear only where the song book uses them: set names and part names in the margin, and sample labels inside Home's artifact previews. Never as a decorative line above a heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Margin Column Rule",
+        "body": "Song numbers and part names live in the left margin, right-aligned against the text, in the editor, the PDF, the A4 image and the phone image alike. The export margin is 100px on A4 and 70px on the phone format.",
+        "section": "layout"
+      },
+      {
+        "name": "The Rule Not Shadow Rule",
+        "body": "Separation is drawn with ink rules (3px over a set, 1.5px under a song name, 1px grey between rows), never with a drop shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep colour on the cloth (#1e4d3a, dark #173d2e) only: the header and the export pane.",
+      "**Do** draw selection as a reversal (ink box, page text) with a check, weight or word beside it.",
+      "**Do** put song numbers and part names in the margin column, right-aligned, in the editor and every export.",
+      "**Do** separate with ink rules: 3px over a set, 1.5px under a song name, 1px #d6d6d6 between rows.",
+      "**Do** keep controls at 2px corners and 1.5px edges, and blocks square.",
+      "**Do** use the 2px ink focus ring at 2px offset on the page and the 2px white ring on the cloth.",
+      "**Do** keep transitions between 150ms and 240ms on state only, and honour `prefers-reduced-motion` (every animation collapses to a near-instant crossfade).",
+      "**Do** hold body text and placeholders at 4.5:1 and control edges at 3:1 in both themes.",
+      "**Do** render exports with the light page values in both themes, in Hind Madurai.",
+      "**Do** reuse the primitives in `src/styles/ui.css`; there is no component library."
+    ],
+    "donts": [
+      "**Don't** reintroduce orange, ember, terracotta, amber, glow, cream, beige or parchment grounds.",
+      "**Don't** tint the page: no coloured fills, badges or accents on the white page.",
+      "**Don't** use drop shadows, gradients, glass or blur; the only \"shadow\" is a 1.5px ink edge.",
+      "**Don't** put a tracked-capital line above a heading as decoration; capitals are labels in the margin and set headings only.",
+      "**Don't** let colour carry state alone; crimson errors always come with an icon and words.",
+      "**Don't** change the verse-image canvas (canvas.ts) away from Tharmini and Arial.",
+      "**Don't** fill a second button white on the cloth; white fill means the one primary action there."
+    ]
+  }
+}
