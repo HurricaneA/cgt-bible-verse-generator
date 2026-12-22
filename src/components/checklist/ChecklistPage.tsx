@@ -8,45 +8,31 @@ import { blockKeyDown } from '../../ui/blockNav'
 import { isMac } from '../../ui/platform'
 import { useChecklist } from '../../hooks/useChecklist'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
-import { canWriteFiles, useFileLink, type FileHandle } from '../../hooks/useFileLink'
+import { useFileLink } from '../../hooks/useFileLink'
+import { useDocFile } from '../../hooks/useDocFile'
 import SkeletonSetup from './SkeletonSetup'
 import SetBlock from './SetBlock'
 import ExportPanel from './ExportPanel'
 import SheetPanel from './SheetPanel'
-import DocBar from './DocBar'
+import DocBar from '../doc/DocBar'
+import { K, KeyHints, useKeysOpen } from '../doc/KeyHints'
+import DateField from '../doc/DateField'
 import { SheetContext, type ActiveSection } from './sheetContext'
 import { placeSheets } from '../../lib/chordsheet'
-import { buildBlank, buildSkeleton, longDate, newSet, type Action, type Checklist } from '../../lib/checklist'
-import {
-  ChecklistFileError,
-  OPEN_ACCEPT,
-  OPEN_TYPES,
-  openChecklistFile,
-  type OpenFailure,
-} from '../../lib/checklist-file'
+import { buildBlank, buildSkeleton, longDate, newSet } from '../../lib/checklist'
+import { checklistCodec } from '../../lib/checklist-file'
 
 type View = 'edit' | 'preview'
 /** What the preview pane shows: the band's checklist, or a song's chord sheet. */
 type Pane = 'checklist' | 'sheet'
 
-// What went wrong, in terms of what to do next.
-const OPEN_ERRORS: Record<OpenFailure, string> = {
-  unsupported: 'That file can’t be opened here. Choose a checklist saved from here: .md, PDF or image.',
-  'no-data': 'There’s no checklist in that file. Open a .md, PDF or image saved from here.',
-  photo: 'That image was compressed, so the checklist inside it is gone. Open the .md or PDF instead.',
-  newer: 'That checklist was saved by a newer version of this page. Reload and try again.',
-  damaged: 'That file looks damaged and can’t be opened. Try saving it again.',
-}
-
 export default function ChecklistPage() {
   const { checklist, dispatch, template, saveTemplate, setChurch } = useChecklist()
-  const file = useFileLink(checklist)
+  const file = useFileLink(checklist, checklistCodec)
   const [setupOpen, setSetupOpen] = useState(false)
   const [view, setView] = useState<View>('edit')
-  const [opening, setOpening] = useState(false)
   // A set just added with "Add a set": its name takes focus.
   const [addedSet, setAddedSet] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
   const [pane, setPane] = useState<Pane>('checklist')
   // The song whose chord sheet the pane shows: the last one opened or worked on.
   const [sheetSong, setSheetSong] = useState<string | null>(null)
@@ -55,7 +41,7 @@ export default function ChecklistPage() {
   const wide = useMediaQuery('(min-width: 64rem)')
   // The shortcuts are only offered where there's a keyboard to press them on.
   const keyboard = useMediaQuery('(hover: hover) and (pointer: fine)')
-  const [keysOpen, setKeysOpen] = useState(readKeysOpen)
+  const [keysOpen, setKeysOpen] = useKeysOpen('tamil-bible-md-keys-open')
   // The checklist whose details (date, occasion, church) were last set open or shut.
   const [detailsFor, setDetailsFor] = useState<string | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -65,7 +51,6 @@ export default function ChecklistPage() {
   const exportRef = useRef<HTMLDivElement>(null)
   const editorRef = useRef<HTMLDivElement>(null)
   const addSetRef = useRef<HTMLButtonElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
   const ids = {
     date: useId(),
     title: useId(),
@@ -80,90 +65,19 @@ export default function ChecklistPage() {
   // A checklist just created: its first song's name takes the caret.
   const focusFirstSong = useRef(false)
 
-  /** Puts `previous` and its file link back, as Undo. */
-  function undoTo(previous: Checklist | null, before: ReturnType<typeof file.snapshot>) {
-    if (!previous) return undefined
-    return {
-      action: {
-        label: 'Undo',
-        onClick: () => {
-          dispatch({ type: 'replace', checklist: previous })
-          file.restore(before)
-        },
-      },
-    }
-  }
-
-  async function openFile(f: File, handle?: FileHandle) {
-    setOpening(true)
-    try {
-      const { checklist: opened, editable } = await openChecklistFile(f)
-      await file.flush()
-      const previous = checklist
-      const before = file.snapshot()
-      // Relink in the same tick as the swap, so auto-save can never write the
-      // opened checklist into the previous file.
-      const linking = handle && editable ? file.adopt(handle, f, opened) : (file.unlink(), null)
-      dispatch({ type: 'replace', checklist: opened })
+  // Open, Save, Reload, Stop saving, their keys and toasts: shared with the runsheet.
+  const docFile = useDocFile({
+    doc: checklist,
+    codec: checklistCodec,
+    file,
+    replace: (opened) => dispatch({ type: 'replace', checklist: opened }),
+    onOpened: () => {
       setSetupOpen(false)
       setView('edit')
       window.scrollTo({ top: 0 })
-      const linked = await linking
-      toast(
-        'success',
-        linked
-          ? `Opened ${f.name}. Changes save to it automatically.`
-          : `Opened the checklist for ${longDate(opened.date)}.`,
-        undoTo(previous, before),
-      )
-    } catch (e) {
-      toast('error', OPEN_ERRORS[e instanceof ChecklistFileError ? e.reason : 'damaged'])
-    } finally {
-      setOpening(false)
-    }
-  }
-
-  /** Where the browser allows it, the system picker, so the file can be saved back to. */
-  async function pickAndOpen() {
-    if (!canWriteFiles) {
-      inputRef.current?.click()
-      return
-    }
-    let handle: FileHandle
-    try {
-      ;[handle] = await window.showOpenFilePicker!({ types: OPEN_TYPES, multiple: false })
-    } catch (e) {
-      if ((e as DOMException)?.name !== 'AbortError') toast('error', 'Couldn’t open the file picker. Try again.')
-      return
-    }
-    await openFile(await handle.getFile(), handle)
-  }
-
-  async function onSave(as: boolean) {
-    if (!checklist) return
-    const wasLinked = !!file.name
-    setSaving(true)
-    const { result, name } = await (as ? file.saveAs() : file.save())
-    setSaving(false)
-    if (result === 'downloaded') {
-      toast('success', `Saved ${name} to your downloads. Open it here any time to keep editing.`)
-    } else if (result === 'saved' && (as || !wasLinked)) {
-      toast('success', `Saved ${name}. From now on, changes save to it automatically.`)
-    } else if (result === 'failed') {
-      toast('error', 'Couldn’t save the file. Try again, or save it as a new file.')
-    }
-  }
-
-  async function onReload() {
-    const handle = file.handle()
-    if (handle) await openFile(await handle.getFile(), handle)
-  }
-
-  function onUnlink() {
-    const name = file.name
-    file.unlink()
-    toast('info', `Stopped saving to ${name}. The checklist stays saved in this browser.`)
-  }
+    },
+  })
+  const { undoTo, pickAndOpen, opening, input } = docFile
 
   function show(next: View) {
     setView(next)
@@ -193,49 +107,12 @@ export default function ChecklistPage() {
     window.scrollTo({ top: 0 })
   }
 
-  // ⌘/Ctrl+S saves, ⇧ for a new file; ⌘/Ctrl+O opens. Through a ref, so the
-  // listener always calls this render's handlers.
-  const keys = useRef({ save: () => {}, saveAs: () => {}, open: () => {} })
-  keys.current = { save: () => onSave(false), saveAs: () => onSave(true), open: pickAndOpen }
   useEffect(() => {
     if (!focusFirstSong.current || !checklist || setupOpen) return
     focusFirstSong.current = false
     const name = editorRef.current?.querySelector<HTMLTextAreaElement>('.song__name')
     if (name) focusField(name, 'end')
   })
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (!(e.metaKey || e.ctrlKey) || e.altKey) return
-      const k = e.key.toLowerCase()
-      if (k === 's') {
-        e.preventDefault()
-        if (e.shiftKey) keys.current.saveAs()
-        else keys.current.save()
-      } else if (k === 'o' && !e.shiftKey) {
-        e.preventDefault()
-        keys.current.open()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
-  // Browsers without file access: a plain picker. Rendered on both screens.
-  const input = (
-    <input
-      ref={inputRef}
-      type="file"
-      hidden
-      accept={OPEN_ACCEPT}
-      onChange={(e) => {
-        const f = e.target.files?.[0]
-        // Cleared so picking the same file again still fires a change.
-        e.target.value = ''
-        if (f) openFile(f)
-      }}
-    />
-  )
 
   if (!checklist || setupOpen) {
     return (
@@ -314,30 +191,20 @@ export default function ChecklistPage() {
 
   const docBar = (
     <DocBar
-      date={longDate(checklist.date)}
-      occasion={checklist.title}
-      name={file.name}
-      status={file.status}
-      canWriteFiles={canWriteFiles}
-      opening={opening}
-      saving={saving}
+      {...docFile.docBarProps}
+      title={longDate(checklist.date)}
+      subtitle={checklist.title}
+      newHint="Start next week’s checklist from your usual service shape"
+      openHint="Open a checklist"
+      exportHint="PDF, images or WhatsApp text for the band"
       onNew={onNew}
-      onOpen={pickAndOpen}
-      onSave={() => onSave(false)}
-      onSaveAs={() => onSave(true)}
       onExport={onExport}
-      onResume={file.resume}
-      onReload={onReload}
-      onUnlink={onUnlink}
       shortcuts={
         wide && keyboard
           ? {
               open: keysOpen,
               panelId: ids.keys,
-              onToggle: () => {
-                setKeysOpen(!keysOpen)
-                writeKeysOpen(!keysOpen)
-              },
+              onToggle: () => setKeysOpen(!keysOpen),
             }
           : undefined
       }
@@ -396,7 +263,7 @@ export default function ChecklistPage() {
           {wide && docBar}
           {wide && keyboard && (
             <div className="mdkeys-region" id={ids.keys} hidden={!keysOpen}>
-              {keysOpen && <KeyHints />}
+              {keysOpen && <ChecklistKeys />}
             </div>
           )}
 
@@ -419,7 +286,7 @@ export default function ChecklistPage() {
             <div className="mddetails__fields" id={ids.details} hidden={!detailsOpen}>
               {detailsOpen && (
                 <>
-                  <DateField id={ids.date} date={checklist.date} dispatch={dispatch} />
+                  <DateField id={ids.date} date={checklist.date} onChange={(date) => dispatch({ type: 'meta', patch: { date } })} />
                   <div className="field">
                     <label className="field__label" htmlFor={ids.title}>
                       Occasion <span className="field__optional">optional</span>
@@ -552,123 +419,68 @@ export default function ChecklistPage() {
   )
 }
 
-const K = (props: { children: string }) => <kbd className="kbd">{props.children}</kbd>
-
-const KEYS_OPEN = 'tamil-bible-md-keys-open'
-
-/** Whether the MD last left the shortcuts open. */
-function readKeysOpen() {
-  try {
-    return localStorage.getItem(KEYS_OPEN) === '1'
-  } catch {
-    return false
-  }
-}
-
-function writeKeysOpen(open: boolean) {
-  try {
-    localStorage.setItem(KEYS_OPEN, open ? '1' : '0')
-  } catch {
-    /* storage blocked: it just won't be remembered */
-  }
-}
-
 /** The editor's keys, under the file bar when asked for. */
-function KeyHints() {
+function ChecklistKeys() {
   const shift = isMac ? '⇧' : 'Shift'
   const alt = isMac ? '⌥' : 'Alt'
   return (
-    <div className="mdkeys">
-      <div className="mdkeys__row">
-        <span className="mdkeys__label" id="mdkeys-writing">
-          Writing
-        </span>
-        <ul aria-labelledby="mdkeys-writing">
-          <li>
-            <K>Enter</K> next or new part
-          </li>
-          <li>
-            <K>Enter</K>
-            <K>Enter</K> next song
-          </li>
-          <li>
-            <K>{shift}</K>
-            <K>Enter</K> line break
-          </li>
-          <li>
-            <K>↑</K>
-            <K>↓</K> fields
-          </li>
-        </ul>
-      </div>
-      <div className="mdkeys__row">
-        <span className="mdkeys__label" id="mdkeys-blocks">
-          Blocks
-        </span>
-        <ul aria-labelledby="mdkeys-blocks">
-          <li>
-            <K>Esc</K> select
-          </li>
-          <li>
-            <K>↑</K>
-            <K>↓</K> previous, next
-          </li>
-          <li>
-            <K>Enter</K> go in
-          </li>
-          <li>
-            <K>Delete</K> remove
-          </li>
-          <li>
-            <K>{alt}</K>
-            <K>↑</K>
-            <K>↓</K> move
-          </li>
-          <li>
-            <K>←</K>
-            <K>→</K> collapse, expand
-          </li>
-          <li>
-            <K>{shift}</K>
-            <K>←</K>
-            <K>→</K> all songs
-          </li>
-        </ul>
-      </div>
-    </div>
-  )
-}
-
-/**
- * The Sunday's date. Only a whole, real date reaches the checklist: while a
- * year is half typed, or typed too long, the field shows it and the checklist
- * keeps the date it had; leaving the field puts that date back.
- */
-function DateField({ id, date, dispatch }: { id: string; date: string; dispatch: (a: Action) => void }) {
-  const [draft, setDraft] = useState(date)
-  // Changed from elsewhere (a file opened, Undo): show it.
-  useEffect(() => setDraft(date), [date])
-  return (
-    <div className="field">
-      <label className="field__label" htmlFor={id}>
-        Sunday
-      </label>
-      <input
-        id={id}
-        className="input"
-        type="date"
-        min="2000-01-01"
-        max="2099-12-31"
-        value={draft}
-        onChange={(e) => {
-          const value = e.target.value
-          setDraft(value)
-          if (/^\d{4}-\d{2}-\d{2}$/.test(value) && e.target.validity.valid && value !== date) {
-            dispatch({ type: 'meta', patch: { date: value } })
-          }
-        }}
-        onBlur={() => setDraft(date)}
-      />
-    </div>
+    <KeyHints
+      rows={[
+        {
+          id: 'mdkeys-writing',
+          label: 'Writing',
+          items: [
+            <>
+              <K>Enter</K> next or new part
+            </>,
+            <>
+              <K>Enter</K>
+              <K>Enter</K> next song
+            </>,
+            <>
+              <K>{shift}</K>
+              <K>Enter</K> line break
+            </>,
+            <>
+              <K>↑</K>
+              <K>↓</K> fields
+            </>,
+          ],
+        },
+        {
+          id: 'mdkeys-blocks',
+          label: 'Blocks',
+          items: [
+            <>
+              <K>Esc</K> select
+            </>,
+            <>
+              <K>↑</K>
+              <K>↓</K> previous, next
+            </>,
+            <>
+              <K>Enter</K> go in
+            </>,
+            <>
+              <K>Delete</K> remove
+            </>,
+            <>
+              <K>{alt}</K>
+              <K>↑</K>
+              <K>↓</K> move
+            </>,
+            <>
+              <K>←</K>
+              <K>→</K> collapse, expand
+            </>,
+            <>
+              <K>{shift}</K>
+              <K>←</K>
+              <K>→</K> all songs
+            </>,
+          ],
+        },
+      ]}
+    />
   )
 }

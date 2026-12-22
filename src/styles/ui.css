@@ -226,8 +226,12 @@
   opacity: 1;
 }
 
-.input:hover:not(:disabled) {
-  border-color: var(--ink);
+/* Hover only where there is one: on touch, :hover sticks to the last field
+   tapped and would leave its edge dark after it's put down. */
+@media (hover: hover) {
+  .input:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
 }
 
 .input:disabled {
@@ -1094,6 +1098,11 @@
   color: var(--bg);
 }
 
+/* The current choice of a menuitemradio set: a check and bold words. */
+.menu__item[aria-checked='true'] {
+  font-weight: 700;
+}
+
 .menu__item:disabled {
   cursor: not-allowed;
   opacity: 0.45;
@@ -1164,4 +1173,28 @@
 [data-dragging='true'] {
   position: relative;
   z-index: 2;
+}
+
+/* ---- forced colours (high contrast) ------------------------------------- */
+
+/* Forced colours drop fills, and with them every reversal: the chosen tab or
+   option, the option the arrows are on and the menu item the keyboard is on
+   would look like the rest, and the checks drawn as masks would vanish.
+   They take the system's selection colours instead. !important because the
+   cloth's pane restyles its chosen options with more specific rules, which
+   must not win here. */
+@media (forced-colors: active) {
+  .tab[aria-selected='true'],
+  .segmented__option:has(input:checked),
+  .combobox__option[data-active='true'],
+  .menu__item:focus-visible {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+
+  .check__box::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }

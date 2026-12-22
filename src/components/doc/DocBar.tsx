@@ -17,28 +17,26 @@ import { Button } from '../../ui/Button'
 import { Menu, type MenuEntry } from '../../ui/Menu'
 import { announce } from '../../ui/announce'
 import { isMac } from '../../ui/platform'
-import type { FileStatus } from '../../hooks/useFileLink'
+import type { DocBarFileProps } from '../../hooks/useDocFile'
 
-interface Props {
-  /** The Sunday, written out: the checklist's own title. */
-  date: string
-  /** The occasion, when there is one. */
-  occasion: string
-  /** The linked Markdown file, if any. */
-  name: string | null
-  status: FileStatus
-  /** The browser can write to files (so auto-save to a file is possible). */
-  canWriteFiles: boolean
-  opening: boolean
-  saving: boolean
+/** The file half (name, status, Open, Save…) comes from useDocFile's docBarProps. */
+export interface DocBarProps extends DocBarFileProps {
+  /** The document's own title: for the checklist, the Sunday written out. */
+  title: string
+  /** Under the title when there is one: the occasion. */
+  subtitle?: string
+  /** Shown while there's no title. Default "Sunday not set". */
+  titleFallback?: string
+  /** The New button's tooltip. */
+  newHint: string
+  /** The Open button's tooltip; the bar adds the shortcut, "(⌘O)". */
+  openHint: string
+  /** The Export button's tooltip. */
+  exportHint: string
+  /** More entries for the ⋯ menu, before "Save as a new file…". */
+  menuExtra?: MenuEntry[]
   onNew: () => void
-  onOpen: () => void
-  onSave: () => void
-  onSaveAs: () => void
   onExport: () => void
-  onResume: () => void
-  onReload: () => void
-  onUnlink: () => void
   /** The keyboard shortcuts, folded under the bar (only where there's a keyboard). */
   shortcuts?: { open: boolean; onToggle: () => void; panelId: string }
 }
@@ -53,12 +51,12 @@ interface StatusView {
 }
 
 /**
- * The top of the checklist's page: which Sunday it is, where it's saved, and
- * what can be done with the file. New, Open and Save stay in view (a hidden
+ * The top of a document's page (the MD checklist, the runsheet): which one it
+ * is, where it's saved, and what can be done with the file. New, Open and Save stay in view (a hidden
  * New is a New nobody finds); the rarer file actions wait under ⋯, and Export
  * is the one solid button on the page.
  */
-export default function DocBar(p: Props) {
+export default function DocBar(p: DocBarProps) {
   const titleId = useId()
   const icon = (node: ReactNode) => <span className="docbar__status-icon">{node}</span>
   const view: StatusView = (() => {
@@ -110,13 +108,18 @@ export default function DocBar(p: Props) {
     if (view.tone === 'warn' || view.tone === 'bad') announce(view.text)
   }, [p.status])
 
-  const menu: MenuEntry[] = [{ label: 'Save as a new file…', icon: <IconCopy size={16} />, onSelect: p.onSaveAs }]
-  if (p.name) {
-    menu.push(
-      { label: 'Reload from the file', icon: <IconRefresh size={16} />, onSelect: p.onReload },
-      'separator',
-      { label: 'Stop saving to this file', icon: <IconUnlink size={16} />, onSelect: p.onUnlink },
-    )
+  // The page's own entries first; the file's need a browser that can write files.
+  const menu: MenuEntry[] = [...(p.menuExtra ?? [])]
+  if (p.canWriteFiles) {
+    if (menu.length) menu.push('separator')
+    menu.push({ label: 'Save as a new file…', icon: <IconCopy size={16} />, onSelect: p.onSaveAs })
+    if (p.name) {
+      menu.push(
+        { label: 'Reload from the file', icon: <IconRefresh size={16} />, onSelect: p.onReload },
+        'separator',
+        { label: 'Stop saving to this file', icon: <IconUnlink size={16} />, onSelect: p.onUnlink },
+      )
+    }
   }
 
   return (
@@ -124,11 +127,11 @@ export default function DocBar(p: Props) {
       <div className="docbar__inner">
       <div className="docbar__doc">
         <h2 id={titleId} className="docbar__title">
-          <span className="docbar__date">{p.date || 'Sunday not set'}</span>
-          {p.occasion.trim() && (
+          <span className="docbar__date">{p.title || (p.titleFallback ?? 'Sunday not set')}</span>
+          {p.subtitle?.trim() && (
             <>
               <span className="visually-hidden"> · </span>
-              <span className="docbar__occasion">{p.occasion.trim()}</span>
+              <span className="docbar__occasion">{p.subtitle.trim()}</span>
             </>
           )}
         </h2>
@@ -155,7 +158,7 @@ export default function DocBar(p: Props) {
           size="sm"
           className="docbar__btn"
           leftSection={<IconFilePlus size={16} aria-hidden="true" />}
-          title="Start next week’s checklist from your usual service shape"
+          title={p.newHint}
           onClick={p.onNew}
         >
           New
@@ -165,7 +168,7 @@ export default function DocBar(p: Props) {
           className="docbar__btn"
           loading={p.opening}
           leftSection={<IconFolderOpen size={16} aria-hidden="true" />}
-          title={`Open a checklist (${mod}O)`}
+          title={`${p.openHint} (${mod}O)`}
           onClick={p.onOpen}
         >
           Open
@@ -180,7 +183,7 @@ export default function DocBar(p: Props) {
         >
           Save
         </Button>
-        {p.canWriteFiles && (
+        {menu.length > 0 && (
           <div className="docbar__more">
             <Menu label="More file options" items={menu} />
           </div>
@@ -190,7 +193,7 @@ export default function DocBar(p: Props) {
           variant="primary"
           className="docbar__btn docbar__export"
           leftSection={<IconArrowUpRight size={16} aria-hidden="true" />}
-          title="PDF, images or WhatsApp text for the band"
+          title={p.exportHint}
           onClick={p.onExport}
         >
           Export

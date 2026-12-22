@@ -50,6 +50,8 @@ export function Button({
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Required: icon-only buttons have no accessible name otherwise. */
   label: string
+  /** React 19 passes refs through as props; used to return focus here. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 export function IconButton({ label, children, className, ...rest }: IconButtonProps) {

@@ -91,6 +91,50 @@ function SheetShot() {
   )
 }
 
+/**
+ * A service's runsheet, as the landscape page sets it: the times in the
+ * margin with each row's length, the teams in ruled columns, and the line
+ * where the service starts. Paper, so it ignores the theme. Made-up teams.
+ */
+function RunsheetShot() {
+  const rows: { time: string; len: string; title: string; key?: string; cells: [string, string] }[] = [
+    { time: '5:45', len: '10 min', title: 'Atmosphere music', cells: ['Media team', 'Welcome slide'] },
+    { time: '5:55', len: '5 min', title: 'Countdown', cells: ['Media team', 'Countdown'] },
+    { time: '6:00', len: '5 min', title: 'Amazing Grace', key: 'G', cells: ['Worship team', 'Lyrics'] },
+    { time: '6:05', len: '5 min', title: 'How Great Thou Art', key: 'D', cells: ['Worship team', 'Lyrics'] },
+  ]
+  return (
+    <div className="shot-run">
+      <span className="shot-run__title">
+        6:00am service <span>· Sunday, 20 December</span>
+      </span>
+      <span className="shot-run__sub">Runsheet · Runs 5:45 – 7:30am</span>
+      <div className="shot-run__table">
+        <span className="shot-run__head">Time</span>
+        <span className="shot-run__head">Detail</span>
+        <span className="shot-run__head">People</span>
+        <span className="shot-run__head">MM</span>
+        {rows.map((r, i) => (
+          <div key={r.time} className="shot-run__row" data-starts={i === 2 || undefined}>
+            {i === 2 && <span className="shot-run__starts">Service starts</span>}
+            <span className="shot-run__time">
+              {r.time}
+              <small>am</small>
+              <span className="shot-run__len">{r.len}</span>
+            </span>
+            <span className="shot-run__detail">
+              {r.title}
+              {r.key && <span className="shot-run__key">Key {r.key}</span>}
+            </span>
+            <span>{r.cells[0]}</span>
+            <span>{r.cells[1]}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const TOOLS: {
   tool: Tool
   name: string
@@ -119,6 +163,13 @@ const TOOLS: {
     open: 'Write a checklist',
     shot: <SheetShot />,
   },
+  {
+    tool: 'runsheet',
+    name: 'Runsheet',
+    does: 'Time a service row by row, with who does what on stage, audio, media and lights. Set the service time and every start time follows; change a length and everything below moves. Duplicate it for the next service, and send the teams a landscape PDF.',
+    open: 'Write a runsheet',
+    shot: <RunsheetShot />,
+  },
 ]
 
 export default function Home() {
@@ -129,8 +180,8 @@ export default function Home() {
           Ready for Sunday
         </h1>
         <p className="home__lede">
-          Three tools for a Tamil worship team: scripture for the screens, lyrics in the encoding
-          your software expects, and the band's checklist.
+          Four tools for a Tamil worship team: scripture for the screens, lyrics in the encoding
+          your software expects, the band's checklist, and the service's runsheet.
         </p>
       </header>
 

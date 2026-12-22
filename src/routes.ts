@@ -1,4 +1,4 @@
-export type Tool = 'images' | 'converter' | 'checklist'
+export type Tool = 'images' | 'converter' | 'checklist' | 'runsheet'
 export type Page = 'home' | Tool
 
 // Every page has an address, so an MD can bookmark …/#checklist on their
@@ -8,6 +8,7 @@ export const HASH: Record<Page, string> = {
   images: '#images',
   converter: '#converter',
   checklist: '#checklist',
+  runsheet: '#runsheet',
 }
 
 export function pageFromHash(): Page {

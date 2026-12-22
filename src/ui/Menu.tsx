@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { IconDots } from '@tabler/icons-react'
+import { IconCheck, IconDots } from '@tabler/icons-react'
 
 export interface MenuItem {
   label: string
@@ -8,6 +8,11 @@ export interface MenuItem {
   onSelect: () => void
   disabled?: boolean
   danger?: boolean
+  /**
+   * A choice of one (menuitemradio): true on the current one, which shows a
+   * check in place of its icon. Leave it out for a plain action.
+   */
+  checked?: boolean
 }
 
 export type MenuEntry = MenuItem | 'separator'
@@ -36,7 +41,9 @@ export function Menu({ label, items, triggerClassName }: Props) {
 
   const enabled = () =>
     Array.from(
-      listRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ??
+      listRef.current?.querySelectorAll<HTMLButtonElement>(
+        '[role="menuitem"]:not(:disabled), [role="menuitemradio"]:not(:disabled)',
+      ) ??
         [],
     )
 
@@ -125,7 +132,8 @@ export function Menu({ label, items, triggerClassName }: Props) {
               <button
                 key={item.label}
                 type="button"
-                role="menuitem"
+                role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+                aria-checked={item.checked}
                 tabIndex={-1}
                 className="menu__item"
                 data-danger={item.danger || undefined}
@@ -136,7 +144,7 @@ export function Menu({ label, items, triggerClassName }: Props) {
                 }}
               >
                 <span className="menu__icon" aria-hidden="true">
-                  {item.icon}
+                  {item.checked ? <IconCheck size={16} /> : item.icon}
                 </span>
                 {item.label}
               </button>

@@ -518,8 +518,11 @@
   transition: border-color var(--dur-1) var(--ease-out-quart);
 }
 
-.mdset__title:hover {
-  border-color: var(--border-strong);
+/* Hover only where there is one: a tap mustn't leave a box round the name. */
+@media (hover: hover) {
+  .mdset__title:hover {
+    border-color: var(--border-strong);
+  }
 }
 
 /* Focus changes only the box: the name keeps its capitals, so nothing beside it moves. */
@@ -1580,6 +1583,36 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+/* Split (ExportPane's `split`): the controls in a column beside the pages,
+   for a pane as wide as the window, as the runsheet's landscape pages want. */
+.mdpreview--split {
+  display: grid;
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.mdpreview__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.mdpreview--split .mdpreview__pages {
+  gap: var(--space-6);
+}
+
+.mdpreview--split .mdpreview__page {
+  max-width: 72rem;
+}
+
+@media (min-width: 64rem) {
+  .mdpreview--split {
+    grid-template-columns: 20rem minmax(0, 1fr);
+    gap: var(--space-10);
+  }
 }
 
 .mdpreview__head {

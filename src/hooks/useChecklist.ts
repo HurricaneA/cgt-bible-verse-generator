@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   checklistReducer,
   isChecklist,
@@ -6,36 +6,19 @@ import {
   type Checklist,
   type SkeletonTemplate,
 } from '../lib/checklist'
+import { loadStored, readStored, useStoredDoc, writeStored } from './useStoredDoc'
 
 const CHECKLIST_KEY = 'tamil-bible-md-checklist'
 const TEMPLATE_KEY = 'tamil-bible-md-template'
 const VERSION = 1
 
-function read(key: string): unknown {
-  try {
-    const raw = localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null // unavailable or malformed storage
-  }
-}
-
-function write(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    /* storage full or blocked — the session still works, it just won't persist */
-  }
-}
-
-function loadChecklist(): Checklist | null {
-  const stored = read(CHECKLIST_KEY) as { v?: number; checklist?: unknown } | null
-  if (stored?.v === VERSION && isChecklist(stored.checklist)) return stored.checklist
-  return null
+/** The working checklist as this browser keeps it, e.g. for a runsheet to take this week's songs from. */
+export function loadChecklist(): Checklist | null {
+  return loadStored(CHECKLIST_KEY, VERSION, isChecklist, 'checklist')
 }
 
 function loadTemplate(): SkeletonTemplate {
-  const stored = read(TEMPLATE_KEY) as { v?: number; template?: Partial<SkeletonTemplate> } | null
+  const stored = readStored(TEMPLATE_KEY) as { v?: number; template?: Partial<SkeletonTemplate> } | null
   if (stored?.v === VERSION && stored.template) return { ...DEFAULT_TEMPLATE, ...stored.template }
   return DEFAULT_TEMPLATE
 }
@@ -46,31 +29,18 @@ function loadTemplate(): SkeletonTemplate {
  * hidden, so a phone that kills the tab doesn't lose the last edit.
  */
 export function useChecklist() {
-  const [checklist, dispatch] = useReducer(checklistReducer, null, loadChecklist)
+  const [checklist, dispatch] = useStoredDoc({
+    key: CHECKLIST_KEY,
+    version: VERSION,
+    field: 'checklist',
+    reducer: checklistReducer,
+    isValid: isChecklist,
+  })
   const [template, setTemplate] = useState<SkeletonTemplate>(loadTemplate)
-
-  const latest = useRef(checklist)
-  latest.current = checklist
-
-  useEffect(() => {
-    const t = setTimeout(() => write(CHECKLIST_KEY, { v: VERSION, checklist }), 300)
-    return () => clearTimeout(t)
-  }, [checklist])
-
-  useEffect(() => {
-    const flush = () => write(CHECKLIST_KEY, { v: VERSION, checklist: latest.current })
-    const onVisibility = () => document.visibilityState === 'hidden' && flush()
-    window.addEventListener('pagehide', flush)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      window.removeEventListener('pagehide', flush)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [])
 
   const saveTemplate = useCallback((next: SkeletonTemplate) => {
     setTemplate(next)
-    write(TEMPLATE_KEY, { v: VERSION, template: next })
+    writeStored(TEMPLATE_KEY, { v: VERSION, template: next })
   }, [])
 
   // The church name lives on the checklist but is remembered for next week.
@@ -79,11 +49,11 @@ export function useChecklist() {
       dispatch({ type: 'meta', patch: { church } })
       setTemplate((t) => {
         const next = { ...t, church }
-        write(TEMPLATE_KEY, { v: VERSION, template: next })
+        writeStored(TEMPLATE_KEY, { v: VERSION, template: next })
         return next
       })
     },
-    [],
+    [dispatch],
   )
 
   return { checklist, dispatch, template, saveTemplate, setChurch }

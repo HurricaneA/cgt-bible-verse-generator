@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { announce } from './announce'
+import { composing } from './fieldNav'
 
 interface Options {
   /** Ids in their current order — the same order as the rendered items. */
@@ -222,7 +223,7 @@ export function useSortable({ ids, onMove, describe }: Options) {
       // editor. Nested lists: the innermost row takes it. A control that uses
       // the keys itself (a picker opening) has already prevented them.
       onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
-        if (e.defaultPrevented || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+        if (e.defaultPrevented || composing(e) || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
         if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
         e.preventDefault()
         moveBy(id, e.key === 'ArrowUp' ? -1 : 1)

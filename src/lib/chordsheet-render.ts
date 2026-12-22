@@ -16,7 +16,7 @@
  */
 
 import { isTamil, longDate, type Song } from './checklist'
-import { A4_PX, C, FOOT_SIZE, font, type PageRun, type SheetFormat, type SheetLayout } from './checklist-render'
+import { A4_PX, C, FOOT_SIZE, font, type PageRun, type SheetFormat, type SheetLayout } from './render-text'
 import {
   isAdded,
   repeatOf,

@@ -1,5 +1,6 @@
 /*
- * A minimal PDF writer: one full-bleed image per A4 page.
+ * A minimal PDF writer: one full-bleed image per page, A4 portrait unless
+ * asked for another size (a runsheet prints A4 landscape).
  *
  * Pixels are stored losslessly. Each RGB row gets the PNG "Up" predictor and
  * the whole image is zlib-compressed with the browser's CompressionStream,
@@ -84,6 +85,13 @@ export interface PdfAttachment {
   data: Uint8Array
 }
 
+export interface PdfOptions {
+  /** Every page's size in points; A4 portrait by default. Landscape is the same size turned. */
+  pageSize?: { width: number; height: number }
+  /** The /Creator in the document's info: the tool that made it. */
+  creator?: string
+}
+
 /**
  * Builds a PDF from pages painted on demand, one at a time, so only one
  * 300 DPI canvas is ever in memory (phones have tight canvas budgets).
@@ -97,6 +105,7 @@ export async function buildPdf(
   paint: (i: number) => HTMLCanvasElement,
   title: string,
   attachment?: PdfAttachment,
+  { pageSize = A4_PT, creator = 'MD checklist' }: PdfOptions = {},
 ): Promise<Blob> {
   const chunks: Uint8Array[] = []
   const offsets: number[] = []
@@ -127,9 +136,11 @@ export async function buildPdf(
     : ''
   object(1, `<< /Type /Catalog /Pages 2 0 R${names} >>`)
   object(2, `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageCount} >>`)
-  object(3, `<< /Title ${pdfText(title)} /Creator (MD checklist) >>`)
+  // An ASCII name stays a plain literal, as every earlier file had it.
+  const creatorText = /^[\x20-\x7e]*$/.test(creator) ? pdfLiteral(creator) : pdfText(creator)
+  object(3, `<< /Title ${pdfText(title)} /Creator ${creatorText} >>`)
 
-  const { width: W, height: H } = A4_PT
+  const { width: W, height: H } = pageSize
   for (let i = 0; i < pageCount; i++) {
     const canvas = paint(i)
     const img = await encodeCanvas(canvas)

@@ -20,6 +20,7 @@ import { useSortable } from '../../ui/useSortable'
 import { composing, focusField, stepField } from '../../ui/fieldNav'
 import { afterRemoval, isRemoveKey, selectBlock } from '../../ui/blockNav'
 import Handle from './Handle'
+import { KEY_CHOICES, KEY_OPTIONS } from '../doc/keyOptions'
 import PartRow, { SECTION_PICK } from './PartRow'
 import SectionRow from './SectionRow'
 import AddTray, { type TrayGroup } from './AddTray'
@@ -42,8 +43,6 @@ import {
   sheetFromImport,
 } from '../../lib/chordsheet'
 import {
-  KEYS,
-  KEY_ALIASES,
   PARTS,
   PART_ORDER,
   newPart,
@@ -51,10 +50,6 @@ import {
   type PartType,
   type Song,
 } from '../../lib/checklist'
-
-// "d#" finds Eb: the key by its other name, kept as the list spells it.
-const KEY_CHOICES: Option[] = KEYS.map((k) => ({ value: k, label: k, aliases: KEY_ALIASES[k] }))
-const KEY_OPTIONS: Option[] = [{ value: '', label: 'Not set' }, ...KEY_CHOICES]
 
 /**
  * A song with a chord sheet: its intro, verses, chorus and so on are the

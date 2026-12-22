@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { IconCircleCheck, IconAlertCircle, IconInfoCircle, IconX } from '@tabler/icons-react'
 import { IconButton } from './Button'
@@ -17,9 +17,10 @@ interface Toast {
   action?: ToastAction
 }
 
-type Show = (tone: Tone, message: string, options?: { action?: ToastAction }) => void
+/** Shows a toast; returns its id, for taking it down early. */
+type Show = (tone: Tone, message: string, options?: { action?: ToastAction }) => number
 
-const ToastContext = createContext<Show | null>(null)
+const ToastContext = createContext<{ show: Show; dismiss: (id: number) => void } | null>(null)
 
 const DURATION_MS = 4000
 // A toast that offers Undo stays longer: reading it, finding the button and
@@ -55,9 +56,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         id,
         setTimeout(() => dismiss(id), action ? ACTION_DURATION_MS : DURATION_MS),
       )
+      return id
     },
     [dismiss],
   )
+  const value = useMemo(() => ({ show, dismiss }), [show, dismiss])
 
   // Clear pending timers if the provider unmounts mid-flight.
   useEffect(() => {
@@ -66,7 +69,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <ToastContext.Provider value={show}>
+    <ToastContext.Provider value={value}>
       {children}
       {/* Polite live region: announced without interrupting the current task. */}
       <div className="toasts" role="status" aria-live="polite">
@@ -99,7 +102,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 export function useToast() {
-  const show = useContext(ToastContext)
-  if (!show) throw new Error('useToast must be used inside <ToastProvider>')
-  return show
+  const toasts = useContext(ToastContext)
+  if (!toasts) throw new Error('useToast must be used inside <ToastProvider>')
+  return toasts.show
+}
+
+/** Takes a toast down before its time, when what it says or offers no longer holds. */
+export function useDismissToast() {
+  const toasts = useContext(ToastContext)
+  if (!toasts) throw new Error('useDismissToast must be used inside <ToastProvider>')
+  return toasts.dismiss
 }

@@ -9,6 +9,7 @@ import ExportStage from './components/ExportStage'
 import Converter from './components/Converter'
 import ThemeToggle from './components/ThemeToggle'
 import ChecklistPage from './components/checklist/ChecklistPage'
+import RunsheetPage from './components/runsheet/RunsheetPage'
 import type { OutputMode, PassageSelection } from './types'
 import BrandMark from './components/BrandMark'
 import Home from './components/Home'
@@ -19,6 +20,7 @@ const TABS: { value: Tool; label: string; shortLabel: string }[] = [
   { value: 'images', label: 'Verse images', shortLabel: 'Images' },
   { value: 'converter', label: 'Tamil converter', shortLabel: 'Converter' },
   { value: 'checklist', label: 'MD checklist', shortLabel: 'Checklist' },
+  { value: 'runsheet', label: 'Runsheet', shortLabel: 'Runsheet' },
 ]
 
 const TITLE = 'Lampstand · Church tools'
@@ -199,9 +201,13 @@ export default function App() {
           <TabPanel id={tabsId} value="converter">
             <Converter />
           </TabPanel>
-        ) : (
+        ) : tab === 'checklist' ? (
           <TabPanel id={tabsId} value="checklist">
             <ChecklistPage />
+          </TabPanel>
+        ) : (
+          <TabPanel id={tabsId} value="runsheet">
+            <RunsheetPage />
           </TabPanel>
         )}
       </main>

@@ -1,6 +1,6 @@
 ---
 name: Lampstand
-description: Church tools for a Tamil congregation; the MD checklist is the band's own page of the song book, inside one bottle-green cloth cover.
+description: Church tools for a Tamil congregation; the MD checklist and the runsheet are pages of one song book, inside one bottle-green cloth cover.
 colors:
   page: "#ffffff"
   page-well: "#f6f6f6"
@@ -72,6 +72,13 @@ typography:
     fontWeight: 700
     lineHeight: 1
     letterSpacing: "0.05em"
+  margin-time:
+    fontFamily: "Hind Madurai, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.3125rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.01em"
+    fontFeature: "tnum, lnum"
   mono:
     fontFamily: "ui-monospace, SF Mono, Menlo, Consolas, monospace"
     fontSize: "0.875rem"
@@ -179,6 +186,14 @@ components:
     backgroundColor: "{colors.bottle-green-cloth}"
     textColor: "{colors.on-cloth}"
     padding: "24px 32px 40px 24px"
+  runsheet-row:
+    height: "36px"
+  runsheet-time-in-hand:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.page}"
+    typography: "{typography.margin-time}"
+    rounded: "{rounded.sm}"
+    padding: "3px 4px 2px"
 ---
 
 # Design System: Lampstand
@@ -187,7 +202,7 @@ components:
 
 **Creative North Star: "The Band's Page of the Song Book"**
 
-Lampstand is set like a Tamil church lyric book: a black-and-white page of ink on white, grey hairline rules, heavy black rules over each set, and a margin column on the left that carries each song's big number and each part's name in small capitals. That page sits inside one bottle-green bookcloth cover. The cover is the app header and the export pane, and it is the only colour in the product. With the content removed, what remains is a green band and side field, a white page, thick black rules and a column of numerals.
+Lampstand is set like a Tamil church lyric book: a black-and-white page of ink on white, grey hairline rules, heavy black rules over each set, and a margin column on the left that carries each song's big number and each part's name in small capitals. That page sits inside one bottle-green bookcloth cover. The cover is the app header and the export pane, and it is the only colour in the product. With the content removed, what remains is a green band and side field, a white page, thick black rules and a column of numerals. The runsheet is the same book's timetable page: its margin carries each row's start time where the checklist carries song numbers, and the teams sit in ruled columns across the page.
 
 The system is built for operating, not for persuading. Standard web controls carry the work; the world lends them only type, palette, density and one signature move (the margin column). Primary actions are solid ink on the page and solid white on the cloth. Whatever is selected is a reversal: an ink box with page-coloured text, always with a check, a weight or a word beside it so colour never carries state alone. The exported PDF and image are the same page, margin and numbering included, so a photocopy at rehearsal loses nothing.
 
@@ -195,7 +210,7 @@ It replaced an earlier, undocumented "lamplight" world (ember orange primary, wa
 
 **Key Characteristics:**
 - Black-and-white page, one bottle-green cloth; colour never on the page.
-- A margin column of numerals and small-capital part names, the same in the editor and the print.
+- A margin column of numerals (song numbers, or a runsheet's start times) and small-capital labels, the same in the editor and the print.
 - Heavy 3px ink rules over sets; 1.5px ink rules under song names; 1px grey rules between rows.
 - Reversal for selection, ink outline for secondary, underlined ink text for quiet actions.
 - Square blocks, 2px controls, no shadows, no gradients, no glass.
@@ -241,6 +256,7 @@ A fixed rem scale at a ratio of about 1.13 (13, 14, 15, 16, 18, 21, 24, 30, plus
 
 ### Hierarchy
 - **Numeral** (700, 34px, line-height 1): the song number in the margin, centred in a 48px square.
+- **Margin Time** (700, 21px, line-height 1, -0.01em, tabular lining figures): a runsheet row's start time in the margin, with am/pm at 13px 700 and no space ("6:00am"). 16px (am/pm 11px) at a 34rem container and under; 15px with 10.5px am/pm in print.
 - **Headline** (700, 30px, 1.2, -0.005em): page titles on Home and setup.
 - **Title** (700, 18px, 1.35): a song's name on the page, and pane titles.
 - **Body** (400, 15px, 1.5): UI body and notes. Prose runs at 16px.
@@ -253,7 +269,7 @@ A fixed rem scale at a ratio of about 1.13 (13, 14, 15, 16, 18, 21, 24, 30, plus
 ### Named Rules
 **The One Family Rule.** Hind Madurai sets every word of the UI and the exports, Latin and Tamil alike. The verse-image canvas is the single exception and keeps Tharmini and Arial.
 
-**The Capitals Are Labels Rule.** Tracked capitals appear only where the song book uses them: set names and part names in the margin, and sample labels inside Home's artifact previews. Never as a decorative line above a heading.
+**The Capitals Are Labels Rule.** Tracked capitals appear only where the song book uses them: set and section names, part names and a stacked runsheet's cell names in the margin, the runsheet's column heads and its SERVICE STARTS mark, and sample labels inside Home's artifact previews. Never as a decorative line above a heading.
 
 ## Layout
 
@@ -261,14 +277,18 @@ The checklist route uses the window's full width. Above 64rem (1024px) it is two
 
 Every row on the page shares one grid so columns never move: `margin | gap | text | gap | tools`, with the margin at 120px (104px at middle widths, 72px on a phone), a 16px gap, the text column, an 8px gap and a 36px tools column. The file bar is sticky on wide screens and closes with a 3px ink rule. Sets are separated by 40px and open under a 3px rule; songs within a set by 24px; parts by 4px. Songs head at a 48px minimum height; controls are 40px (32px small, 36px tabs and chips).
 
+The runsheet route also uses the full width, but its export is a separate view (Edit | Preview & export) at every width rather than a side pane, so the table keeps the window. Its grid is `margin 9rem | Detail 2.6fr | n × 1fr team columns | 36px tools` with a 16px gap; the margin is 7.5rem stacked and 72px (8px gap) at a 34rem container and under. The table stacks (team cells under the detail, each named in margin caps) under a 60rem window or when a team column would fall under 6rem; a ResizeObserver sets `data-layout`, because the threshold depends on the column count (4 by default, at most 6). The DocBar, compacted, and the column heads stick under the header when the window is at least 64rem wide and 40rem tall. The only runsheet-local custom properties are `--rs-cols`, `--rs-gap` and `--rs-docbar-h`.
+
+The header holds four tools. At 47.5rem and under the "Church tools" descriptor goes; at 44rem and under the tabs take their short labels (the full label stays the accessible name); at 30rem and under the tabs take a second row of the cloth, a quarter each, and the brand's name returns.
+
 Spacing is a 4px base (4, 8, 12, 16, 20, 24, 32, 40, 56, 72) varied for rhythm rather than applied uniformly.
 
 ### Named Rules
-**The Margin Column Rule.** Song numbers and part names live in the left margin, right-aligned against the text, in the editor, the PDF, the A4 image and the phone image alike. The export margin is 100px on A4 and 70px on the phone format.
+**The Margin Column Rule.** Song numbers, start times and part names live in the left margin, right-aligned against the text, in the editor, the PDF, the A4 image and the phone image alike. The checklist's export margin is 100px on A4 and 70px on the phone format; the runsheet's landscape page sizes its margin to the time plus the sheet's longest length.
 
 ## Elevation & Depth
 
-Flat. Nothing floats on a soft shadow. `--shadow-sm` and `--shadow-md` are empty shadows (`0 0 #0000`); the one "raised" state, a dragged song, cue or part, and menus and listboxes, are drawn with a 1.5px ink edge (`--shadow-lg: 0 0 0 1.5px var(--ink)`, white on the cloth). Depth is expressed by rules and by the green cloth sitting beside the white page.
+Flat. Nothing floats on a soft shadow. `--shadow-sm` and `--shadow-md` are empty shadows (`0 0 #0000`); the one "raised" state, a dragged song, cue or part, and menus, listboxes, trays and toggletips, are drawn with a 1.5px ink edge (`--shadow-lg: 0 0 0 1.5px var(--ink)`, white on the cloth). Depth is expressed by rules and by the green cloth sitting beside the white page.
 
 **Shadow Vocabulary**
 - `--shadow-lg` (`0 0 0 1.5px var(--ink)`): a lifted block during drag; an outline, not a shadow.
@@ -292,10 +312,10 @@ Ink and paper, nothing else. Height 40px (32px small, 36px icon), 16px inline pa
 - **Disabled:** 45% opacity, not-allowed cursor. Loading shows a 1em currentColor spinner.
 
 ### Inputs
-Page fill, 1.5px Control Edge border, 2px radius, 40px tall, 12px inline padding. Hover turns the edge ink; focus adds the 2px ink ring at 2px offset; invalid turns the edge crimson with an icon-and-words error below. Placeholders are Muted Ink at full opacity. Notes are auto-growing textareas. On the page, a song's name and a section's note read as plain text until hovered (edge appears) or focused (ink edge).
+Page fill, 1.5px Control Edge border, 2px radius, 40px tall, 12px inline padding. Hover turns the edge ink, but only under `(hover: hover)`: on touch, `:hover` sticks to the last field tapped and would leave its edge dark; focus adds the 2px ink ring at 2px offset; invalid turns the edge crimson with an icon-and-words error below. Placeholders are Muted Ink at full opacity. Notes are auto-growing textareas. On the page, a song's name and a section's note read as plain text until hovered (edge appears) or focused (ink edge).
 
 ### Navigation
-- **Header tabs (on cloth):** white words; the current tool is a reversal, a white box with green text at 700.
+- **Header tabs (on cloth):** four tools (Verse images, Tamil converter, MD checklist, Runsheet) in white words; the current tool is a reversal, a white box with green text at 700. Narrow widths shorten the labels and then wrap the tabs to a second cloth row (see Layout).
 - **Pane tabs (Checklist / Chord sheet):** white words on the cloth, the current one over a 3px white underline, a faint cloth rule under the row.
 - **Page tabs and the narrow Edit/Preview switch:** ink-outlined, the current one a reversal.
 
@@ -303,13 +323,32 @@ Page fill, 1.5px Control Edge border, 2px radius, 40px tall, 12px inline padding
 A 1.5px ink-outlined row with 1px ink dividers; the checked option is a reversal with a check mark. On the cloth the checked option is instead outlined in white with a check and a heavier weight, no fill, so the white fill stays reserved for the primary action. Chips are 36px, ink-outlined; pressed is a reversal with a check (a plus when off).
 
 ### Menus, listboxes, toasts
-Menus and the combobox list are page-filled boxes with a 1.5px ink edge and a 4px pop-in at 180ms. The keyboard's current item is a reversal; that is its focus mark. Toasts are reversals (ink box, page text) at the bottom right; tone is carried by the icon's shape and the words, never by colour.
+Menus and the combobox list are page-filled boxes with a 1.5px ink edge and a 4px pop-in at 180ms. The keyboard's current item is a reversal; that is its focus mark. A choice of one in a menu is a `menuitemradio`: the current one shows a check in place of its icon and sets its words at 700. Toasts are reversals (ink box, page text) at the bottom right in a polite live region; tone is carried by the icon's shape and the words, never by colour. A toast stays 4s, 7s when it carries an action. `toast()` returns an id and `useDismissToast()` takes a toast down early, when what it says or offers no longer holds.
+
+### Forced colours
+Forced colours drop fills, and with them every reversal. Under `forced-colors: active` the chosen tab, the checked segmented option, the active combobox option and the keyboard's menu item take Highlight / HighlightText, and mask-drawn checks are filled with CanvasText. The runsheet's own rules follow the same principle (see its section).
 
 ### Signature: the song block
 The song's number sits in the 48px margin square at 34px bold; when the song has focus or is selected the square reverses. The name is a 18px bold title over a 1.5px ink rule spanning the text and tools columns, with the key as words and a "..." menu in the tools column. Part rows put their type in Margin Caps, right-aligned, as a picker you can type into (its chevron shows on focus or on touch); the note is a boxed input beside it. A chord-sheet section row is plain text over a 1px rule until touched, and the section being worked on shows its margin name reversed.
 
 ### Signature: the set heading
 A 3px ink rule, then the set's name in Set Caps occupying the margin, the song count in Muted Ink, and the set's tools at the right.
+
+### Signature: the runsheet
+The service's timetable, set as a page of the same book: one time engine, times derived from the service time and the lengths and never typed twice.
+- **The margin is the clock.** Each row's start time sits in the margin in Margin Time, right-aligned in a 4.75rem slot, with its length (13px 600 Muted Ink, "5 min", "1 h 30 min") beside it on the same line on the table; stacked, the length goes under the time. The time is a real text field; at rest the figures are drawn over it (the MarginLabel precedent) and focus shows the field's own text. A row with no length is a time-only marker.
+- **Rows are one line.** A row with no notes is 36px (a 32px line plus 2px padding), so at least 12 rows show at 1440×900 under the sticky bar and heads. Title 16px 700, cells and notes 14px, 1px Rule Grey hairlines that never reach the margin. Empty notes, and empty cells on a stacked sheet, show only on the row in hand; notes longer than six lines fold with "Show all N lines".
+- **Sections** open under the 3px ink rule: the name in Set Caps edited in place, then the range and length in Muted Ink ("5:45 – 5:55am · 10 min"), and a ⋯ menu. "Add a row" sits in the 26px gap under the section being worked in (`:hover` / `:focus-within`), always in the Tab order.
+- **The service start.** When the service starts on a section's first row, the section's own line says so ("· SERVICE STARTS HERE" in margin caps) and the row draws nothing. When it starts mid-section, the row carries a 1.5px ink rule across margin and table (the only row rule that crosses the margin) with SERVICE STARTS in margin caps over the time. The words are a toggletip explaining how to move it; the row's ⋯ "Service starts here" is a checked menuitemradio on the current start, and S moves it from the keyboard.
+- **The row in hand** reverses its time figures (ink box, page text) and shows its fields' 1.5px boxes. At rest, fields read as printed text until hovered.
+- **The selected row** (Esc) is in hand, so its time is reversed, and it gets a 2px ink bar in the gutter beside the grip. Never a box round the row: a box would take in the service rule and read as the focus ring. On the service-start row the bar and the grip start below the SERVICE STARTS words. `scroll-margin-top: 12rem` keeps a selected row clear of the sticky bar and heads.
+- **Moved times.** After an edit, each row whose start moved shows "+2 min" or "−2 min" in 13px 700 ink in the length's slot (its own line when stacked), `aria-hidden`, until the next edit or 10 seconds; it enters with a 240ms fade and 4px slide, and under reduced motion with a fade only, which the global rule collapses to an instant change. The summary adds the end time's move, and one toast says what moved, with Undo.
+- **Toasts and Undo.** An edit's toast Undo is history's undo (⌘Z), one step; a new edit replaces the toast, and the toast is dismissed as soon as the sheet is anything other than what its edit made (undone, redone over or edited again). Focus returns to the row or section that came back.
+- **Touch.** Hover-revealed tools are gated by `(hover: hover) and (pointer: fine)`. On touch the grip and ⋯ show only on the row in hand or with focus (they stay in the page and the Tab order); "Add a row" is always shown, with 40px targets; hover edges never appear.
+- **Duplicate for another service…** is a tray under the bar with a 1.5px ink edge: the church's other service times as a segmented control plus "Other…" (a time field alone when no other is known; "· made" marks a time that already has a runsheet), and "People column: Keep the names | Clear the names", Clear by default, with a hint that it empties that column only. One line always says what Make does: the new file's name and that the current runsheet stays as it is, or "Replaces the 7:30am runsheet already on this device.", or in browser-only mode "Both stay on this device. Save downloads each as its own .md." The primary names its result: "Make and open the 7:30am runsheet" or "Replace the 7:30am runsheet".
+- **Export** is the cloth at full width: a sticky 20rem column (format segmented control "PDF · A4 landscape | Image · A4 landscape", the format's detail, Download as the white primary, Share) beside the white landscape pages up to 72rem wide, with the page count under them.
+- **The landscape A4 page** (1123×794 at 96 DPI, rendered at 300 DPI; padding 40/48/52px) follows the Photocopy Rule. Page 1 opens with "6:00am service · Sunday, 6 December 2026" at 24px (date at 500), the occasion and church at 13px, and "Runsheet · Runs …". Column heads in 10px caps over a hairline repeat on every page. Sections are a 3px rule with 11px caps and the range; a section that runs on reads "WORSHIP continued". Rows are one line: time 15px 700 (am 10.5px) with the length beside it on its baseline, title 13.5px 700 with the key after it, notes and cells 12px 500 at 1.45, line breaks kept. Text never shrinks to fit: a sheet is as many pages as its content needs. Rows never split unless taller than a page, which then splits between lines and continues with "continued" in the margin. The service rule and 10px SERVICE STARTS appear only mid-section; otherwise "· SERVICE STARTS" joins the section line. The running foot (service, date, "Runsheet", 10px muted) sits on every page, with a "1 / 2" folio when there is more than one.
+- **Forced colours.** The service rule is redrawn in CanvasText and the hairlines in GrayText; the reversed time becomes CanvasText on Canvas; the selected row's bar is Highlight; the time field keeps a CanvasText edge with its own text hidden, so the drawn figures stay legible.
 
 ### The cloth context
 `.on-cloth` remaps the page tokens to the cloth's so every primitive works unchanged: ink becomes white, the page becomes green, the primary becomes white with ink text, the focus ring becomes white. `.md-paper` inside the cloth restores the page values for the sheet preview and the Markdown field.
@@ -327,6 +366,7 @@ A 3px ink rule, then the set's name in Set Caps occupying the margin, the song c
 - **Do** hold body text and placeholders at 4.5:1 and control edges at 3:1 in both themes.
 - **Do** render exports with the light page values in both themes, in Hind Madurai.
 - **Do** reuse the primitives in `src/styles/ui.css`; there is no component library.
+- **Do** gate hover-only edges and reveals behind `(hover: hover)`, so a tap never leaves a box behind.
 
 ### Don't:
 - **Don't** reintroduce orange, ember, terracotta, amber, glow, cream, beige or parchment grounds.
@@ -336,3 +376,4 @@ A 3px ink rule, then the set's name in Set Caps occupying the margin, the song c
 - **Don't** let colour carry state alone; crimson errors always come with an icon and words.
 - **Don't** change the verse-image canvas (canvas.ts) away from Tharmini and Arial.
 - **Don't** fill a second button white on the cloth; white fill means the one primary action there.
+- **Don't** mark a place or a selection with a 2px ink box; that is the focus ring. Use a rule, a reversal or a gutter bar.

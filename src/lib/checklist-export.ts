@@ -1,9 +1,13 @@
-import JSZip from 'jszip'
-import { layoutChecklist, EXPORT_SCALE, type SheetFormat, type SheetLayout } from './checklist-render'
+import { layoutChecklist } from './checklist-render'
+import { EXPORT_SCALE, type SheetFormat, type SheetLayout } from './render-text'
 import { layoutChordSheet, type SheetMeta } from './chordsheet-render'
-import { buildPdf } from './pdf'
 import { longDate, songNumbers, type Checklist, type Song } from './checklist'
-import { checklistPayload, embedInPng } from './checklist-file'
+import { checklistCodec } from './checklist-file'
+import { exportPdf, exportPngs } from './doc-file'
+
+// Shared with every document's export; kept here too for what imports them from here.
+export { baseName } from './checklist-file'
+export { canShareFiles, downloadFiles } from './doc-file'
 
 export type ExportFormat = 'pdf' | 'a4' | 'phone'
 
@@ -55,16 +59,6 @@ export async function layoutExport(
   return joinLayouts(format, layouts)
 }
 
-const toBlob = (canvas: HTMLCanvasElement) =>
-  new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode the image'))), 'image/png'),
-  )
-
-/** Names say what the file is and which Sunday, so a folder of them sorts. */
-export function baseName(c: Checklist) {
-  return `MD-checklist_${c.date || 'undated'}`
-}
-
 /**
  * Renders the checklist at full export resolution: A4 at 300 DPI, phone at 3×.
  * Pages are painted and encoded one at a time to keep memory flat on phones.
@@ -78,60 +72,12 @@ export async function buildExport(
   format: ExportFormat,
   options: ExportOptions = {},
 ): Promise<File[]> {
-  const base = baseName(c)
   const layout = await layoutExport(c, format === 'phone' ? 'phone' : 'a4', options)
   const scale = EXPORT_SCALE[layout.format]
-  const payload = checklistPayload(c)
 
   if (format === 'pdf') {
     const title = `MD checklist · ${longDate(c.date)}${c.title.trim() ? ` · ${c.title.trim()}` : ''}`
-    const pdf = await buildPdf(layout.pageCount, (i) => layout.paint(i, scale), title, {
-      name: `${base}.json`,
-      mime: 'application/json',
-      description: 'The editable checklist. Open this PDF in the MD checklist to keep editing it.',
-      data: payload,
-    })
-    return [new File([pdf], `${base}.pdf`, { type: 'application/pdf' })]
+    return [await exportPdf(checklistCodec, c, layout, scale, { title })]
   }
-
-  const suffix = format === 'phone' ? 'phone' : 'a4'
-  const files: File[] = []
-  for (let i = 0; i < layout.pageCount; i++) {
-    const canvas = layout.paint(i, scale)
-    const blob = await embedInPng(await toBlob(canvas), payload)
-    canvas.width = 0
-    canvas.height = 0
-    const page = layout.pageCount > 1 ? `-p${i + 1}` : ''
-    files.push(new File([blob], `${base}_${suffix}${page}.png`, { type: 'image/png' }))
-  }
-  return files
-}
-
-export function canShareFiles(files?: File[]): boolean {
-  if (typeof navigator === 'undefined' || !navigator.canShare) return false
-  const probe = files ?? [new File([new Uint8Array([0])], 'probe.pdf', { type: 'application/pdf' })]
-  try {
-    return navigator.canShare({ files: probe })
-  } catch {
-    return false
-  }
-}
-
-function save(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
-}
-
-/** One file downloads as itself; several arrive as one ZIP. */
-export async function downloadFiles(files: File[], zipName: string) {
-  if (files.length === 1) return save(files[0], files[0].name)
-  const zip = new JSZip()
-  files.forEach((f) => zip.file(f.name, f))
-  save(await zip.generateAsync({ type: 'blob' }), zipName)
+  return exportPngs(checklistCodec, c, layout, scale, { suffix: format === 'phone' ? 'phone' : 'a4' })
 }

@@ -46,6 +46,17 @@ import {
   type PartType,
 } from './checklist'
 import { SHEET_FENCE_INFO, sheetBlock, sheetFromBlock, type ChordSheet } from './chordsheet'
+import {
+  BOLD_LABEL,
+  canonicalText,
+  escHeading,
+  escInline,
+  headingText,
+  oneLine,
+  readFrontMatter,
+  textLines,
+  unescape,
+} from './markdown-text'
 
 const KEY = 'md-checklist'
 /** The newest this page reads. It writes 1 unless a song has a chord sheet. */
@@ -53,27 +64,8 @@ const VERSION = 2
 
 /* ---- escaping ------------------------------------------------------------ */
 
-/** Inline formatting characters. `#`, `>` and list markers only matter at a line start. */
-const escInline = (s: string) => s.replace(/[\\`*_[]/g, '\\$&').replace(/<(?=[A-Za-z/!?])/g, '\\<')
-
-/** A line of free text: inline escapes, plus anything that would start a block. */
-const escLine = (s: string) =>
-  escInline(s)
-    .replace(/^(\s*)([#>+=~-])/, '$1\\$2')
-    .replace(/^(\s*\d+)([.)])/, '$1\\$2')
-
-/** Names and titles: one line, and a trailing # run isn't a closing sequence. */
-const oneLine = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim()
-const escHeading = (s: string) => escInline(oneLine(s)).replace(/(^|\s)(#+)$/, '$1\\$2')
-
-const unescape = (s: string) => s.replace(/\\([!-/:-@[-`{-~])/g, '$1')
-
-/**
- * The form text takes in the file: line endings unified, whitespace-only lines
- * emptied, trailing whitespace dropped. None of it shows on the sheet.
- */
-export const canonicalText = (s: string) =>
-  s.replace(/\r\n?/g, '\n').replace(/^[ \t]+$/gm, '').trimEnd()
+// CommonMark escaping, shared with the runsheet's Markdown (markdown-text.ts).
+export { canonicalText }
 
 /* ---- writing ------------------------------------------------------------- */
 
@@ -83,12 +75,6 @@ function partLabel(p: Part): string {
   if (p.type !== 'ending') return label
   const style = ENDINGS.find((e) => e.value === p.ending)?.label
   return style ? `${label} (${style})` : label
-}
-
-/** First line after the label; the rest indented under it (a part) or quoted (a cue). */
-function textLines(text: string, prefix: string, blank: string): [string, string[]] {
-  const [first, ...rest] = canonicalText(text).split('\n')
-  return [first ? ` ${escLine(first)}` : '', rest.map((l) => (l ? prefix + escLine(l) : blank))]
 }
 
 function cueLines(c: Cue): string[] {
@@ -164,8 +150,7 @@ function partFromLabel(label: string): Omit<LoosePart, 'text'> | null {
   return type ? { type } : null
 }
 
-// **Label:** text, **Label**: text, **Label** text. The label skips escaped pairs.
-const BOLD_LABEL = /^\*\*((?:\\.|[^\\])*?)(:?)\*\*(:?)(?:[ \t](.*))?$/
+// A quoted line that starts a new cue, "> **Offering:**". (BOLD_LABEL is in markdown-text.ts.)
 const CUE_HEAD = /^> ?(\*\*.*)$/
 
 function bullet(s: string): LoosePart {
@@ -179,21 +164,7 @@ function bullet(s: string): LoosePart {
   return { type: 'note', text: label !== undefined ? `${label}: ${unescape(rest)}` : unescape(s) }
 }
 
-function heading(content: string): string {
-  return unescape(content.replace(/(^|[ \t]+)#+[ \t]*$/, '').trim())
-}
 
-function frontValue(raw: string): string {
-  if (raw.startsWith('"')) {
-    try {
-      const v = JSON.parse(raw)
-      if (typeof v === 'string') return v
-    } catch {
-      /* not JSON after all: use it as written */
-    }
-  }
-  return raw.replace(/^'(.*)'$/, '$1')
-}
 
 type LooseItem =
   | { kind: 'song'; name: string; key: string; parts: LoosePart[]; sheet?: ChordSheet }
@@ -202,19 +173,8 @@ type LooseItem =
 /** Reads a checklist written by checklistToMarkdown, or typed by hand. */
 export function markdownToChecklist(md: string): Checklist | 'newer' | null {
   const lines = md.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')
-  let i = 0
-
-  const meta = new Map<string, string>()
-  if (lines[0]?.trim() === '---') {
-    const end = lines.findIndex((l, n) => n > 0 && l.trim() === '---')
-    if (end > 0) {
-      for (const line of lines.slice(1, end)) {
-        const m = /^\s*([\w-]+)\s*:\s*(.*?)\s*$/.exec(line)
-        if (m) meta.set(m[1].toLowerCase(), frontValue(m[2]))
-      }
-      i = end + 1
-    }
-  }
+  const { meta, next } = readFrontMatter(lines)
+  let i = next
   const version = meta.has(KEY) ? Number(meta.get(KEY)) : null
   if (version !== null && version > VERSION) return 'newer'
 
@@ -283,10 +243,10 @@ export function markdownToChecklist(md: string): Checklist | 'newer' | null {
       const level = m[1].length
       if (level === 1) song = null // the title line is for people; the header holds the data
       else if (level === 2) {
-        sets.push({ title: heading(m[2] ?? ''), items: [] })
+        sets.push({ title: headingText(m[2] ?? ''), items: [] })
         song = null
       } else {
-        song = { kind: 'song', name: heading(m[2] ?? ''), key: '', parts: [] }
+        song = { kind: 'song', name: headingText(m[2] ?? ''), key: '', parts: [] }
         add(song)
         songs++
       }
