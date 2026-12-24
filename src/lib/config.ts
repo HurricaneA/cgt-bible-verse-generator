@@ -3,7 +3,6 @@ export const CONFIG = {
   canvasHeight: 1080,
   canvasDPI: 300,        // Photoshop document DPI for pt→px conversion
   titleBaselineY: 250,   // title text baseline
-  sepAboveTitle: 80,     // separator line sits this far above the title baseline
   verseStartY: 320,      // first verse line — clearance below title descenders
   marginBottom: 80,
   marginLeft: 180,
@@ -115,8 +114,7 @@ export const DEFAULT_SETTINGS: RenderSettings = {
 export const LIMITS = {
   titleInset: { min: 0, max: 600, step: 10 },
   titleFontPt: { min: 6, max: 28, step: 1 },
-  // the separator line moves with the title (CONFIG.sepAboveTitle), so the
-  // minimum has to stay above 80 to keep the line on the canvas
+  // at the minimum, the largest title still clears the top edge
   titleY: { min: 100, max: 340, step: 5 },
   lineSpacingPt: { min: 6, max: 48, step: 1 },
   verseFontPt: { min: 6, max: 40, step: 1 },

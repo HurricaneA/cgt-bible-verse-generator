@@ -22,7 +22,6 @@ function SlideShot() {
   return (
     <div className="shot-slides">
       <div className="shot-slide">
-        <span className="shot-slide__rule" />
         <span className="shot-slide__title">
           <span lang="ta">சங்கீதம் 119:105</span>
           <span>Psalms 119:105</span>

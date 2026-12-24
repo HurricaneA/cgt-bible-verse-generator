@@ -11,7 +11,7 @@ const MIN_VERSE_PX = 36
 
 const VERSE_WORD_SPACING = '8px'
 
-/** #rrggbb -> rgba(...) with the given alpha (e.g. for the separator). */
+/** #rrggbb -> rgba(...) with the given alpha. */
 export function withAlpha(hex: string, alpha: number): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
   if (!m) return hex
@@ -132,15 +132,6 @@ function renderCanvas(
   // Background
   ctx.fillStyle = settings.bgColor
   ctx.fillRect(0, 0, canvasWidth, canvasHeight)
-
-  // Separator — spans the verse text area width, a fixed gap above the title
-  const sepY = settings.titleY - CONFIG.sepAboveTitle
-  ctx.strokeStyle = withAlpha(settings.textColor, 0.35)
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  ctx.moveTo(CONFIG.marginLeft, sepY)
-  ctx.lineTo(canvasWidth - CONFIG.marginRight, sepY)
-  ctx.stroke()
 
   // Title: Tamil left, English right — inset further than verse text.
   // Inset, font size and vertical position are user-configurable.

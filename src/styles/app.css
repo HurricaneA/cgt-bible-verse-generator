@@ -255,14 +255,6 @@
   border: var(--line-control) solid var(--ink);
 }
 
-.shot-slide__rule {
-  position: absolute;
-  top: 8.85cqw;
-  inset-inline: 9.375cqw;
-  height: 1px;
-  background: oklch(1 0 0 / 0.35);
-}
-
 .shot-slide__title {
   position: absolute;
   top: 10.9cqw;
