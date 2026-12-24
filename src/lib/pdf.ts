@@ -1,6 +1,6 @@
 /*
  * A minimal PDF writer: one full-bleed image per page, A4 portrait unless
- * asked for another size (a runsheet prints A4 landscape).
+ * asked for another size (a runsheet can print A4 landscape).
  *
  * Pixels are stored losslessly. Each RGB row gets the PNG "Up" predictor and
  * the whole image is zlib-compressed with the browser's CompressionStream,

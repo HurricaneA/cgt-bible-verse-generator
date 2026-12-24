@@ -21,8 +21,9 @@ export const EXPORT_SCALE: Record<SheetFormat, number> = { a4: 300 / 96, phone: 
 export const A4_PX = { width: 794, height: 1123 }
 
 // The song book's page, in black and white so a photocopy loses nothing: the
-// light page tokens (tokens.css). The sheet is paper: it ignores the UI theme,
-// and the cloth's green never reaches it.
+// light page tokens (tokens.css). The sheet is paper: it ignores the UI theme.
+// Only the runsheet adds colour, for its section bands and song rows, and
+// keeps it to itself (runsheet-render.ts).
 export const C = {
   paper: '#ffffff',
   ink: '#111111',
@@ -54,6 +55,8 @@ export interface SheetLayout {
   pageCount: number
   /** CSS-px size of a page; multiply by the scale for pixels. */
   pageSize: (i: number) => { width: number; height: number }
+  /** The text's size against its full size (1), for a sheet that shrinks to fit a page. */
+  textScale?: number
   /** `run` numbers the page in the whole export; without it, in this layout. */
   paint: (i: number, scale: number, run?: PageRun) => HTMLCanvasElement
 }

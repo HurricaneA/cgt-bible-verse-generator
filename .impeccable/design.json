@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T00:00:00Z",
+  "generatedAt": "2026-12-24T00:00:00Z",
   "title": "Design System: Lampstand",
   "extensions": {
     "colorMeta": {
@@ -99,6 +99,16 @@
         "displayName": "Cloth Paper Hover",
         "canonical": "#dde8e1"
       },
+      "song-row": {
+        "role": "primary",
+        "displayName": "Song Row",
+        "canonical": "#dcebe2"
+      },
+      "table-line": {
+        "role": "neutral",
+        "displayName": "Table Line",
+        "canonical": "#b8b8b8"
+      },
       "crimson-error": {
         "role": "status",
         "displayName": "Crimson Error",
@@ -178,6 +188,16 @@
         "role": "primary",
         "displayName": "Dark On Cloth Muted",
         "canonical": "#b9cfc2"
+      },
+      "dark-song-row": {
+        "role": "primary",
+        "displayName": "Dark Song Row",
+        "canonical": "#1b2d24"
+      },
+      "dark-table-line": {
+        "role": "neutral",
+        "displayName": "Dark Table Line",
+        "canonical": "#454545"
       }
     },
     "typographyMeta": {
@@ -207,7 +227,7 @@
       },
       "set-caps": {
         "displayName": "Set Caps",
-        "purpose": "A set's or a runsheet section's name under its 3px rule."
+        "purpose": "A set's name under its 3px rule; a runsheet section's name in white on its band."
       },
       "margin-caps": {
         "displayName": "Margin Caps",
@@ -323,9 +343,14 @@
         "purpose": "Heavy rule over a set, under the file bar, pane-tab underline."
       },
       {
+        "name": "table-line",
+        "value": "1px var(--table-line)",
+        "purpose": "The runsheet's lines: under the heads and every row, margin included, and between Time, Detail and each team column. None runs through a section's band."
+      },
+      {
         "name": "service-line",
         "value": "1.5px ink",
-        "purpose": "The runsheet's service-start rule across margin and table, only when the start falls mid-section."
+        "purpose": "The runsheet's service-start rule across margin and table, only when the start falls mid-section; every other row's line is a grey hairline."
       },
       {
         "name": "selected-row-bar",
@@ -374,7 +399,10 @@
       "marginA4": "100px",
       "marginPhone": "70px",
       "smallCapsTracking": "0.08em",
-      "runsheetPage": "Landscape A4, 1123x794 at 96 DPI, rendered at 300 DPI; padding 40/48/52px; margin = time + the sheet's longest length; no fit-to-page scaling."
+      "runsheetBand": "#1e4d3a, words #ffffff",
+      "runsheetSongRow": "#dcebe2",
+      "runsheetTableLine": "#b8b8b8",
+      "runsheetPage": "A4 at 96 DPI, rendered at 300 DPI, landscape or portrait; margin = time + the sheet's longest length. Landscape: 1123x794, padding 40/45/52px, no fit-to-page scaling. Portrait: 794x1123, padding 32/28/48px; to fit one page its columns trade width, then its text shrinks as far as 80%; if that isn't enough it stays full size and takes the pages it needs."
     },
     "forcedColors": [
       {
@@ -383,7 +411,7 @@
       },
       {
         "scope": "runsheet.css",
-        "purpose": "Service rule in CanvasText, hairlines in GrayText, reversed time CanvasText on Canvas, selected-row bar in Highlight, time field keeps a CanvasText edge with its own text hidden."
+        "purpose": "Section bands take a 1.5px CanvasText edge, service rule in CanvasText, the table's lines in GrayText, reversed time CanvasText on Canvas, selected-row bar in Highlight, time field keeps a CanvasText edge with its own text hidden."
       }
     ]
   },
@@ -469,21 +497,29 @@
       "css": ".ds-toast{display:flex;align-items:center;gap:12px;max-width:24rem;padding:12px 8px 12px 16px;background:#111111;color:#ffffff;border-radius:2px;font:400 14px/1.5 'Hind Madurai',system-ui,sans-serif}"
     },
     {
+      "name": "Runsheet Section Band",
+      "kind": "custom",
+      "refersTo": "runsheet-section-band",
+      "description": "A section of the runsheet: a band of the cloth across every column, its name in white set capitals, and no time. On the table it ends in Add a row and a menu.",
+      "html": "<div class=\"ds-rs-band\"><span class=\"ds-rs-band-name\">Worship</span><button class=\"ds-rs-band-add\">Add a row</button></div>",
+      "css": ".ds-rs-band{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 13px;background:#1e4d3a;color:#ffffff;font-family:'Hind Madurai',system-ui,sans-serif} .ds-rs-band-name{font-size:13px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase} .ds-rs-band-add{height:28px;padding:0 8px;border:0;border-radius:2px;background:transparent;color:#ffffff;font:600 14px/1 'Hind Madurai',system-ui,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.25em;cursor:pointer} .ds-rs-band-add:hover{background:#2b5e49;text-decoration-thickness:2px} .ds-rs-band-add:focus-visible{outline:2px solid #ffffff;outline-offset:0}"
+    },
+    {
       "name": "Runsheet Row",
       "kind": "custom",
       "refersTo": "runsheet-row",
-      "description": "A 36px timetable row: the start time large in the margin with the length beside it, the title, team cells, a hairline that never reaches the margin. In hand the time reverses and the fields box.",
-      "html": "<div class=\"ds-rs\"><div class=\"ds-rs-row\"><span class=\"ds-rs-when\"><span class=\"ds-rs-time\">6:05<small>am</small></span><span class=\"ds-rs-len\">5 min</span></span><span class=\"ds-rs-title\">Opening song</span><span class=\"ds-rs-cell\">Sam</span></div><div class=\"ds-rs-row ds-rs-inhand\" tabindex=\"0\"><span class=\"ds-rs-when\"><span class=\"ds-rs-time\">6:10<small>am</small></span><span class=\"ds-rs-len\">4 min</span></span><span class=\"ds-rs-title ds-rs-box\">Offering</span><span class=\"ds-rs-cell ds-rs-box\">Alex</span></div></div>",
-      "css": ".ds-rs{background:#ffffff;font-family:'Hind Madurai',system-ui,sans-serif;color:#111111} .ds-rs-row{position:relative;display:grid;grid-template-columns:9rem minmax(0,2.6fr) minmax(0,1fr);column-gap:16px;align-items:center;height:36px;border-bottom:1px solid #d6d6d6;border-image:linear-gradient(to right,transparent 10rem,#d6d6d6 10rem) 1} .ds-rs-row:focus-visible{outline:none;box-shadow:-3px 0 0 -1px #111111} .ds-rs-when{display:flex;align-items:center;justify-content:flex-end;gap:4px} .ds-rs-time{padding:3px 4px 2px;border-radius:2px;font-size:21px;font-weight:700;line-height:1;letter-spacing:-0.01em;font-variant-numeric:tabular-nums lining-nums;transition:background-color 150ms,color 150ms} .ds-rs-time small{font-size:13px;margin-left:1px;letter-spacing:0} .ds-rs-len{width:4rem;font-size:13px;font-weight:600;color:#555555} .ds-rs-title{font-size:16px;font-weight:700;padding:3px 8px;border:1.5px solid transparent;border-radius:2px} .ds-rs-cell{font-size:14px;padding:3px 8px;border:1.5px solid transparent;border-radius:2px} @media (hover:hover){.ds-rs-title:hover,.ds-rs-cell:hover{border-color:#767676}} .ds-rs-inhand .ds-rs-time{background:#111111;color:#ffffff} .ds-rs-inhand .ds-rs-box{border-color:#767676}"
+      "description": "A 36px timetable row in a ruled table: the start time large in the margin with the length beside it, the title, a song's key in its own slot, team cells. A 1px line under every row, margin included, and one before each column. A song's row is tinted. In hand the time reverses and the fields box.",
+      "html": "<div class=\"ds-rs\"><div class=\"ds-rs-row ds-rs-song\"><span class=\"ds-rs-when\"><span class=\"ds-rs-time\">6:05<small>am</small></span><span class=\"ds-rs-len\">5 min</span></span><span class=\"ds-rs-detail\"><span class=\"ds-rs-title\">Opening song</span><span class=\"ds-rs-key\">Bb</span></span><span class=\"ds-rs-cell\"><span>Sam</span></span></div><div class=\"ds-rs-row ds-rs-inhand\" tabindex=\"0\"><span class=\"ds-rs-when\"><span class=\"ds-rs-time\">6:10<small>am</small></span><span class=\"ds-rs-len\">4 min</span></span><span class=\"ds-rs-detail\"><span class=\"ds-rs-title ds-rs-box\">Offering</span></span><span class=\"ds-rs-cell\"><span class=\"ds-rs-box\">Alex</span></span></div></div>",
+      "css": ".ds-rs{background:#ffffff;font-family:'Hind Madurai',system-ui,sans-serif;color:#111111} .ds-rs-row{display:grid;grid-template-columns:9rem minmax(0,2.6fr) minmax(0,1fr);height:36px;box-sizing:border-box;border-bottom:1px solid #b8b8b8} .ds-rs-row:focus-visible{outline:none;box-shadow:-3px 0 0 -1px #111111} .ds-rs-song{background:#dcebe2} .ds-rs-when{display:flex;align-items:center;justify-content:flex-end;gap:3px} .ds-rs-time{padding:3px 4px 2px;border-radius:2px;font-size:21px;font-weight:700;line-height:1;letter-spacing:-0.01em;font-variant-numeric:tabular-nums lining-nums;transition:background-color 150ms,color 150ms} .ds-rs-time small{font-size:13px;margin-left:1px;letter-spacing:0} .ds-rs-len{width:4rem;font-size:13px;font-weight:600;color:#555555} .ds-rs-detail,.ds-rs-cell{display:grid;align-items:center;margin-left:4px;padding:0 4px;border-left:1px solid #b8b8b8} .ds-rs-detail{grid-template-columns:minmax(0,1fr) 4.25rem;column-gap:8px} .ds-rs-title,.ds-rs-key,.ds-rs-cell span{padding:3px 8px;border:1.5px solid transparent;border-radius:2px} .ds-rs-title{font-size:16px;font-weight:700} .ds-rs-key{font-size:15px;font-weight:700} .ds-rs-cell{font-size:14px} @media (hover:hover){.ds-rs-title:hover,.ds-rs-key:hover,.ds-rs-cell span:hover{border-color:#767676}} .ds-rs-inhand .ds-rs-time{background:#111111;color:#ffffff} .ds-rs .ds-rs-box{border-color:#767676}"
     }
   ],
   "narrative": {
     "northStar": "The Band's Page of the Song Book",
-    "overview": "Lampstand is set like a Tamil church lyric book: a black-and-white page of ink on white, grey hairline rules, heavy black rules over each set, and a margin column on the left that carries each song's big number and each part's name in small capitals. That page sits inside one bottle-green bookcloth cover. The cover is the app header and the export pane, and it is the only colour in the product. With the content removed, what remains is a green band and side field, a white page, thick black rules and a column of numerals. The runsheet is the same book's timetable page: its margin carries each row's start time where the checklist carries song numbers, and the teams sit in ruled columns across the page.\n\nThe system is built for operating, not for persuading. Standard web controls carry the work; the world lends them only type, palette, density and one signature move (the margin column). Primary actions are solid ink on the page and solid white on the cloth. Whatever is selected is a reversal: an ink box with page-coloured text, always with a check, a weight or a word beside it so colour never carries state alone. The exported PDF and image are the same page, margin and numbering included, so a photocopy at rehearsal loses nothing.\n\nIt replaced an earlier, undocumented \"lamplight\" world (ember orange primary, warm-soot file bar, amber flame accents). That palette is gone; several of its token names survive as aliases that now resolve to ink or cloth.",
+    "overview": "Lampstand is set like a Tamil church lyric book: a black-and-white page of ink on white, grey hairline rules, heavy black rules over each set, and a margin column on the left that carries each song's big number and each part's name in small capitals. That page sits inside one bottle-green bookcloth cover. The cover is the app header and the export pane, and its green is the only colour in the product. With the content removed, what remains is a green band and side field, a white page, thick black rules and a column of numerals. The runsheet is the same book's timetable page: its margin carries each row's start time where the checklist carries song numbers, and the teams sit in ruled columns across the page. It is also the one page the green reaches: a band of the cloth names each section, and a pale tint marks each song.\n\nThe system is built for operating, not for persuading. Standard web controls carry the work; the world lends them only type, palette, density and one signature move (the margin column). Primary actions are solid ink on the page and solid white on the cloth. Whatever is selected is a reversal: an ink box with page-coloured text, always with a check, a weight or a word beside it so colour never carries state alone. The exported PDF and image are the same page, margin and numbering included, so a photocopy at rehearsal loses nothing.\n\nIt replaced an earlier, undocumented \"lamplight\" world (ember orange primary, warm-soot file bar, amber flame accents). That palette is gone; several of its token names survive as aliases that now resolve to ink or cloth.",
     "keyCharacteristics": [
-      "Black-and-white page, one bottle-green cloth; colour never on the page.",
+      "Black-and-white page, one bottle-green cloth; colour never on the page, except the runsheet's section bands and song rows.",
       "A margin column of numerals (song numbers, or a runsheet's start times) and small-capital labels, the same in the editor and the print.",
-      "Heavy 3px ink rules over sets; 1.5px ink rules under song names; 1px grey rules between rows.",
+      "Heavy 3px ink rules over sets; 1.5px ink rules under song names; 1px grey rules between rows, and between a runsheet's columns.",
       "Reversal for selection, ink outline for secondary, underlined ink text for quiet actions.",
       "Square blocks, 2px controls, no shadows, no gradients, no glass.",
       "One family, Hind Madurai, for Latin and Tamil."
@@ -491,7 +527,7 @@
     "rules": [
       {
         "name": "The Cloth Only Rule",
-        "body": "Colour lives on the cloth and nowhere else: the header and the export pane are green; the page, its controls and every export are black, white and grey.",
+        "body": "Colour lives on the cloth: the header and the export pane are green; the page, its controls and every export are black, white and grey. The runsheet is the one exception: its section bands are the cloth and its song rows a pale tint of it, on screen in both themes and in print. The MD checklist and the chord sheets stay black and white.",
         "section": "colors"
       },
       {
@@ -501,7 +537,7 @@
       },
       {
         "name": "The Photocopy Rule",
-        "body": "Exports use only the light page values (paper #ffffff, ink #111111, muted #555555, rule #d6d6d6), in both themes, so a black-and-white photocopy loses nothing.",
+        "body": "Exports use only the light page values (paper #ffffff, ink #111111, muted #555555, rule #d6d6d6), in both themes, so a black-and-white photocopy loses nothing. The runsheet adds the light theme's band (#1e4d3a, white words), song tint (#dcebe2) and table line (#b8b8b8), also in both themes. In grey the band is dark, a song pale and every other row white, so a photocopy still tells them apart.",
         "section": "colors"
       },
       {
@@ -516,20 +552,20 @@
       },
       {
         "name": "The Margin Column Rule",
-        "body": "Song numbers, start times and part names live in the left margin, right-aligned against the text, in the editor, the PDF, the A4 image and the phone image alike. The checklist's export margin is 100px on A4 and 70px on the phone format; the runsheet's landscape page sizes its margin to the time plus the sheet's longest length.",
+        "body": "Song numbers, start times and part names live in the left margin, right-aligned against the text, in the editor, the PDF, the A4 image and the phone image alike. The checklist's export margin is 100px on A4 and 70px on the phone format; the runsheet's pages size theirs to the time plus the sheet's longest length.",
         "section": "layout"
       },
       {
         "name": "The Rule Not Shadow Rule",
-        "body": "Separation is drawn with ink rules (3px over a set, 1.5px under a song name, 1px grey between rows), never with a drop shadow.",
+        "body": "Separation is drawn with ink rules (3px over a set, 1.5px under a song name, 1px grey between rows) and, on the runsheet, with section bands and a ruled table; never with a drop shadow.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** keep colour on the cloth (#1e4d3a, dark #173d2e) only: the header and the export pane.",
+      "**Do** keep colour on the cloth (#1e4d3a, dark #173d2e) only: the header, the export pane and, on the runsheet alone, its section bands, with its song rows in the pale tint (#dcebe2, dark #1b2d24).",
       "**Do** draw selection as a reversal (ink box, page text) with a check, weight or word beside it.",
       "**Do** put song numbers and part names in the margin column, right-aligned, in the editor and every export.",
-      "**Do** separate with ink rules: 3px over a set, 1.5px under a song name, 1px #d6d6d6 between rows.",
+      "**Do** separate with ink rules: 3px over a set, 1.5px under a song name, 1px #d6d6d6 between rows; the runsheet uses section bands and 1px #b8b8b8 lines.",
       "**Do** keep controls at 2px corners and 1.5px edges, and blocks square.",
       "**Do** use the 2px ink focus ring at 2px offset on the page and the 2px white ring on the cloth.",
       "**Do** keep transitions between 150ms and 240ms on state only, and honour `prefers-reduced-motion` (every animation collapses to a near-instant crossfade).",
@@ -540,7 +576,7 @@
     ],
     "donts": [
       "**Don't** reintroduce orange, ember, terracotta, amber, glow, cream, beige or parchment grounds.",
-      "**Don't** tint the page: no coloured fills, badges or accents on the white page.",
+      "**Don't** tint the page: no coloured fills, badges or accents on the white page. The runsheet's section bands and song rows are the only ones.",
       "**Don't** use drop shadows, gradients, glass or blur; the only \"shadow\" is a 1.5px ink edge.",
       "**Don't** put a tracked-capital line above a heading as decoration; capitals are labels in the margin and set headings only.",
       "**Don't** let colour carry state alone; crimson errors always come with an icon and words.",

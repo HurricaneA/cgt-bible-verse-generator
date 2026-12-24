@@ -75,26 +75,6 @@ export function computeTimes(rs: Runsheet): SheetTimes {
   return { rows, first: base, last: base + sum, serviceStart: rs.service }
 }
 
-/**
- * A section's span: from its first item's start to its last item's end, for
- * headings like "5:45 – 5:55am · 10 min". A section with no items spans
- * nothing, at the time it falls. Null if there's no such section.
- */
-export function sectionSpan(
-  rs: Runsheet,
-  sectionId: string,
-  times: SheetTimes = computeTimes(rs),
-): { start: number; end: number; minutes: number } | null {
-  const i = rs.rows.findIndex((r) => r.id === sectionId && r.kind === 'section')
-  if (i < 0) return null
-  const start = times.rows.get(sectionId)?.start ?? rs.service
-  let end = start
-  for (let j = i + 1; j < rs.rows.length && rs.rows[j].kind !== 'section'; j++) {
-    end = times.rows.get(rs.rows[j].id)?.end ?? end
-  }
-  return { start, end, minutes: end - start }
-}
-
 /* ---- times --------------------------------------------------------------- */
 
 // 6 · 6:00 · 6.30 · 630 · 0630 · 18:30, then an optional am/pm (a.m., p…).

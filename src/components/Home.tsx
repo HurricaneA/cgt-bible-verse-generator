@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { IconArrowRight, IconArrowsUpDown } from '@tabler/icons-react'
 import { HASH, type Tool } from '../routes'
 
@@ -92,16 +92,29 @@ function SheetShot() {
 }
 
 /**
- * A service's runsheet, as the landscape page sets it: the times in the
- * margin with each row's length, the teams in ruled columns, and the line
- * where the service starts. Paper, so it ignores the theme. Made-up teams.
+ * A service's runsheet, as the export sets it: ruled columns, a band of the
+ * cloth over each section, the songs tinted with their keys in a line, and
+ * the section the service starts at. Paper, so it ignores the theme. Made-up
+ * teams.
  */
 function RunsheetShot() {
-  const rows: { time: string; len: string; title: string; key?: string; cells: [string, string] }[] = [
-    { time: '5:45', len: '10 min', title: 'Atmosphere music', cells: ['Media team', 'Welcome slide'] },
-    { time: '5:55', len: '5 min', title: 'Countdown', cells: ['Media team', 'Countdown'] },
-    { time: '6:00', len: '5 min', title: 'Amazing Grace', key: 'G', cells: ['Worship team', 'Lyrics'] },
-    { time: '6:05', len: '5 min', title: 'How Great Thou Art', key: 'D', cells: ['Worship team', 'Lyrics'] },
+  type Row = { time: string; len: string; title: string; key?: string; cells: [string, string] }
+  const sections: { name: string; starts?: boolean; rows: Row[] }[] = [
+    {
+      name: 'Pre service',
+      rows: [
+        { time: '5:45', len: '10 min', title: 'Atmosphere music', cells: ['Media team', 'Welcome slide'] },
+        { time: '5:55', len: '5 min', title: 'Countdown', cells: ['Media team', 'Timer'] },
+      ],
+    },
+    {
+      name: 'Worship',
+      starts: true,
+      rows: [
+        { time: '6:00', len: '5 min', title: 'Amazing Grace', key: 'G', cells: ['Worship team', 'Lyrics'] },
+        { time: '6:05', len: '5 min', title: 'How Great Thou Art', key: 'Bb', cells: ['Worship team', 'Lyrics'] },
+      ],
+    },
   ]
   return (
     <div className="shot-run">
@@ -110,25 +123,33 @@ function RunsheetShot() {
       </span>
       <span className="shot-run__sub">Runsheet · Runs 5:45 – 7:30am</span>
       <div className="shot-run__table">
-        <span className="shot-run__head">Time</span>
-        <span className="shot-run__head">Detail</span>
-        <span className="shot-run__head">People</span>
-        <span className="shot-run__head">MM</span>
-        {rows.map((r, i) => (
-          <div key={r.time} className="shot-run__row" data-starts={i === 2 || undefined}>
-            {i === 2 && <span className="shot-run__starts">Service starts</span>}
-            <span className="shot-run__time">
-              {r.time}
-              <small>am</small>
-              <span className="shot-run__len">{r.len}</span>
+        <div className="shot-run__row shot-run__row--head">
+          <span>Time</span>
+          <span className="shot-run__detail">
+            Detail <span>Key</span>
+          </span>
+          <span>People</span>
+          <span>MM</span>
+        </div>
+        {sections.map((s) => (
+          <Fragment key={s.name}>
+            <span className="shot-run__band">
+              {s.name}
+              {s.starts && ' · Service starts'}
             </span>
-            <span className="shot-run__detail">
-              {r.title}
-              {r.key && <span className="shot-run__key">Key {r.key}</span>}
-            </span>
-            <span>{r.cells[0]}</span>
-            <span>{r.cells[1]}</span>
-          </div>
+            {s.rows.map((r) => (
+              <div key={r.time} className="shot-run__row" data-song={r.key ? '' : undefined}>
+                <span className="shot-run__time">
+                  <b>{r.time}</b> {r.len}
+                </span>
+                <span className="shot-run__detail">
+                  {r.title} {r.key && <span>{r.key}</span>}
+                </span>
+                <span>{r.cells[0]}</span>
+                <span>{r.cells[1]}</span>
+              </div>
+            ))}
+          </Fragment>
         ))}
       </div>
     </div>
@@ -166,7 +187,7 @@ const TOOLS: {
   {
     tool: 'runsheet',
     name: 'Runsheet',
-    does: 'Time a service row by row, with who does what on stage, audio, media and lights. Set the service time and every start time follows; change a length and everything below moves. Duplicate it for the next service, and send the teams a landscape PDF.',
+    does: 'Time a service row by row, with who does what on stage, audio, media and lights. Set the service time and every start time follows; change a length and everything below moves. Duplicate it for the next service, and send the teams a PDF, landscape or portrait.',
     open: 'Write a runsheet',
     shot: <RunsheetShot />,
   },

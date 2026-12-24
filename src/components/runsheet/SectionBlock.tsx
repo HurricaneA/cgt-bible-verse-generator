@@ -1,11 +1,17 @@
-import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react'
+import {
+  IconArrowDown,
+  IconArrowUp,
+  IconClockPlay,
+  IconPlus,
+  IconRowInsertBottom,
+  IconTrash,
+} from '@tabler/icons-react'
 import { Button } from '../../ui/Button'
 import { Menu } from '../../ui/Menu'
 import { afterRemoval, isRemoveKey, selectBlock } from '../../ui/blockNav'
 import { composing } from '../../ui/fieldNav'
 import { useSortable } from '../../ui/useSortable'
-import type { RunItem, RunSection } from '../../lib/runsheet'
-import { formatMinutes, formatRange, formatTime, sectionSpan } from '../../lib/runsheet-time'
+import type { RowPlace, RunItem, RunSection } from '../../lib/runsheet'
 import RunRowView from './RunRowView'
 import StartsTip from './StartsTip'
 import { useSheet } from './sheetContext'
@@ -21,8 +27,10 @@ interface Props {
 }
 
 /**
- * A section of the timetable: a 3px rule, its name in set capitals with its
- * range ("5:45 – 5:55am · 10 min"), its rows, and "Add a row" under them.
+ * A section of the timetable: a band of the cloth across every column with
+ * its name in set capitals, its rows, and "Add a row" and "Add a section"
+ * under them. A section has no time of its own: its rows carry on from the
+ * ones before it, so the band shows none.
  */
 export default function SectionBlock({ section, rows, index, sections }: Props) {
   const s = useSheet()
@@ -37,12 +45,9 @@ export default function SectionBlock({ section, rows, index, sections }: Props) 
     },
   })
 
-  const span = section ? sectionSpan(rs, section.id, s.times) : null
-  const range = span ? (span.minutes > 0 ? formatRange(span.start, span.end) : formatTime(span.start)) : ''
-  const length = span && span.minutes > 0 ? formatMinutes(span.minutes) : ''
-  // The service starts on this section's first row: its line says so, and the
-  // row draws no line of its own (a second rule under the heading reads as
-  // another heading).
+  // The service starts on this section's first row: its band says so, and the
+  // row draws no line of its own (a rule under the band reads as another
+  // heading).
   const startsHere = !!section && rows[0]?.id === s.anchorId
   const name = section ? section.title.trim() || 'Section' : ''
   const allItems = rs.rows.filter((r) => r.kind === 'item')
@@ -67,6 +72,11 @@ export default function SectionBlock({ section, rows, index, sections }: Props) 
     </ol>
   )
 
+  /** The end of this section: where its new rows go, and a section after it. */
+  const end: RowPlace = section ? { endOf: section.id } : { index: rows.length }
+  // Under the last section, the foot of the page has "Add a section" already.
+  const last = section ? index === sections - 1 : sections === 0
+
   const foot = (
     <div className="rs__secfoot">
       <Button
@@ -75,11 +85,24 @@ export default function SectionBlock({ section, rows, index, sections }: Props) 
         className="addbtn"
         data-block-nav
         leftSection={<IconPlus size={16} aria-hidden="true" />}
-        onClick={() => s.addRow(section ? { endOf: section.id } : { index: rows.length })}
+        onClick={() => s.addRow(end)}
         aria-label={section ? `Add a row to ${name}` : 'Add a row'}
       >
         Add a row
       </Button>
+      {!last && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="addbtn"
+          data-block-nav
+          leftSection={<IconRowInsertBottom size={16} aria-hidden="true" />}
+          onClick={() => s.addSection(end)}
+          aria-label={section ? `Add a section after ${name}` : 'Add a section'}
+        >
+          Add a section
+        </Button>
+      )}
     </div>
   )
 
@@ -118,7 +141,7 @@ export default function SectionBlock({ section, rows, index, sections }: Props) 
         }
       }}
     >
-      <div className="rs__sechead">
+      <div className="rs__sechead on-cloth">
         <div className="rs__secline">
           <input
             className="mdset__title"
@@ -134,19 +157,25 @@ export default function SectionBlock({ section, rows, index, sections }: Props) 
               if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || composing(e)) return
               e.preventDefault()
               if (rows[0]) s.focus(rows[0].id, 'title')
-              else s.addRow({ endOf: section.id })
+              else s.addRow(end)
             }}
           />
-          <span className="mdset__count">
-            {range}
-            {length && ` · ${length}`}
-          </span>
           {startsHere && (
             <span className="rs__secstarts">
-              <span aria-hidden="true">·</span>
+              <IconClockPlay size={16} aria-hidden="true" />
               <StartsTip className="rs__startlabel rs__startlabel--inline" label="Service starts here" />
             </span>
           )}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="addbtn rs__secadd"
+            leftSection={<IconPlus size={16} aria-hidden="true" />}
+            onClick={() => s.addRow(end)}
+            aria-label={`Add a row to ${name}`}
+          >
+            Add a row
+          </Button>
         </div>
         <div className="rs__tools">
           <Menu
@@ -155,7 +184,12 @@ export default function SectionBlock({ section, rows, index, sections }: Props) 
               {
                 label: 'Add a row',
                 icon: <IconPlus size={16} />,
-                onSelect: () => s.addRow({ endOf: section.id }),
+                onSelect: () => s.addRow(end),
+              },
+              {
+                label: 'Add a section below',
+                icon: <IconRowInsertBottom size={16} />,
+                onSelect: () => s.addSection(end),
               },
               'separator',
               {
@@ -167,7 +201,7 @@ export default function SectionBlock({ section, rows, index, sections }: Props) 
               {
                 label: 'Move down',
                 icon: <IconArrowDown size={16} />,
-                disabled: index === sections - 1,
+                disabled: last,
                 onSelect: () => s.moveSection(section.id, 1),
               },
               'separator',

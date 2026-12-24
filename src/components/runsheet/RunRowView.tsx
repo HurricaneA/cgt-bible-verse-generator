@@ -1,5 +1,13 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { IconArrowDown, IconArrowUp, IconClockPlay, IconMusic, IconMusicOff, IconTrash } from '@tabler/icons-react'
+import {
+  IconArrowDown,
+  IconArrowUp,
+  IconClockPlay,
+  IconMusic,
+  IconMusicOff,
+  IconRowInsertTop,
+  IconTrash,
+} from '@tabler/icons-react'
 import { AutoTextarea } from '../../ui/controls'
 import { Combobox } from '../../ui/Combobox'
 import { Menu } from '../../ui/Menu'
@@ -25,7 +33,7 @@ interface Props {
   sortable: ReturnType<typeof useSortable>
   /** The section it's in; null before the first section. */
   sectionId: string | null
-  /** The service starts here and its section's line doesn't already say so. */
+  /** The service starts here and its section's band doesn't already say so. */
   serviceLine: boolean
   /** The first and last rows of the whole sheet: Move up / down stop there. */
   first: boolean
@@ -41,9 +49,9 @@ const isEmpty = (r: RunItem) =>
 
 /**
  * One row of the timetable: its start time and length in the margin, the
- * title (with "Key D" for a song) and notes, then one cell per team column.
- * At rest the fields read as the printed sheet; the row in hand shows their
- * boxes and reverses its time.
+ * title (and a song's key, in its own slot) and notes, then one cell per team
+ * column. At rest the fields read as the printed sheet; the row in hand shows
+ * their boxes and reverses its time.
  */
 export default function RunRowView({ row, index, count, sortable, sectionId, serviceLine, first, last }: Props) {
   const s = useSheet()
@@ -172,6 +180,12 @@ export default function RunRowView({ row, index, count, sortable, sectionId, ser
           onSelect: () => update({ song: false, key: '' }, 'song'),
         }
       : { label: 'Make this a song', icon: <IconMusic size={16} />, onSelect: () => update({ song: true }, 'song') },
+    {
+      // Above this row: it and the ones after it, up to the next section, go under the new name.
+      label: 'Start a section here',
+      icon: <IconRowInsertTop size={16} />,
+      onSelect: () => s.addSection({ index: rs.rows.findIndex((r) => r.id === row.id) }),
+    },
     'separator' as const,
     { label: 'Move up', icon: <IconArrowUp size={16} />, disabled: first, onSelect: () => s.moveRow(row.id, -1) },
     { label: 'Move down', icon: <IconArrowDown size={16} />, disabled: last, onSelect: () => s.moveRow(row.id, 1) },
@@ -244,9 +258,12 @@ export default function RunRowView({ row, index, count, sortable, sectionId, ser
             />
             {row.song && (
               <div className="rs__key song__key" data-empty={!row.key || undefined}>
-                <span className="song__key-word" aria-hidden="true">
-                  Key
-                </span>
+                {/* The table's column head says it. */}
+                {s.stacked && (
+                  <span className="song__key-word" aria-hidden="true">
+                    Key
+                  </span>
+                )}
                 <Combobox
                   label={`Key of ${name}`}
                   hideLabel

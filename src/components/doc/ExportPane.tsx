@@ -29,6 +29,8 @@ export interface ExportPaneProps<F extends string> {
    * means the document changed, and the preview is drawn again.
    */
   layout: (format: F) => Promise<SheetLayout>
+  /** Told of each layout the preview shows, never one that a newer has overtaken. */
+  onLayout?: (sheet: SheetLayout) => void
   /**
    * The files Download and Share send. Memoised the same way: the files are
    * built once and kept until this function or the format changes.
@@ -44,13 +46,15 @@ export interface ExportPaneProps<F extends string> {
   titled: boolean
   /** The preview's accessible name when it's a single page. */
   previewLabel?: string
+  /** Another choice above the format: the runsheet's page, landscape or portrait. */
+  choice?: ReactNode
   /** More buttons in the actions row, after Download and Share. */
   actions?: Slot<F>
   /** Between the actions and the preview: options such as the checklist's chord sheets. */
   children?: Slot<F>
   /**
    * Controls in a column beside the pages, for a pane as wide as the window
-   * (the runsheet's landscape pages); otherwise one column, pages under them.
+   * (the runsheet's pages); otherwise one column, pages under them.
    */
   split?: boolean
 }
@@ -67,12 +71,14 @@ export default function ExportPane<F extends string>({
   formats,
   storageKey,
   layout,
+  onLayout,
   build,
   zipName: zipNameFor,
   shareTitle,
   visible,
   titled,
   previewLabel = 'Preview',
+  choice,
   actions,
   children,
   split = false,
@@ -117,12 +123,14 @@ export default function ExportPane<F extends string>({
       const canvases = Array.from({ length: sheet.pageCount }, (_, i) => {
         const c = sheet.paint(i, scale)
         c.className = 'mdpreview__page'
+        if (option.previewMax) c.style.maxWidth = `${option.previewMax}px`
         c.setAttribute('role', 'img')
         c.setAttribute('aria-label', sheet.pageCount > 1 ? `Page ${i + 1} of ${sheet.pageCount}` : previewLabel)
         return c
       })
       stage.replaceChildren(...canvases)
       setPages(sheet.pageCount)
+      onLayout?.(sheet)
     }, 250)
     return () => {
       cancelled = true
@@ -183,6 +191,7 @@ export default function ExportPane<F extends string>({
   const head = (
     <div className="mdpreview__head">
       <h2 className={titled ? 'mdpreview__title' : 'visually-hidden'}>Preview and export</h2>
+      {choice}
       <Segmented label="Export format" value={format} onChange={setFormat} options={formats} size="sm" />
       <p className="mdpreview__detail">{option.detail}</p>
     </div>

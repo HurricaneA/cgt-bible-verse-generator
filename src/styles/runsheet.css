@@ -3,12 +3,15 @@
  * Loaded after checklist.css, so every primitive (buttons, inputs, tabs,
  * segmented, menus, the DocBar, set headings, trays, the cloth) is the
  * shipped one. Only what the runsheet adds lives here: the timetable's margin
- * (start time large, length small), the table of team columns, the service
- * line, the moved-times marks, the stacked phone rows, and the full-width
- * cloth for export.
+ * (start time large, length small), the ruled table of team columns, the
+ * section bands and song rows, the service line, the moved-times marks, the
+ * stacked phone rows, and the full-width cloth for export.
  *
- * The page stays black and white. The cloth is the only colour. The only
- * custom properties of its own are --rs-cols, --rs-gap and --rs-docbar-h.
+ * Colour comes onto this page, and no other: a section's heading is a band of
+ * the cloth (.on-cloth, ui.css) and a song's row a pale tint of it
+ * (--song-row, tokens.css). Neither is the only sign: the band has the
+ * section's name and a song its key. The only custom properties of its own
+ * are --rs-cols, --rs-gap and --rs-docbar-h.
  */
 
 /* ---- route: the whole window, like the checklist ------------------------ */
@@ -241,22 +244,50 @@
   }
 }
 
-.rs__head {
-  position: relative;
-  align-items: center;
-  padding-block: 2px;
+/* The head and every row close with a hairline the width of the table. */
+.rs__head,
+.rs__row {
+  padding-block: 2px 1px;
+  border-bottom: 1px solid var(--table-line);
 }
 
-/* The head's edge: a hairline across the table (the first section's 3px
-   rule follows it). The margin stays clear, as it does in the song book. */
-.rs__head::after {
+.rs__head {
+  align-items: center;
+}
+
+/* The lines between the columns, from the heads down through each section.
+   Every cell draws the one on its left over the row's whole height, so the
+   pieces meet. It stands clear of the boxes of a row in hand: 4px after one
+   ends and 3px before the next, which hangs 8px out of its column. */
+.rs[data-layout='table'] :is(.rs__detailhead, .rs__detail, .rs__cell) {
+  position: relative;
+  align-self: stretch;
+}
+
+.rs[data-layout='table'] :is(.rs__detailhead, .rs__detail, .rs__cell)::before {
   content: '';
   position: absolute;
-  left: calc(var(--md-margin) + var(--rs-gap));
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--border);
+  top: -2px;
+  bottom: -1px;
+  left: calc(var(--space-3) * -1);
+  border-left: 1px solid var(--table-line);
+  pointer-events: none;
+}
+
+/* Detail holds the title and, in a slot of its own at the right end, a
+   song's key: the same place on every row, under the head's "Key", so the
+   letters line up. Every title wraps before the slot; notes run under it. */
+.rs__detailhead,
+.rs[data-layout='table'] .rs__titleline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.25rem;
+  column-gap: var(--space-2);
+}
+
+.rs__detailhead {
+  align-items: center;
+  /* In line with the titles, which stand inside their field's edge. */
+  padding-inline-start: var(--line-control);
 }
 
 /* Column names are labels, so they're the margin's small capitals. */
@@ -270,14 +301,20 @@
   color: var(--ink);
 }
 
+/* On one baseline with the team columns' names, which are fields. */
+.rs__colname {
+  padding-top: 2px;
+}
+
 .rs__colname--time {
   text-align: right;
   /* Over the time's figures, not over the length beside them. */
-  padding-inline-end: calc(var(--md-margin) - 4.75rem + var(--space-1));
+  padding-inline-end: calc(var(--md-margin) - 4.75rem + 3px);
 }
 
-.rs[data-layout='stack'] .rs__colname--time {
-  padding-inline-end: var(--space-1);
+/* Over the letters, which stand inside their field's box. */
+.rs__colname--key {
+  padding-inline-start: calc(var(--space-2) + var(--line-control));
 }
 
 /* A team column's name is edited in place, like a section's name. */
@@ -319,7 +356,7 @@
   --btn-h: 1.75rem;
 }
 
-/* ---- sections: a 3px rule, the name in set capitals --------------------- */
+/* ---- sections: a band of the cloth, the name in set capitals ------------ */
 
 .rs__sheet {
   flex: 1;
@@ -327,7 +364,8 @@
 
 .rs__section {
   position: relative;
-  /* The gap above a section holds the "Add a row" of the one before it. */
+  /* The gap above a section holds "Add a row" and "Add a section" for the
+     one before it. */
   margin-top: 1.625rem;
 }
 
@@ -335,40 +373,71 @@
   margin-top: var(--space-2);
 }
 
+/* Rows with no section over them carry straight on from the heads. */
+.rs__sheet .rs__w > .rs__section--lead:first-child {
+  margin-top: 0;
+}
+
 .rs__section:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--space-1);
 }
 
+/* As tall as a row, across the margin and every column; no column line runs
+   through it. Its controls take the cloth's colours, and keep their focus
+   ring inside it, where the white shows. */
 .rs__sechead {
-  align-items: start;
-  padding-top: var(--space-1);
-  border-top: var(--line-rule) solid var(--ink);
+  --focus-offset: 0px;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-block: 2px;
 }
 
 .rs__secline {
   grid-column: margin-start / cells-end;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0 var(--space-3);
   min-width: 0;
 }
 
 .rs__sechead .mdset__title {
-  height: 2rem;
+  height: 1.75rem;
+  margin-inline-start: var(--space-1);
+  /* Clear of the sticky bar and heads when a new section takes focus. */
+  scroll-margin-top: 12rem;
+  text-overflow: ellipsis;
 }
 
-.rs__sechead .mdset__count {
-  flex: 0 1 auto;
+/* What follows a short name starts where Detail does. */
+.rs[data-layout='table'] .rs__sechead .mdset__title {
+  min-width: calc(var(--md-margin) + var(--rs-gap) - var(--space-4));
+}
+
+/* "Add a row" on the table's bands: always shown, and it costs the sheet no
+   height. Stacked, the one under the section is always there instead. */
+.rs__secadd {
+  flex: none;
+  margin-inline-start: auto;
 }
 
 .rs__sechead .rs__tools {
   grid-column: tools;
 }
 
-.rs__sechead .btn--icon {
-  --btn-h: 2rem;
+.rs__sechead .btn {
+  --btn-h: 1.75rem;
+}
+
+/* On touch the name is as tall as the ⋯, so the two stand on one line. */
+@media (hover: none), (pointer: coarse) {
+  .rs__sechead .btn {
+    --btn-h: 2.25rem;
+  }
+
+  .rs__sechead .mdset__title {
+    height: 2.25rem;
+  }
 }
 
 .rs__rows {
@@ -377,9 +446,9 @@
   list-style: none;
 }
 
-/* "Add a row": only in the section being worked in, in the gap under it,
-   so it costs the sheet no height. Always there on touch and stacked
-   sheets, and always in the Tab order (focus shows it). */
+/* "Add a row" and "Add a section": only in the section being worked in, in
+   the gap under it, so they cost the sheet no height. Always there on touch
+   and stacked sheets, and always in the Tab order (focus shows them). */
 .rs__secfoot {
   position: absolute;
   top: 100%;
@@ -420,13 +489,15 @@
   }
 }
 
-/* "· service starts here", on the line of the section whose first row starts it. */
+/* "Service starts here", on the band of the section whose first row starts
+   it. The clock parts it from the section's name; both are capitals. */
 .rs__secstarts {
   display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--muted);
+  flex: none;
+  align-items: center;
+  /* Clear of the words' focus ring. */
+  gap: 2px;
+  color: var(--ink);
 }
 
 /* ---- a row --------------------------------------------------------------- */
@@ -434,25 +505,26 @@
 .rs__row {
   position: relative;
   align-items: start;
-  padding-block: 2px;
   /* Clear of the sticky file bar and column heads when selection scrolls to it. */
   scroll-margin-top: 12rem;
 }
 
-/* A hairline between rows, across the table but not the margin. */
-.rs__row::after {
-  content: '';
-  position: absolute;
-  left: calc(var(--md-margin) + var(--rs-gap));
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--border);
-  pointer-events: none;
+/* Lifted by a drag: an ink edge, on a ground of its own. */
+[data-dragging] > .rs__row {
+  background: var(--bg);
+  box-shadow: var(--shadow-lg);
 }
 
-.rs__item:last-child > .rs__row::after {
-  display: none;
+/* A song: the whole row tinted, margin and all. Its fields are clear at rest
+   and white while they're written in. */
+.rs__row[data-song],
+.rs__row[data-song] .rs__delta {
+  background: var(--song-row);
+}
+
+/* The hover grey is lost on the tint: its buttons lift to the page's white. */
+.rs__row[data-song] .btn:hover:not(:disabled) {
+  background: var(--bg);
 }
 
 /* The row selected (Esc): its time reversed, as in hand, and a 2px ink bar
@@ -533,6 +605,8 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  /* So the reversed time and the length's box don't touch. */
+  column-gap: 3px;
   min-width: 0;
   height: 2rem;
 }
@@ -567,7 +641,7 @@
 
 .rs__time-face {
   position: absolute;
-  inset: 0;
+  inset: 0 0 4px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -670,7 +744,8 @@
   display: block;
   width: 4rem;
   height: 2rem;
-  padding-inline: var(--space-1);
+  /* No room to spare at the right: "1 h 30 min" just fits. */
+  padding: 2px 0 0 var(--space-1);
   background: transparent;
   border: var(--line-control) solid transparent;
   border-radius: var(--radius-sm);
@@ -724,7 +799,9 @@
   align-items: center;
   width: 4rem;
   height: 2rem;
-  padding-inline: calc(var(--space-1) + var(--line-control));
+  /* The sign hangs left of the length it covers, so "−1 h 30 min" ends
+     before the column's line. */
+  padding: 2px 0 0 var(--line-control);
   background: var(--bg);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -773,10 +850,11 @@
 /* Fields that read as the printed text until touched: the box appears on
    hover and on the row in hand, the ink edge on focus. */
 .rs__plain.input {
+  width: calc(100% + var(--space-2));
   height: auto;
   min-height: 2rem;
   margin-inline-start: calc(var(--space-2) * -1);
-  padding: 0.1875rem var(--space-2);
+  padding-inline: var(--space-2);
   background: transparent;
   border-color: transparent;
   line-height: var(--leading-snug);
@@ -803,11 +881,18 @@
   border-color: var(--ink) !important;
 }
 
+/* The title, key, length, time and cells of a row share one baseline: each
+   is padded down (or up) to the key's, which is centred in its 2rem field. */
 .rs__title.input {
   flex: 1 1 auto;
   min-width: 0;
+  padding-block: 5px 1px;
   font-size: var(--text-md);
   font-weight: 700;
+}
+
+.rs__title.input:lang(ta) {
+  padding-block: 4px 1px;
 }
 
 .rs__title.input::placeholder {
@@ -874,27 +959,57 @@
   --btn-h: 1.75rem;
 }
 
-/* A song: its key, as on the checklist's song head ("Key D"). */
+/* A song's key: the checklist's picker at one width, so the letters line up
+   down the sheet. On the table the column head names it; stacked, the word
+   "Key" does. */
 .rs__key {
   flex: none;
 }
 
+.rs__key .field {
+  width: 4.25rem;
+}
+
 .rs__key .input {
+  width: 100%;
+  min-width: 0;
   height: 2rem;
+  padding-inline: var(--space-2) 1.25rem;
+  background: transparent;
+  field-sizing: fixed;
 }
 
-/* Its box shows on hover and on the row in hand. Hover only where there is
-   one: a tap mustn't leave a box behind. */
+/* In hand and in use it looks as the row's other fields do. */
+.rs__key .input:focus {
+  outline: none;
+  background: var(--bg);
+  border-color: var(--ink);
+}
+
+/* At rest it's the letter alone, as printed. Its box and caret show on the
+   row in hand, and on hover where there is one: a tap mustn't leave a box
+   behind. */
+.rs__row:not([data-inhand]) .rs__key .input {
+  border-color: transparent;
+}
+
+.rs__row:not([data-inhand]) .rs__key .combobox__caret {
+  visibility: hidden;
+}
+
 @media (hover: hover) {
-  .rs__row:not(:hover):not([data-inhand]) .rs__key .input:not([aria-invalid='true']) {
-    border-color: transparent;
+  .rs__row:not([data-inhand]):hover .rs__key .input {
+    border-color: var(--border-strong);
+  }
+
+  .rs__row:not([data-inhand]):hover .rs__key .combobox__caret {
+    visibility: visible;
   }
 }
 
-@media (hover: none) {
-  .rs__row:not([data-inhand]) .rs__key .input:not([aria-invalid='true']) {
-    border-color: transparent;
-  }
+/* On the table a song with no key leaves its slot blank, like any empty cell. */
+.rs[data-layout='table'] .rs__row:not([data-inhand]) .rs__key .input::placeholder {
+  color: transparent;
 }
 
 /* ---- team cells --------------------------------------------------------- */
@@ -914,9 +1029,13 @@
 }
 
 .rs__cell .rs__plain.input {
-  width: calc(100% + var(--space-2));
+  padding-block: 7px 2px;
   font-size: var(--text-sm);
   white-space: pre-wrap;
+}
+
+.rs__cell .rs__plain.input:lang(ta) {
+  padding-block: 6px 1px;
 }
 
 .rs__tools {
@@ -1006,13 +1125,18 @@
 
 /* ---- the service line ---------------------------------------------------- */
 
-/* The row that starts the service, mid-section: a rule across the whole
-   sheet, margin included (no other row's rule reaches the margin), and
-   "Service starts" in the margin's small capitals over the time. Not a box
-   round the time: a 2px ink box is the focus ring. The words are a
-   toggletip that says how to move the line. */
+/* The row that starts the service, mid-section: an ink rule across the whole
+   sheet, where every other row's line is a grey hairline, and "Service
+   starts" in the margin's small capitals over the time. Not a box round the
+   time: a 2px ink box is the focus ring. The words are a toggletip that says
+   how to move the line. */
 .rs__row[data-anchor] {
   padding-top: 1.625rem;
+}
+
+/* The column lines reach up beside the words, to the rule. */
+.rs[data-layout='table'] .rs__row[data-anchor] :is(.rs__detail, .rs__cell)::before {
+  top: -1.625rem;
 }
 
 /* Its grip, and the bar of the row selected, start under the words. */
@@ -1021,14 +1145,21 @@
   top: calc(1.625rem + 2px);
 }
 
+/* Over the hairline of the row above, so the two don't read as a double line. */
 .rs__row[data-anchor]::before {
   content: '';
   position: absolute;
+  z-index: 1;
   left: 0;
   right: 0;
-  top: 0;
+  top: -1px;
   height: var(--line-control);
   background: var(--ink);
+}
+
+/* On the sheet's first row the line above belongs to the heads, which lie over it. */
+.rs__item:first-child > .rs__row[data-anchor]::before {
+  top: 0;
 }
 
 .rs__startlabel {
@@ -1062,6 +1193,7 @@
 
 .rs__startlabel--inline {
   min-height: 1.5rem;
+  padding: 2px var(--space-1) 0;
 }
 
 /* The toggletip's help. */
@@ -1144,6 +1276,7 @@
 .rs[data-layout='stack'] .rs__len {
   width: 4.75rem;
   height: 1.5rem;
+  padding: 0 var(--space-1);
   text-align: right;
 }
 
@@ -1215,6 +1348,16 @@
     [tools-end];
 }
 
+/* The name has the band to itself, up to the ⋯: "Add a row" always shows
+   under the section, so the band doesn't repeat it. */
+.rs[data-layout='stack'] .rs__secadd {
+  display: none;
+}
+
+.rs[data-layout='stack'] .rs__sechead .mdset__title {
+  max-width: none;
+}
+
 .rs[data-layout='stack'] .rs__secfoot {
   position: static;
   height: auto;
@@ -1242,6 +1385,7 @@
   }
 
   .rs__time-face {
+    inset: 0;
     font-size: var(--text-md);
     padding-inline-end: calc(var(--space-1) + var(--line-control));
   }
@@ -1273,14 +1417,23 @@
     margin-inline-start: auto;
   }
 
-  /* The title keeps the line; the key goes under it. */
+  /* The title keeps the line; the key goes under it, where the title's words
+     start. With no key, its field hangs out as the others do. */
+  .rs__key {
+    margin-inline-start: var(--line-control);
+  }
+
+  .rs__key[data-empty] {
+    margin-inline-start: calc(var(--space-2) * -1);
+  }
+
   .rs__titleline {
     flex-wrap: wrap;
     row-gap: 0;
   }
 
   .rs__title.input {
-    flex-basis: 100%;
+    flex-basis: calc(100% + var(--space-2));
   }
 
   /* "Service starts" takes two lines in the 72px margin. */
@@ -1293,10 +1446,24 @@
     top: calc(2.5rem + 2px);
   }
 
-  /* The section line wraps here, so "service starts here" starts its own
-     line: no dot to lead it. */
-  .rs__secstarts > [aria-hidden='true'] {
-    display: none;
+  /* The name fills the band's line, up to the ⋯; "service starts here" goes
+     under it. */
+  .rs__sechead {
+    align-items: start;
+  }
+
+  .rs__secline {
+    flex-wrap: wrap;
+  }
+
+  .rs__sechead .mdset__title {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .rs__secstarts {
+    flex-basis: 100%;
+    padding-inline-start: calc(var(--space-3) + var(--line-control));
   }
 
   .rs__startlabel {
@@ -1444,19 +1611,24 @@
 
 /* ---- forced colours (high contrast) ------------------------------------- */
 
-/* Forced colours drop fills: the service line and the hairlines (drawn as
-   fills) would vanish, the row in hand would lose its reversed time, and the
-   time field's own text would show through the figures drawn over it. */
+/* Forced colours drop fills: the section bands and the service line (drawn
+   as a fill) would vanish, the row in hand would lose its reversed time, and
+   the time field's own text would show through the figures drawn over it. The
+   table's lines step back to grey, so the service line still stands out. */
 @media (forced-colors: active) {
+  .rs__sechead {
+    border: var(--line-control) solid CanvasText;
+  }
+
   .rs__row[data-anchor]::before {
     forced-color-adjust: none;
     background: CanvasText;
   }
 
-  .rs__row::after,
-  .rs__head::after {
-    forced-color-adjust: none;
-    background: GrayText;
+  .rs__head,
+  .rs__row,
+  .rs[data-layout='table'] :is(.rs__detailhead, .rs__detail, .rs__cell)::before {
+    border-color: GrayText;
   }
 
   .rs__row[data-inhand] .rs__time-num {

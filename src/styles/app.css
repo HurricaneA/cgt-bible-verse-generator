@@ -472,11 +472,13 @@
   font-weight: 600;
 }
 
-/* The runsheet: a landscape page, its times in the margin. */
+/* The runsheet: a page of its export, in the export's own fixed colours. */
 .shot-run {
   --sheet-ink: #111111;
   --sheet-muted: #555555;
-  --sheet-rule: #d6d6d6;
+  --sheet-line: #b8b8b8;
+  --sheet-band: #1e4d3a;
+  --sheet-song: #dcebe2;
 
   display: grid;
   padding: var(--space-4) var(--space-5) var(--space-5);
@@ -503,87 +505,74 @@
   color: var(--sheet-muted);
 }
 
-.shot-run__table,
-.shot-run__row {
-  display: grid;
-  grid-template-columns: 3.75rem minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: var(--space-2);
-}
-
 .shot-run__table {
   margin-top: var(--space-3);
 }
 
-.shot-run__head {
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--sheet-rule);
+/* Every cell but the first draws the line on its left, the row's full height. */
+.shot-run__row {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--sheet-line);
+}
+
+.shot-run__row > * {
+  padding: 0.3125rem 0.375rem 0.25rem;
+}
+
+.shot-run__row > * + * {
+  border-left: 1px solid var(--sheet-line);
+}
+
+.shot-run__row[data-song] {
+  background: var(--sheet-song);
+}
+
+.shot-run__row--head {
   font-size: 0.5625rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.shot-run__head:first-child {
-  text-align: right;
-  border-bottom-color: transparent;
+.shot-run__row--head > * {
+  padding-block: 0.125rem;
 }
 
-.shot-run__row {
-  position: relative;
-  grid-column: 1 / -1;
-  align-items: baseline;
-  padding-block: var(--space-1);
-  border-bottom: 1px solid var(--sheet-rule);
-}
-
-.shot-run__row > *:first-child {
-  justify-self: end;
-}
-
-.shot-run__row[data-starts] {
-  padding-top: 1rem;
-  border-top: var(--line-control) solid var(--sheet-ink);
-}
-
-.shot-run__starts {
-  position: absolute;
-  top: 3px;
-  left: 0;
-  width: 3.75rem;
-  text-align: right;
-  font-size: 0.5rem;
+/* The section, across every column. */
+.shot-run__band {
+  display: block;
+  padding: 0.25rem 0.375rem 0.1875rem;
+  background: var(--sheet-band);
+  font-size: 0.625rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: #ffffff;
 }
 
 .shot-run__time {
-  display: grid;
-  justify-items: end;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.shot-run__time small {
-  display: none;
-}
-
-.shot-run__len {
   font-size: 0.5625rem;
   font-weight: 600;
   color: var(--sheet-muted);
-}
-
-.shot-run__detail {
-  font-weight: 700;
-}
-
-.shot-run__key {
-  margin-left: var(--space-1);
-  font-weight: 700;
   white-space: nowrap;
+}
+
+/* On the titles' baseline, whatever its size. */
+.shot-run__time b {
+  margin-right: 1px;
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sheet-ink);
+}
+
+/* The title, then the key in a slot of its own, so the letters line up. */
+.shot-run__detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.125rem;
+  column-gap: 0.25rem;
+  font-weight: 700;
 }
 
 @media (max-width: 48rem) {

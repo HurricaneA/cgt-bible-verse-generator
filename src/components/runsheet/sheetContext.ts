@@ -30,6 +30,12 @@ export interface Sheet {
   moveSection: (id: string, by: -1 | 1) => void
   /** A new row, which takes focus. Returns its id. */
   addRow: (at: RowPlace, fields?: Partial<RunItem>) => string
+  /**
+   * A new section, whose name takes focus; at the end of the sheet when no
+   * place is given. Put above a row, it takes that row and the ones after it;
+   * otherwise it comes with one empty row.
+   */
+  addSection: (at?: RowPlace) => void
   /** A field of a row, once it's on the page. */
   focus: (rowId: string, field: RowField) => void
   /** Out of a section from the keyboard: the next section's name, else "Add a section". */

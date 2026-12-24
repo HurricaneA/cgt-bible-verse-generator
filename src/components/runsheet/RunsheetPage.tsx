@@ -493,16 +493,23 @@ export default function RunsheetPage() {
     return row.id
   }
 
-  function addSection() {
+  function addSection(at?: RowPlace) {
+    const before = latest()
+    if (!before) return
     const section = newSection('')
-    const row = newItem()
-    edit([
-      { type: 'addRow', row: section },
-      { type: 'addRow', row },
-    ])
-    requestAnimationFrame(() =>
-      sheetRef.current?.querySelector<HTMLInputElement>(`[data-section-id="${section.id}"] .mdset__title`)?.focus(),
-    )
+    const actions: RunsheetAction[] = [{ type: 'addRow', row: section, at }]
+    // Put above a row, the section already has rows: that one and the ones
+    // after it. Anywhere else it starts with an empty one. Neither moves a
+    // time: a section takes none, and a new row has no length yet.
+    const rows = apply(before, actions).rows
+    const next = rows[rows.indexOf(section) + 1]
+    if (!next || !isItem(next)) actions.push({ type: 'addRow', row: newItem(), at: { after: section.id } })
+    edit(actions)
+    requestAnimationFrame(() => {
+      const name = sheetRef.current?.querySelector<HTMLInputElement>(`[data-section-id="${section.id}"] .mdset__title`)
+      name?.focus({ preventScroll: true })
+      name?.scrollIntoView({ block: 'nearest' })
+    })
   }
 
   function leaveSection(sectionId: string | null) {
@@ -767,6 +774,7 @@ export default function RunsheetPage() {
     moveRow,
     moveSection,
     addRow,
+    addSection,
     focus: focusRow,
     leaveSection,
   }
@@ -935,18 +943,22 @@ export default function RunsheetPage() {
                   <span className="rs__colname rs__colname--time" aria-hidden="true">
                     Time
                   </span>
-                  <span className="rs__colname rs__colname--detail" aria-hidden="true">
-                    Detail
-                  </span>
+                  <div className="rs__detailhead" aria-hidden="true">
+                    <span className="rs__colname">Detail</span>
+                    <span className="rs__colname rs__colname--key">Key</span>
+                  </div>
                   {rs.columns.map((col, i) => (
-                    <input
-                      key={col.id}
-                      className="rs__colname-input"
-                      aria-label={`Column ${i + 1} name`}
-                      placeholder={`Column ${i + 1}`}
-                      value={col.name}
-                      onChange={(e) => edit({ type: 'renameColumn', id: col.id, name: e.target.value }, `col:${col.id}`)}
-                    />
+                    <div key={col.id} className="rs__cell">
+                      <input
+                        className="rs__colname-input"
+                        aria-label={`Column ${i + 1} name`}
+                        placeholder={`Column ${i + 1}`}
+                        value={col.name}
+                        onChange={(e) =>
+                          edit({ type: 'renameColumn', id: col.id, name: e.target.value }, `col:${col.id}`)
+                        }
+                      />
+                    </div>
                   ))}
                   <div className="rs__tools">
                     {columnsButton}
@@ -985,7 +997,7 @@ export default function RunsheetPage() {
                     variant="secondary"
                     size="sm"
                     leftSection={<IconPlus size={16} aria-hidden="true" />}
-                    onClick={addSection}
+                    onClick={() => addSection()}
                   >
                     Add a section
                   </Button>

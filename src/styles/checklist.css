@@ -1586,7 +1586,7 @@
 }
 
 /* Split (ExportPane's `split`): the controls in a column beside the pages,
-   for a pane as wide as the window, as the runsheet's landscape pages want. */
+   for a pane as wide as the window, as the runsheet's pages want. */
 .mdpreview--split {
   display: grid;
   align-items: start;
