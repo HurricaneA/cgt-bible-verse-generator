@@ -9,7 +9,6 @@ export const CONFIG = {
   marginLeft: 180,
   marginRight: 180,
   titleMarginLeft: 280,   // title sits more inward than verse text
-  titleMarginRight: 280,
   titleFontPt: 12,       // 300 DPI → ~50px
   verseFontPt: 19,       // 300 DPI → ~79px
   lineSpacingPt: 18,     // verse line height
@@ -134,5 +133,3 @@ export const LIMITS = {
   ltVerseFontPt: { min: 6, max: 30, step: 1 },
   ltLineSpacingPt: { min: 6, max: 36, step: 1 },
 } as const
-
-export const TITLE_PX = ptToPx(CONFIG.titleFontPt)

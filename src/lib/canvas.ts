@@ -1,6 +1,5 @@
 import {
   CONFIG,
-  TITLE_PX,
   ptToPx,
   DEFAULT_SETTINGS,
 } from './config'
@@ -12,7 +11,7 @@ const MIN_VERSE_PX = 36
 
 const VERSE_WORD_SPACING = '8px'
 
-/** #rrggbb -> rgba(...) with the given alpha (for the separator / page number). */
+/** #rrggbb -> rgba(...) with the given alpha (e.g. for the separator). */
 export function withAlpha(hex: string, alpha: number): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
   if (!m) return hex
@@ -22,8 +21,7 @@ export function withAlpha(hex: string, alpha: number): string {
 
 export const TAMIL_FONT = `'Tharmini', sans-serif`
 // A system face, so the canvas never races a webfont: only Tharmini is
-// explicitly awaited before rendering. Shared by the title and the page number
-// so all English text on a slide is set in one face.
+// explicitly awaited before rendering.
 const ENGLISH_FONT = `Arial, Helvetica, sans-serif`
 
 export function wrapText(
@@ -115,8 +113,6 @@ function computePageFontPx(
 function renderCanvas(
   canvas: HTMLCanvasElement,
   verses: VerseData[],
-  page: number,
-  totalPages: number,
   bookInfo: BookInfo,
   fontPx: number,
   settings: RenderSettings,
@@ -191,19 +187,6 @@ function renderCanvas(
     }
     y += verseGap
   }
-
-  // Page indicator
-  if (totalPages > 1) {
-    ctx.textAlign = 'right'
-    ctx.wordSpacing = '0px'
-    ctx.font = `bold ${TITLE_PX}px ${ENGLISH_FONT}`
-    ctx.fillStyle = withAlpha(settings.textColor, 0.45)
-    ctx.fillText(
-      `${page} / ${totalPages}`,
-      canvasWidth - CONFIG.titleMarginRight,
-      canvasHeight - 40,
-    )
-  }
 }
 
 export function createPages(
@@ -225,7 +208,7 @@ export function createPages(
   const areaH = verseArea(settings).height
   const pages = paginateVerses(verses, tmpCtx, maxW, areaH, settings)
 
-  return pages.map((pageVerses, i) => {
+  return pages.map((pageVerses) => {
     const fontPx = computePageFontPx(
       pageVerses,
       tmpCtx,
@@ -237,7 +220,7 @@ export function createPages(
     const canvas = document.createElement('canvas')
     canvas.width = CONFIG.canvasWidth
     canvas.height = CONFIG.canvasHeight
-    renderCanvas(canvas, pageVerses, i + 1, pages.length, bookInfo, fontPx, settings)
+    renderCanvas(canvas, pageVerses, bookInfo, fontPx, settings)
     return {
       canvas,
       dataUrl: canvas.toDataURL('image/png'),
