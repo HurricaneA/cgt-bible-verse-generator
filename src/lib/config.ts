@@ -40,6 +40,9 @@ export function ptToPx(pt: number): number {
   return Math.round((pt * CONFIG.canvasDPI) / 72)
 }
 
+/** Verses centred in the space under the title, or starting at a set height on every slide. */
+export type VersePlacement = 'centred' | 'fixed'
+
 /** User-tunable render options (persisted in the browser; see useRenderSettings). */
 export interface RenderSettings {
   /** horizontal inset of the title from each edge, px */
@@ -52,6 +55,10 @@ export interface RenderSettings {
   lineSpacingPt: number
   /** verse font size in points (on the 300-DPI canvas) — auto-shrinks if a page overflows */
   verseFontPt: number
+  /** where the verses sit on a slide */
+  versePlacement: VersePlacement
+  /** baseline Y of the first verse line, px — only used when the placement is 'fixed' */
+  verseStartY: number
   /** text colour for title + verses, hex (#rrggbb) */
   textColor: string
   /** background colour, hex (#rrggbb) */
@@ -88,6 +95,8 @@ export const DEFAULT_SETTINGS: RenderSettings = {
   titleY: CONFIG.titleBaselineY,
   lineSpacingPt: CONFIG.lineSpacingPt,
   verseFontPt: CONFIG.verseFontPt,
+  versePlacement: 'centred',
+  verseStartY: CONFIG.verseStartY,
   textColor: CONFIG.textColor,
   bgColor: CONFIG.bgColor,
   ltSideMargin: CONFIG.ltSideMargin,
@@ -112,6 +121,7 @@ export const LIMITS = {
   titleY: { min: 100, max: 340, step: 5 },
   lineSpacingPt: { min: 6, max: 48, step: 1 },
   verseFontPt: { min: 6, max: 40, step: 1 },
+  verseStartY: { min: 150, max: 400, step: 5 },
   ltSideMargin: { min: 0, max: 400, step: 1 },
   ltBottomMargin: { min: 0, max: 400, step: 1 },
   ltBoxHeight: { min: 80, max: 760, step: 2 },
@@ -126,5 +136,3 @@ export const LIMITS = {
 } as const
 
 export const TITLE_PX = ptToPx(CONFIG.titleFontPt)
-export const VERSE_Y = CONFIG.verseStartY
-export const VERSE_AREA_H = CONFIG.canvasHeight - CONFIG.marginBottom - VERSE_Y

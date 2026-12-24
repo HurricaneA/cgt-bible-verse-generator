@@ -179,7 +179,7 @@ export default function App() {
               <Step
                 number={3}
                 title="Preview and export"
-                description="Adjust anything on the right; the preview updates as you go. Then download the PNGs."
+                description="Adjust anything on the right; the preview updates after each change. Then download the PNGs."
                 state={stepState(3)}
                 last
               >

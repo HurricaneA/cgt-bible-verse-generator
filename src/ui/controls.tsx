@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, DragEvent, ReactNode, RefObject, TextareaHTMLAttributes } from 'react'
 import {
   IconCheck,
@@ -14,7 +14,13 @@ import { IconButton } from './Button'
 /* ---- Slider -------------------------------------------------------------
  * Native <input type=range>: keyboard, ARIA and screen-reader support for
  * free. Only the skin is ours. `--pct` drives the filled portion of the track.
+ *
+ * The thumb, track and readout move live; onChange waits until the adjustment
+ * is done, because it redraws every image.
  */
+
+// The keys that move a range input.
+const SLIDER_KEYS = /^(Arrow|Page|Home|End)/
 
 interface SliderProps {
   label: string
@@ -22,6 +28,7 @@ interface SliderProps {
   min: number
   max: number
   step: number
+  /** Called once the adjustment is done: on release, not while it moves. */
   onChange: (v: number) => void
   /** Rendered readout; defaults to `${value}${unit}`. */
   format?: (v: number) => string
@@ -41,8 +48,45 @@ export function Slider({
   disabled,
 }: SliderProps) {
   const id = useId()
-  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
-  const readout = format ? format(value) : `${value}${unit}`
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [draft, setDraft] = useState<number | null>(null)
+  const shown = draft ?? value
+  const pct = max > min ? ((shown - min) / (max - min)) * 100 : 0
+  const readout = format ? format(shown) : `${shown}${unit}`
+
+  // The latest of each, for events that can run before the next render.
+  const live = useRef({ draft, value, onChange })
+  live.current = { draft, value, onChange }
+  const keyHeld = useRef(false)
+
+  function track(next: number | null) {
+    live.current.draft = next
+    setDraft(next)
+  }
+
+  function commit() {
+    const { draft, value, onChange } = live.current
+    keyHeld.current = false
+    if (draft === null) return
+    track(null)
+    if (draft !== value) onChange(draft)
+  }
+
+  // React's onChange is the native `input` event, which fires all through a
+  // drag. The native `change` fires on release, and for assistive tech. A held
+  // arrow key fires it on every repeat, so that waits for keyup.
+  useEffect(() => {
+    const el = inputRef.current
+    const onRelease = () => {
+      if (!keyHeld.current) commit()
+    }
+    el?.addEventListener('change', onRelease)
+    return () => el?.removeEventListener('change', onRelease)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Changed from outside, e.g. by Reset: that wins over a draft.
+  useLayoutEffect(() => track(null), [value])
 
   return (
     <div>
@@ -56,15 +100,25 @@ export function Slider({
       </div>
       <input
         id={id}
+        ref={inputRef}
         className="slider__input"
         type="range"
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={shown}
         disabled={disabled}
         aria-valuetext={readout}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => track(Number(e.target.value))}
+        onKeyDown={(e) => {
+          if (SLIDER_KEYS.test(e.key)) keyHeld.current = true
+        }}
+        onKeyUp={() => {
+          if (keyHeld.current) commit()
+        }}
+        onBlur={commit}
+        // An interrupted touch ends without a `change`.
+        onTouchCancel={commit}
         style={{ '--pct': `${pct}%` } as CSSProperties}
       />
     </div>

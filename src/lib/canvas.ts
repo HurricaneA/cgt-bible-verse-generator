@@ -1,8 +1,6 @@
 import {
   CONFIG,
   TITLE_PX,
-  VERSE_Y,
-  VERSE_AREA_H,
   ptToPx,
   DEFAULT_SETTINGS,
 } from './config'
@@ -11,6 +9,8 @@ import type { VerseData, BookInfo, GeneratedPage } from '../types'
 
 // Auto-shrink stops here; a smaller size is only used when it was chosen.
 const MIN_VERSE_PX = 36
+
+const VERSE_WORD_SPACING = '8px'
 
 /** #rrggbb -> rgba(...) with the given alpha (for the separator / page number). */
 export function withAlpha(hex: string, alpha: number): string {
@@ -47,17 +47,26 @@ export function wrapText(
   return lines
 }
 
+/** The space for verses: the first line's baseline, and the height from there to the bottom margin. */
+function verseArea(settings: RenderSettings): { top: number; height: number } {
+  const top = settings.versePlacement === 'fixed' ? settings.verseStartY : CONFIG.verseStartY
+  return { top, height: CONFIG.canvasHeight - CONFIG.marginBottom - top }
+}
+
 function paginateVerses(
   verses: VerseData[],
   ctx: CanvasRenderingContext2D,
   maxTextWidth: number,
-  lineSpacingPt: number,
-  verseFontPt: number,
+  areaH: number,
+  settings: RenderSettings,
 ): VerseData[][] {
-  const versePx = ptToPx(verseFontPt)
+  const versePx = ptToPx(settings.verseFontPt)
   ctx.font = `bold ${versePx}px ${TAMIL_FONT}`
-  const lineH = ptToPx(lineSpacingPt)
+  const lineH = ptToPx(settings.lineSpacingPt)
   const verseGap = Math.round(versePx * 0.5)
+  // The gap after a slide's last verse is blank, so from a fixed start it takes
+  // no room. Centred slides still count it, so their splits don't change.
+  const lastGap = settings.versePlacement === 'fixed' ? verseGap : 0
   const pages: VerseData[][] = []
   let page: VerseData[] = []
   let y = 0
@@ -65,7 +74,7 @@ function paginateVerses(
   for (const v of verses) {
     const lines = wrapText(`${v.verse}. ${v.text}`, maxTextWidth, ctx)
     const h = lines.length * lineH + verseGap
-    if (y + h > VERSE_AREA_H && page.length > 0) {
+    if (y + h - lastGap > areaH && page.length > 0) {
       pages.push(page)
       page = []
       y = 0
@@ -77,7 +86,7 @@ function paginateVerses(
   return pages
 }
 
-// Returns the largest font size at which all verses on a page fit within VERSE_AREA_H.
+// Returns the largest font size at which all verses on a page fit within areaH.
 // Handles the case where a single long verse won't fit at the chosen font by scaling down.
 function computePageFontPx(
   verses: VerseData[],
@@ -85,6 +94,7 @@ function computePageFontPx(
   maxW: number,
   lineSpacingPt: number,
   verseFontPt: number,
+  areaH: number,
 ): number {
   const chosenPx = ptToPx(verseFontPt)
   const minPx = Math.min(MIN_VERSE_PX, chosenPx)
@@ -97,7 +107,7 @@ function computePageFontPx(
       h += wrapText(`${v.verse}. ${v.text}`, maxW, ctx).length * lineH + verseGap
     }
     h -= verseGap
-    if (h <= VERSE_AREA_H) return fontPx
+    if (h <= areaH) return fontPx
   }
   return minPx
 }
@@ -156,20 +166,23 @@ function renderCanvas(
     settings.titleY,
   )
 
-  // Measure verse block height for vertical centering
+  const area = verseArea(settings)
+  let y = area.top
   ctx.font = `bold ${fontPx}px ${TAMIL_FONT}`
-  let blockH = 0
-  for (const v of verses) {
-    blockH += wrapText(`${v.verse}. ${v.text}`, maxW, ctx).length * lineH + verseGap
+  if (settings.versePlacement === 'centred') {
+    // Measure verse block height for vertical centering
+    let blockH = 0
+    for (const v of verses) {
+      blockH += wrapText(`${v.verse}. ${v.text}`, maxW, ctx).length * lineH + verseGap
+    }
+    blockH -= verseGap
+    y += Math.max(0, Math.floor((area.height - blockH) / 2))
   }
-  blockH -= verseGap
-
-  let y = VERSE_Y + Math.max(0, Math.floor((VERSE_AREA_H - blockH) / 2))
 
   // Draw verses — bold, centered
   ctx.fillStyle = settings.textColor
   ctx.textAlign = 'center'
-  ctx.wordSpacing = '8px'
+  ctx.wordSpacing = VERSE_WORD_SPACING
   for (const v of verses) {
     const lines = wrapText(`${v.verse}. ${v.text}`, maxW, ctx)
     for (const line of lines) {
@@ -203,8 +216,14 @@ export function createPages(
   tmp.height = CONFIG.canvasHeight
   const tmpCtx = tmp.getContext('2d')!
 
+  // From a fixed start the text can run right down to the margin, so it's
+  // measured with the word spacing it's drawn with. Centred slides are measured
+  // without it, as they always have been, so their splits don't change.
+  if (settings.versePlacement === 'fixed') tmpCtx.wordSpacing = VERSE_WORD_SPACING
+
   const maxW = CONFIG.canvasWidth - CONFIG.marginLeft - CONFIG.marginRight
-  const pages = paginateVerses(verses, tmpCtx, maxW, settings.lineSpacingPt, settings.verseFontPt)
+  const areaH = verseArea(settings).height
+  const pages = paginateVerses(verses, tmpCtx, maxW, areaH, settings)
 
   return pages.map((pageVerses, i) => {
     const fontPx = computePageFontPx(
@@ -213,6 +232,7 @@ export function createPages(
       maxW,
       settings.lineSpacingPt,
       settings.verseFontPt,
+      areaH,
     )
     const canvas = document.createElement('canvas')
     canvas.width = CONFIG.canvasWidth

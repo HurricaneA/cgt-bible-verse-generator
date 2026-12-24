@@ -1,7 +1,7 @@
 import { IconRestore } from '@tabler/icons-react'
 import { Button } from '../ui/Button'
-import { Slider, ColorField, FileDrop, Disclosure } from '../ui/controls'
-import { LIMITS, type RenderSettings } from '../lib/config'
+import { Slider, ColorField, FileDrop, Disclosure, Segmented } from '../ui/controls'
+import { LIMITS, type RenderSettings, type VersePlacement } from '../lib/config'
 import type { OutputMode } from '../types'
 
 interface Props {
@@ -12,6 +12,11 @@ interface Props {
   frameName: string | null
   onFramePick: (file: File | null) => void
 }
+
+const PLACEMENTS: { value: VersePlacement; label: string }[] = [
+  { value: 'centred', label: 'Centred' },
+  { value: 'fixed', label: 'Fixed start' },
+]
 
 const TEXT_SWATCHES = ['#ffffff', '#000000', '#ffd43b', '#ff6b6b', '#4dabf7', '#69db7c']
 const BG_SWATCHES = ['#000000', '#ffffff', '#1a1b1e', '#2b2d42', '#0b3d2e', '#3b0d11']
@@ -162,6 +167,26 @@ export default function RenderControls({
             </Disclosure>
 
             <Disclosure title="Verse text" defaultOpen>
+              <div>
+                <div className="slider__head">
+                  <span className="slider__label">Position</span>
+                </div>
+                <Segmented
+                  label="Position"
+                  value={settings.versePlacement}
+                  onChange={(v) => update('versePlacement', v)}
+                  options={PLACEMENTS}
+                />
+              </div>
+              {settings.versePlacement === 'fixed' && (
+                <Slider
+                  label="Start position"
+                  unit="px"
+                  value={settings.verseStartY}
+                  {...LIMITS.verseStartY}
+                  onChange={(v) => update('verseStartY', v)}
+                />
+              )}
               <Slider
                 label="Font size"
                 unit="pt"
