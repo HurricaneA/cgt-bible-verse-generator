@@ -47,20 +47,20 @@ Operate. The controls are standard web controls. The Song book world lends type,
 ## Constraints
 
 - **Accessibility:**
-  - WCAG 2.1 AA in both themes. The lowest text ratio is 6.0:1 (muted text on a song's tint, amendment 7); the brand line on the cloth is 6.35:1. Every other page text is 7:1 or better.
+  - WCAG 2.1 AA in both themes. With the usual colours the lowest text ratio is 6.0:1 (muted text on a song's tint, amendment 7); with colours the user chooses, words keep at least 4.5:1 (amendment 13); the brand line on the cloth is 6.35:1. Every other page text is 7:1 or better.
   - Colour never carries state alone. Moves are shown in words ("+2 min"), songs by their key, and the service start by a rule and words.
 - **Colour:**
   - No orange, ember, glow, cream or parchment.
-  - The page takes two greens and no other colour (amendment 7): a section's band is the cloth, and a song's row a pale tint of it. Everything else on the page is black, white and grey.
-  - Fluro's yellow is out.
+  - The page takes two greens (amendment 7): a section's band is the cloth, and a song's row a pale tint of it. Everything else on the page is black, white and grey. The user may choose other colours for the bands, the song rows and the lines (amendment 13); the app offers no colour anywhere else on the page.
+  - Fluro's yellow is out as the usual colour. A user may choose a yellow.
 - **Form:**
   - No gradients, glass, shadows or rounded cards. Radius is 2px, control borders 1.5px, the foot's and file bar's rules 3px.
 - **Motion:**
   - 150 to 250ms state transitions only, and `prefers-reduced-motion` is respected.
 - **Build:**
-  - No component library. Two new tokens, `--song-row` and `--table-line` (amendments 7 and 11). The only runsheet-local custom properties are `--rs-cols`, `--rs-gap` and `--rs-docbar-h`.
+  - No component library. The table's colours come from `src/lib/runsheet-colors.ts` as custom properties on the runsheet's root, `--song-row` and `--table-line` among them (amendments 7, 11 and 13). The other runsheet-local ones are `--rs-cols`, `--rs-gap` and `--rs-docbar-h`.
   - Hind Madurai only, on screen and in print.
-- **Print** follows the Photocopy Rule: #ffffff paper, #111111 ink, #555555 muted, and from amendments 7 and 11 #1e4d3a bands, #dcebe2 song rows and #b8b8b8 lines, in both themes.
+- **Print** follows the Photocopy Rule: #ffffff paper, #111111 ink, #555555 muted, and from amendments 7 and 11 #1e4d3a bands, #dcebe2 song rows and #b8b8b8 lines, or the colours chosen in their place (amendment 13), in both themes.
 - **Settled with the user:**
   - The service time is the anchor.
   - One .md file per service, plus "Duplicate for another service…".
@@ -70,7 +70,7 @@ Operate. The controls are standard web controls. The Song book world lends type,
 
 ## Amendments after the mock
 
-Decisions made after the mock: 1–3 by the user after the mock, 4–5 by the user after the build review, and 6 a correction. 7–12 came later and have their own heading. They override the mock and replace the parts of this brief they touch; those parts below have been rewritten to match.
+Decisions made after the mock: 1–3 by the user after the mock, 4–5 by the user after the build review, and 6 a correction. 7–13 came later and have their own heading. They override the mock and replace the parts of this brief they touch; those parts below have been rewritten to match.
 
 1. **Tighter rows.**
    - A row with no notes is one line tall. On the wide table the length sits beside the time, not under it, so it adds no height.
@@ -91,7 +91,7 @@ Decisions made after the mock: 1–3 by the user after the mock, 4–5 by the us
 
 ## Amendments, 24 December 2026
 
-Asked for by the user after comparing the runsheet with their Fluro sheet. They override what's above and below where the two differ; those parts have been rewritten to match.
+Asked for by the user: 7–12 after comparing the runsheet with their Fluro sheet, 13 after seeing those built. They override what's above and below where the two differ; those parts have been rewritten to match.
 
 7. **Colour tells sections and songs apart.**
    - The user asked for colour, so differentiation like Fluro's is in. Its yellow is not: the two greens come from the cloth.
@@ -109,15 +109,21 @@ Asked for by the user after comparing the runsheet with their Fluro sheet. They 
    - The export has a page choice, Landscape | Portrait, over the format, PDF | Image. Landscape is the default, and the choice is remembered.
    - Portrait is allowed to shrink text, because the user wants the service on one page. Its columns first trade width; then the text goes down, no further than 80%. If the sheet is too long even then, it stays full size and takes the pages it needs. The export view says which happened.
    - Landscape is not allowed to: amendment 5 holds there.
+13. **The user can change the colours.**
+   - Three of them: the sections' bands, the song rows and the table's lines. Amendments 7 and 11 give the usual ones, which stay until something else is chosen.
+   - "Colours", in the bar between "Edit details" and "Duplicate for another service…", opens a tray like Duplicate's: a small sample of the table, the three colour fields with six named swatches each, a line on where they apply, and "Back to the usual colours", with Undo.
+   - One choice for every runsheet in this browser, kept in localStorage (`tamil-bible-runsheet-colors`). It isn't in the .md or the editable copy, so the file format is as it was. No themes, no import or export, no colours per runsheet.
+   - On screen in both themes, in the PDF and in the image. The header, the export pane, the MD checklist, the chord sheets and Home's sample keep their colours.
+   - Words stay readable whatever is chosen. A band's words are white or ink, whichever stands out more. A song colour too strong for words is drawn paler, and the tray says so. A band about as pale as the page is ruled above and below. The dark theme draws darker shades of the same hues; print is always light.
 
 ## Direction contract
 
 THESIS: The runsheet is the timetable page of the same song book. The service's times sit in the margin column, where the checklist puts its song numbers. The teams sit in ruled columns across the page. One line across the page marks where the service starts. It refuses two things:
 
-- Fluro's yellow. Its way of telling sections and songs apart by colour is in, at the user's request, in the cloth's green (amendment 7).
+- Fluro's yellow. Its way of telling sections and songs apart by colour is in, at the user's request, in the cloth's green (amendment 7) or colours the user chooses (amendment 13).
 - The SaaS timeline of coloured blocks.
 
-The page is black and white but for the cloth's green: solid on a section's band, pale on a song's row.
+The page is black and white but for the cloth's green, solid on a section's band and pale on a song's row, unless the user has chosen other colours for those.
 
 OWN-WORLD: Inherited from DESIGN.md (Song book):
 
@@ -125,7 +131,7 @@ OWN-WORLD: Inherited from DESIGN.md (Song book):
 - **Dark theme:** page #121212, ink #f2f2f2, cloth #173d2e.
 - **Marks:** selection is reversal; primary actions are solid black on the page and white on the cloth; Hind Madurai only.
 
-The runsheet adds no new hue: a pale tint of the cloth for songs, and a grey for the table's lines (amendments 7 and 11). It adds three marks:
+The runsheet adds no new hue of its own: a pale tint of the cloth for songs, and a grey for the table's lines (amendments 7 and 11). Any other is the user's (amendment 13). It adds three marks:
 
 1. **The service line:** a 1.5px ink rule across margin and table, with SERVICE STARTS in the margin's small capitals.
 2. **The reversed time** of the row in hand, as the checklist reverses the song number it is on.
@@ -148,7 +154,7 @@ FIRST VIEWPORT: at 1440x900, top to bottom:
 3. **Bar.**
    - The Edit | Preview & export switch.
    - The summary "Service starts 6:00am  Runs 5:45 – 7:30am  Tamil Fellowship Church". Facts are parted by space, not dots.
-   - "Edit details ›" and "Duplicate for another service…".
+   - "Edit details ›", "Colours" and "Duplicate for another service…".
 4. **Column heads.** They stick under the DocBar. TIME is right-aligned over the times in the 9rem margin; then DETAIL, with KEY at its right end; PEOPLE, AUDIO, MM and LIGHTS are in-place inputs in margin small caps. A 1px line stands between the columns. The column-editor icon is in the tools column, with a 1px line under the heads.
 5. **PRE SERVICE.**
    - A green band across the table with the name in white set capitals and "Add a row" and ⋯ at the right.
@@ -320,7 +326,7 @@ Decisions, each with its reason:
   - **The service line:** a 1.5px rule across, with SERVICE STARTS in 10px caps over the time and length, only when the start falls mid-section (amendment 4).
   - **Running foot:** "6:00am service · Sunday, 6 December 2026 · Runsheet" at 10px muted, with the folio "1 / 2" at the right.
   - **Breaks:** rows never split unless taller than a page; then they split at a line, marked "continued".
-  - No other colour (amendment 7).
+  - No other colour, unless the user has chosen others for the bands, the song rows and the lines (amendments 7 and 13).
 - **The portrait A4 page** (amendment 12) is the same page at 794×1123, with 32, 28 and 48px padding.
   - The columns share the width as landscape's do, but none is narrower than its longest word while there's room. If the sheet doesn't fit, they trade width to make the rows shorter.
   - After that the text shrinks by the least that fits, down to 80%. The foot keeps its size.

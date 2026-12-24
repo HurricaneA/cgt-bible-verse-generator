@@ -22,8 +22,8 @@ export const A4_PX = { width: 794, height: 1123 }
 
 // The song book's page, in black and white so a photocopy loses nothing: the
 // light page tokens (tokens.css). The sheet is paper: it ignores the UI theme.
-// Only the runsheet adds colour, for its section bands and song rows, and
-// keeps it to itself (runsheet-render.ts).
+// Only the runsheet adds colour, the user's to choose, for its section bands,
+// song rows and lines (runsheet-colors.ts).
 export const C = {
   paper: '#ffffff',
   ink: '#111111',

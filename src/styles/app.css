@@ -472,7 +472,7 @@
   font-weight: 600;
 }
 
-/* The runsheet: a page of its export, in the export's own fixed colours. */
+/* The runsheet: a page of its export, in its usual colours whatever is chosen. */
 .shot-run {
   --sheet-ink: #111111;
   --sheet-muted: #555555;

@@ -6,9 +6,12 @@
  *   church, and when it runs. The column heads repeat on every page.
  * - The rows are a ruled table: a line under each row, and one between Time,
  *   Detail and each team column. The lines break only at a section.
- * - A section is a solid green band across every column, with its name in
- *   white small capitals and no time; one that runs on to the next page reads
- *   "WORSHIP continued". Song rows are tinted.
+ * - A section is a solid band across every column, with its name in small
+ *   capitals and no time; one that runs on to the next page reads "WORSHIP
+ *   continued". Song rows are tinted.
+ * - The bands, the tint and the lines are the user's colours, in their light
+ *   shades (runsheet-colors.ts). The usual ones still differ printed in grey:
+ *   the band is dark, a song pale and the rest white.
  * - The row that starts the service carries a 1.5px black line across the page
  *   and SERVICE STARTS over its time; when it's the first row of its section,
  *   the band says it instead.
@@ -29,6 +32,7 @@
 
 import { isTamil, longDate } from './checklist'
 import { anchorRow, isItem, type RunItem, type RunSection, type Runsheet } from './runsheet'
+import { tableColors, type RunsheetColors, type TableColors } from './runsheet-colors'
 import { computeTimes, formatMinutes, formatRange, formatTime, type SheetTimes } from './runsheet-time'
 import {
   A4_PX,
@@ -64,16 +68,6 @@ const PAPER: Record<RunsheetPage, Paper> = {
 
 /** The smallest a portrait page's text gets, in percent, to fit one page. */
 const FIT_FLOOR = 80
-
-// The table's colours: the light theme's --brand-panel, --on-brand, --song-row
-// and --table-line (tokens.css). Printed in grey the band is dark, a song pale
-// and the rest white, so they still differ.
-const TABLE = {
-  band: '#1e4d3a',
-  onBand: '#ffffff',
-  song: '#dcebe2',
-  line: '#b8b8b8',
-}
 
 const S = {
   /** Text to the nearest vertical line, or to the table's edge. */
@@ -188,8 +182,8 @@ function onPixels(ctx: CanvasRenderingContext2D, color: string, box: Box) {
 }
 
 /** A line across the table, just above an edge (a row's last pixels) or just below it. */
-const lineAbove = (ctx: CanvasRenderingContext2D, y: number, w: number) =>
-  onPixels(ctx, TABLE.line, (px, py, thick) => [px(0), py(y) - thick(1), px(w), py(y)])
+const lineAbove = (ctx: CanvasRenderingContext2D, y: number, w: number, color: string) =>
+  onPixels(ctx, color, (px, py, thick) => [px(0), py(y) - thick(1), px(w), py(y)])
 const lineBelow = (ctx: CanvasRenderingContext2D, y: number, w: number, h: number, color: string) =>
   onPixels(ctx, color, (px, py, thick) => [px(0), py(y), px(w), py(y) + thick(h)])
 
@@ -400,15 +394,16 @@ function shareWidth(free: number, even: number[], heights: Heights, tight: boole
 
 /* ---- blocks ---------------------------------------------------------------- */
 
-type Draw = (ctx: CanvasRenderingContext2D, x: number, y: number) => void
+/** Laid out without the colours, which come with the painting. */
+type Draw = (ctx: CanvasRenderingContext2D, x: number, y: number, colors: TableColors) => void
 
 /** Something placed on a page. paintTable draws the fills and lines round it. */
 interface Block {
   /** A band is its own edge; the heads and the rows are ruled. */
   kind: 'header' | 'heads' | 'band' | 'row'
   h: number
-  /** Across the whole table: the band's green, a song's tint. */
-  fill?: string
+  /** Across the whole table: the section's colour, or the songs'. */
+  fill?: 'band' | 'song'
   /** The service starts here: its line runs along the top. */
   service?: boolean
   /** Its words. */
@@ -508,21 +503,21 @@ function sectionBand(section: RunSection, f: Frame, says: 'continued' | 'starts'
   return {
     kind: 'band',
     h: lines.length * lineH + pad * 2,
-    fill: TABLE.band,
-    draw: (ctx, x, y) => {
+    fill: 'band',
+    draw: (ctx, x, y, { onBand }) => {
       const left = x + S.pad
-      lines.forEach((l, i) => caps(ctx, l, left, y + pad + i * lineH, lineH, S.sec, TABLE.onBand))
+      lines.forEach((l, i) => caps(ctx, l, left, y + pad + i * lineH, lineH, S.sec, onBand))
       if (!says) return
       const last = lines[lines.length - 1]
       const top = y + pad + (lines.length - 1) * lineH
       let at = left + capsWidth(last, S.sec) + 8
       if (says === 'continued') {
-        drawLine(ctx, 'continued', at, top, lineH, font(500, S.sec), S.sec, TABLE.onBand)
+        drawLine(ctx, 'continued', at, top, lineH, font(500, S.sec), S.sec, onBand)
         return
       }
-      drawLine(ctx, '·', at, top, lineH, font(700, S.sec), S.sec, TABLE.onBand)
+      drawLine(ctx, '·', at, top, lineH, font(700, S.sec), S.sec, onBand)
       at += textWidth('·', 700, S.sec) + 8
-      caps(ctx, 'Service starts', at, top, lineH, S.sec, TABLE.onBand, 'left', 0.04)
+      caps(ctx, 'Service starts', at, top, lineH, S.sec, onBand, 'left', 0.04)
     },
   }
 }
@@ -672,10 +667,10 @@ function rowLayout(rs: Runsheet, row: RunItem, f: Frame, times: SheetTimes, serv
 const rowBlock = ({ pieces, h, song, service }: RowLayout): Block => ({
   kind: 'row',
   h,
-  fill: song ? TABLE.song : undefined,
+  fill: song ? 'song' : undefined,
   service,
-  draw: (ctx, x, y) => {
-    for (const p of pieces) p.draw(ctx, x, y + p.y)
+  draw: (ctx, x, y, colors) => {
+    for (const p of pieces) p.draw(ctx, x, y + p.y, colors)
   },
 })
 
@@ -793,11 +788,11 @@ function paginate(entries: Entry[], header: Block, heads: Block, f: Frame): Plac
 /**
  * The page's fills, then its lines, then its words. A line belongs to the edge
  * two blocks share, so it's drawn once: none beside a band, which is its own
- * edge, and the service's line in place of a row's.
+ * edge unless it's too pale to be, and the service's line in place of a row's.
  */
-function paintTable(ctx: CanvasRenderingContext2D, placed: Placed[], f: Frame) {
+function paintTable(ctx: CanvasRenderingContext2D, placed: Placed[], f: Frame, colors: TableColors) {
   for (const { block, y } of placed) {
-    if (block.fill) onPixels(ctx, block.fill, (px, py) => [px(0), py(y), px(f.width), py(y + block.h)])
+    if (block.fill) onPixels(ctx, colors[block.fill], (px, py) => [px(0), py(y), px(f.width), py(y + block.h)])
   }
 
   // Down between the columns, through every run of rows from band to band.
@@ -812,7 +807,7 @@ function paintTable(ctx: CanvasRenderingContext2D, placed: Placed[], f: Frame) {
     const top = from
     from = null
     for (const x of columnLines) {
-      onPixels(ctx, TABLE.line, (px, py, thick) => [px(x), py(top), px(x) + thick(1), py(y + block.h)])
+      onPixels(ctx, colors.line, (px, py, thick) => [px(x), py(top), px(x) + thick(1), py(y + block.h)])
     }
   })
 
@@ -821,11 +816,11 @@ function paintTable(ctx: CanvasRenderingContext2D, placed: Placed[], f: Frame) {
     const next = placed[i + 1]?.block
     const bands = Number(block.kind === 'band') + Number(next?.kind === 'band')
     // Two bands touching (a section with no rows yet) still need one between them.
-    if (bands !== 1 && !next?.service) lineAbove(ctx, y + block.h, f.width)
+    if ((bands !== 1 || colors.bandRuled) && !next?.service) lineAbove(ctx, y + block.h, f.width, colors.line)
     if (block.service) lineBelow(ctx, y, f.width, 1.5, C.ink)
   })
 
-  for (const { block, y } of placed) block.draw(ctx, 0, y)
+  for (const { block, y } of placed) block.draw(ctx, 0, y, colors)
 }
 
 /* ---- public API ------------------------------------------------------------------- */
@@ -888,9 +883,10 @@ function fitPortrait(job: Job) {
   return smallest
 }
 
-/** The runsheet as A4 pages, laid out once; `paint` draws any page at any scale. */
-export async function layoutRunsheet(rs: Runsheet, page: RunsheetPage = 'landscape'): Promise<SheetLayout> {
+/** The runsheet as A4 pages in the user's colours, laid out once; `paint` draws any page at any scale. */
+export async function layoutRunsheet(rs: Runsheet, page: RunsheetPage, chosen: RunsheetColors): Promise<SheetLayout> {
   await ensureFonts(allText(rs))
+  const colors = tableColors(chosen)
   const job: Job = { rs, page, times: computeTimes(rs), heights: columnHeights(rs) }
   const sheet = page === 'portrait' ? fitPortrait(job) : arrange(job, 1)
   const { f, scale: textScale, pages } = sheet
@@ -909,7 +905,7 @@ export async function layoutRunsheet(rs: Runsheet, page: RunsheetPage = 'landsca
     ctx.save()
     ctx.translate(padX, padTop)
     ctx.scale(textScale, textScale)
-    paintTable(ctx, pages[i], f)
+    paintTable(ctx, pages[i], f, colors)
     ctx.restore()
 
     // The running foot, always at its own size: which service and Sunday on

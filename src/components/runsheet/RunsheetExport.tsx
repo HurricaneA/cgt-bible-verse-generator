@@ -5,6 +5,7 @@ import type { SheetLayout } from '../../lib/render-text'
 import type { Runsheet } from '../../lib/runsheet'
 import { buildRunsheetExport, runsheetZipName, type RunsheetExportFormat } from '../../lib/runsheet-export'
 import { layoutRunsheet, type RunsheetPage } from '../../lib/runsheet-render'
+import { useSheetColors } from './SheetColors'
 
 const PAGES: { value: RunsheetPage; label: string }[] = [
   { value: 'landscape', label: 'Landscape' },
@@ -52,6 +53,7 @@ function fitMessage({ pageCount, textScale = 1 }: SheetLayout): string {
 
 /** The runsheet's export: the shared pane, its controls beside the pages, and a choice of page. */
 export default function RunsheetExport({ runsheet, visible }: { runsheet: Runsheet; visible: boolean }) {
+  const { colors } = useSheetColors()
   const [page, setPage] = useState<RunsheetPage>(() => {
     try {
       return localStorage.getItem(PAGE_KEY) === 'portrait' ? 'portrait' : 'landscape'
@@ -68,15 +70,16 @@ export default function RunsheetExport({ runsheet, visible }: { runsheet: Runshe
     }
   }, [page])
 
-  // Laid out again only when the runsheet or the page changes.
-  const layout = useCallback(() => layoutRunsheet(runsheet, page), [runsheet, page])
+  // Drawn and built again only when the runsheet, the page or the colours change.
+  const layout = useCallback(() => layoutRunsheet(runsheet, page, colors), [runsheet, page, colors])
   const build = useCallback(
-    (format: RunsheetExportFormat) => buildRunsheetExport(runsheet, format, page),
-    [runsheet, page],
+    (format: RunsheetExportFormat) => buildRunsheetExport(runsheet, format, page, colors),
+    [runsheet, page, colors],
   )
-  // The pages on show, and which layout made them: an earlier one says nothing about this one.
-  const [shown, setShown] = useState<{ sheet: SheetLayout; from: typeof layout } | null>(null)
-  const sheet = shown?.from === layout ? shown.sheet : null
+  // The pages on show, and what they're of: another runsheet's say nothing
+  // about how this one fits. Its colours don't change that.
+  const [shown, setShown] = useState<{ sheet: SheetLayout; runsheet: Runsheet; page: RunsheetPage } | null>(null)
+  const sheet = shown?.runsheet === runsheet && shown.page === page ? shown.sheet : null
 
   return (
     <ExportPane
@@ -85,7 +88,7 @@ export default function RunsheetExport({ runsheet, visible }: { runsheet: Runshe
       formats={FORMATS[page]}
       storageKey="tamil-bible-runsheet-export-format"
       layout={layout}
-      onLayout={(sheet) => setShown({ sheet, from: layout })}
+      onLayout={(sheet) => setShown({ sheet, runsheet, page })}
       build={build}
       zipName={(format) => runsheetZipName(runsheet, format, page)}
       shareTitle="Runsheet"

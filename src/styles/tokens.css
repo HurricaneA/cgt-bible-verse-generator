@@ -8,7 +8,8 @@
  * and it covers the shell: the app header and the export pane. On the page,
  * primary actions are solid ink, selection is a reversal (ink box, page
  * text), and nothing is tinted. The runsheet is the exception: its section
- * bands are the cloth and its song rows a pale tint of it. See PRODUCT.md.
+ * bands, song rows and lines have colours of their own, which the user can
+ * change (lib/runsheet-colors.ts). See PRODUCT.md.
  *
  * Several names are kept from the earlier palette so code that still uses
  * them keeps working: --primary* is now the ink, --accent* (Remember notes) is
@@ -55,7 +56,8 @@
   --stage-light: oklch(0.97 0 0);
 
   /* The cloth: bottle-green bookcloth, the cover of the song book. The app
-     header, the export pane and the runsheet's section bands are cloth. */
+     header and the export pane are cloth, and so are the runsheet's section
+     bands until another colour is chosen for them. */
   --brand-panel: #1e4d3a;
   --on-brand: #ffffff;
   --on-brand-muted: #c4d6cc;
@@ -68,12 +70,6 @@
   --on-brand-ok: #b5ecc8;
   --on-brand-warn: #f4e7a1;
   --on-brand-bad: #ffcbc5;
-
-  /* The runsheet's table. A song row's fill, so songs stand apart from the
-     other rows (ink 15.3:1, muted 6.0:1 on it), and the lines between its
-     rows and columns: a step darker than --border, so they show on both. */
-  --song-row: #dcebe2;
-  --table-line: #b8b8b8;
 
   /* Kept for older code: the same as the primary. */
   --flame: #111111;
@@ -205,9 +201,6 @@
   --on-brand-ok: #b5ecc8;
   --on-brand-warn: #f4e7a1;
   --on-brand-bad: #ffcbc5;
-
-  --song-row: #1b2d24;
-  --table-line: #454545;
 
   --flame: #f2f2f2;
   --flame-hover: #cfcfcf;

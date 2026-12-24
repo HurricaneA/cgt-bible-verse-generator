@@ -27,7 +27,7 @@ interface Props {
 }
 
 /**
- * A section of the timetable: a band of the cloth across every column with
+ * A section of the timetable: a coloured band across every column with
  * its name in set capitals, its rows, and "Add a row" and "Add a section"
  * under them. A section has no time of its own: its rows carry on from the
  * ones before it, so the band shows none.

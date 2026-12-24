@@ -13,7 +13,8 @@
    page tokens are remapped to the cloth's, so every primitive inside works
    unchanged: the ink becomes white, the page becomes the cloth, and the
    primary action becomes a white button with ink text. A reversal on the
-   cloth is therefore a white box with cloth-green text. */
+   cloth is therefore a white box with cloth-green text. A runsheet's section
+   band is one too, in the colour chosen for it (runsheet.css). */
 .on-cloth {
   --bg: var(--brand-panel);
   --surface: var(--brand-panel);
@@ -492,6 +493,39 @@
   box-shadow:
     0 0 0 2px var(--bg),
     0 0 0 4px var(--ink);
+}
+
+/* One with a name is larger, and chosen it holds a check in a reversal: a ring
+   round it is only ever focus. */
+.swatches__item--named {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  /* The line through "no colour", which is white in both themes. */
+  color: #555555;
+}
+
+.swatches__item--named[aria-pressed='true'] {
+  box-shadow: none;
+  border: var(--line-control) solid var(--ink);
+}
+
+.swatches__check {
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--ink);
+  border-radius: var(--radius-sm);
+  color: var(--bg);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .swatches__item--named {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
 }
 
 /* ---- file drop --------------------------------------------------------- */
@@ -1196,5 +1230,10 @@
   .check__box::before {
     forced-color-adjust: none;
     background: CanvasText;
+  }
+
+  /* A colour to choose is content: it stays itself. */
+  .swatches__item--named {
+    forced-color-adjust: none;
   }
 }

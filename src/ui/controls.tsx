@@ -6,6 +6,7 @@ import {
   IconMinus,
   IconPhotoUp,
   IconPlus,
+  IconSlash,
   IconX,
 } from '@tabler/icons-react'
 import { IconButton } from './Button'
@@ -78,7 +79,15 @@ interface ColorFieldProps {
   label: string
   value: string
   onChange: (hex: string) => void
-  swatches?: string[]
+  /** Ready colours: a bare hex, or one with a name, which shows a check when chosen. */
+  swatches?: (string | Swatch)[]
+}
+
+export interface Swatch {
+  value: string
+  name: string
+  /** White that stands for no colour at all: drawn with a line through it. */
+  none?: boolean
 }
 
 export function ColorField({ label, value, onChange, swatches = [] }: ColorFieldProps) {
@@ -122,20 +131,33 @@ export function ColorField({ label, value, onChange, swatches = [] }: ColorField
       </div>
       {swatches.length > 0 && (
         <div className="swatches">
-          {swatches.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className="swatches__item"
-              style={{ background: s }}
-              aria-label={`Use ${s}`}
-              aria-pressed={s.toLowerCase() === value.toLowerCase()}
-              onClick={() => {
-                setDraft(null)
-                onChange(s)
-              }}
-            />
-          ))}
+          {swatches.map((s) => {
+            const { value: hex, name, none } = typeof s === 'string' ? { value: s, name: null, none: false } : s
+            const chosen = hex.toLowerCase() === value.toLowerCase()
+            return (
+              <button
+                key={hex}
+                type="button"
+                className={name ? 'swatches__item swatches__item--named' : 'swatches__item'}
+                style={{ background: hex }}
+                aria-label={name ? `${label}: ${name}` : `Use ${hex}`}
+                title={name ?? undefined}
+                aria-pressed={chosen}
+                onClick={() => {
+                  setDraft(null)
+                  onChange(hex)
+                }}
+              >
+                {name && chosen ? (
+                  <span className="swatches__check">
+                    <IconCheck size={14} stroke={3} aria-hidden="true" />
+                  </span>
+                ) : (
+                  none && <IconSlash size={24} aria-hidden="true" />
+                )}
+              </button>
+            )
+          })}
         </div>
       )}
     </div>

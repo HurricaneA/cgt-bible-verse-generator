@@ -3,6 +3,7 @@ import { exportPdf, exportPngs } from './doc-file'
 import { A4_PT } from './pdf'
 import { EXPORT_SCALE } from './render-text'
 import type { Runsheet } from './runsheet'
+import type { RunsheetColors } from './runsheet-colors'
 import { runsheetBase, runsheetCodec } from './runsheet-file'
 import { layoutRunsheet, type RunsheetPage } from './runsheet-render'
 import { formatTime } from './runsheet-time'
@@ -27,8 +28,9 @@ export async function buildRunsheetExport(
   rs: Runsheet,
   format: RunsheetExportFormat,
   page: RunsheetPage,
+  colors: RunsheetColors,
 ): Promise<File[]> {
-  const layout = await layoutRunsheet(rs, page)
+  const layout = await layoutRunsheet(rs, page, colors)
   const scale = EXPORT_SCALE.a4
   const base = exportBase(rs, page)
   if (format === 'pdf') {

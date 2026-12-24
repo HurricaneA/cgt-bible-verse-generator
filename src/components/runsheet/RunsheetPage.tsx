@@ -38,11 +38,13 @@ import {
 import { listDrafts, loadDraft, rememberService, saveDraft, setCurrent } from '../../lib/runsheet-drafts'
 import { runsheetCodec } from '../../lib/runsheet-file'
 import { computeTimes, deltaMinutes, formatRange, formatTime, parseTime, wrap, type SheetTimes } from '../../lib/runsheet-time'
+import ColorTray from './ColorTray'
 import ColumnTray from './ColumnTray'
 import DuplicateTray from './DuplicateTray'
 import RunsheetExport from './RunsheetExport'
 import RunsheetSetup from './RunsheetSetup'
 import SectionBlock from './SectionBlock'
+import { SheetColorsProvider, SheetRoot } from './SheetColors'
 import { FieldError, TIME_ERROR, TimeCombo } from './fields'
 import { SheetContext, type RowField, type Sheet } from './sheetContext'
 import {
@@ -59,7 +61,7 @@ import {
 } from './words'
 
 type View = 'edit' | 'preview'
-type Tray = 'columns' | 'duplicate' | null
+type Tray = 'columns' | 'duplicate' | 'colors' | null
 
 /** How long the "+2 min" marks stay, unless another edit clears them first. */
 const MARKS_MS = 10_000
@@ -113,6 +115,14 @@ function reorder(rows: RunRow[], order: string[]): RunsheetAction[] {
 }
 
 export default function RunsheetPage() {
+  return (
+    <SheetColorsProvider>
+      <Page />
+    </SheetColorsProvider>
+  )
+}
+
+function Page() {
   const { runsheet, dispatch: edit, open, undo, redo, group, template, saveTemplate, latest } = useRunsheet()
   const file = useFileLink(runsheet, runsheetCodec)
   const toast = useToast()
@@ -137,6 +147,7 @@ export default function RunsheetPage() {
     church: useId(),
     columns: useId(),
     dup: useId(),
+    colors: useId(),
   }
   const rootRef = useRef<HTMLDivElement>(null)
   const docbarRef = useRef<HTMLDivElement>(null)
@@ -144,6 +155,9 @@ export default function RunsheetPage() {
   const addSectionRef = useRef<HTMLButtonElement>(null)
   const columnsBtnRef = useRef<HTMLButtonElement>(null)
   const dupBtnRef = useRef<HTMLButtonElement>(null)
+  const colorsBtnRef = useRef<HTMLButtonElement>(null)
+  /** The button that opens each tray, and takes focus back when it closes. */
+  const openers = { columns: columnsBtnRef, duplicate: dupBtnRef, colors: colorsBtnRef }
   const checklistInput = useRef<HTMLInputElement>(null)
   /** A field to focus once it's on the page: a row just added, or one that moved sections. */
   const pendingFocus = useRef<{ rowId: string; selector: string; sel?: [number, number] } | null>(null)
@@ -668,7 +682,8 @@ export default function RunsheetPage() {
   /* ---- keys ------------------------------------------------------------------- */
 
   // ⌘Z / ⇧⌘Z (Ctrl+Y) undo and redo every edit on the sheet. A tray's own
-  // fields (Duplicate's time, a column's name) keep the browser's text undo.
+  // fields (Duplicate's time, a column's name) keep the browser's text undo,
+  // and the colours aren't the sheet's edits: from their tray it does nothing.
   const history = useRef({ undo, redo, active: false })
   history.current = { undo, redo, active: !!runsheet && !setupOpen }
   useEffect(() => {
@@ -676,6 +691,7 @@ export default function RunsheetPage() {
       if (!history.current.active || !(e.metaKey || e.ctrlKey) || e.altKey || e.isComposing) return
       const t = e.target as HTMLElement | null
       if (t?.closest('.tray') && t.matches('input, textarea, [contenteditable="true"]')) return
+      if (t?.closest('.rs__colortray')) return
       const k = e.key.toLowerCase()
       if (k === 'z') {
         e.preventDefault()
@@ -696,7 +712,7 @@ export default function RunsheetPage() {
     if (!tray) return
     function onKey(e: KeyboardEvent) {
       if (e.key !== 'Escape' || e.defaultPrevented) return
-      const opener = tray === 'columns' ? columnsBtnRef.current : dupBtnRef.current
+      const opener = openers[tray!].current
       if (document.activeElement !== opener && document.activeElement !== document.body) return
       e.preventDefault()
       setTray(null)
@@ -740,9 +756,9 @@ export default function RunsheetPage() {
     setTray((now) => (now === t ? null : t))
   }
   function closeTray() {
-    const t = tray
+    const opener = tray && openers[tray]
     setTray(null)
-    requestAnimationFrame(() => (t === 'columns' ? columnsBtnRef : dupBtnRef).current?.focus())
+    requestAnimationFrame(() => opener?.current?.focus())
   }
 
   function onExport() {
@@ -835,7 +851,7 @@ export default function RunsheetPage() {
   )
 
   return (
-    <div
+    <SheetRoot
       className="md rs"
       ref={rootRef}
       data-view={view}
@@ -892,6 +908,16 @@ export default function RunsheetPage() {
               <IconChevronRight size={14} className="mddetails__chevron" aria-hidden="true" />
             </button>
             <button
+              ref={colorsBtnRef}
+              type="button"
+              className="mddetails__toggle rs__colorsbtn"
+              aria-expanded={tray === 'colors'}
+              aria-controls={tray === 'colors' ? ids.colors : undefined}
+              onClick={() => openTray('colors')}
+            >
+              Colours
+            </button>
+            <button
               ref={dupBtnRef}
               type="button"
               className="mddetails__toggle"
@@ -915,6 +941,7 @@ export default function RunsheetPage() {
             onClose={closeTray}
           />
         )}
+        {tray === 'colors' && <ColorTray id={ids.colors} onClose={closeTray} />}
       </div>
 
       <div className="rs__w rs__details" id={ids.details} hidden={!detailsOpen}>
@@ -1061,7 +1088,7 @@ export default function RunsheetPage() {
           </div>
         </section>
       )}
-    </div>
+    </SheetRoot>
   )
 }
 

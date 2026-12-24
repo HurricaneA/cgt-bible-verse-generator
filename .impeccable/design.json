@@ -227,7 +227,7 @@
       },
       "set-caps": {
         "displayName": "Set Caps",
-        "purpose": "A set's name under its 3px rule; a runsheet section's name in white on its band."
+        "purpose": "A set's name under its 3px rule; a runsheet section's name on its band, white or ink, whichever reads."
       },
       "margin-caps": {
         "displayName": "Margin Caps",
@@ -271,7 +271,7 @@
       {
         "name": "swatch-chosen",
         "value": "0 0 0 2px var(--bg), 0 0 0 4px var(--ink)",
-        "purpose": "Chosen colour swatch ring."
+        "purpose": "Chosen colour swatch ring. A named swatch (the runsheet's Colours) holds a check in a reversal box instead."
       }
     ],
     "motion": [
@@ -345,7 +345,7 @@
       {
         "name": "table-line",
         "value": "1px var(--table-line)",
-        "purpose": "The runsheet's lines: under the heads and every row, margin included, and between Time, Detail and each team column. None runs through a section's band."
+        "purpose": "The runsheet's lines, #b8b8b8 (dark #454545) unless the user chooses another colour: under the heads and every row, margin included, and between Time, Detail and each team column. None runs through a section's band; a band about as pale as the page has one above and below it."
       },
       {
         "name": "service-line",
@@ -402,6 +402,7 @@
       "runsheetBand": "#1e4d3a, words #ffffff",
       "runsheetSongRow": "#dcebe2",
       "runsheetTableLine": "#b8b8b8",
+      "runsheetColours": "The band, song row and line are the defaults; the user's choice replaces them (lib/runsheet-colors.ts), always in its light-theme shades.",
       "runsheetPage": "A4 at 96 DPI, rendered at 300 DPI, landscape or portrait; margin = time + the sheet's longest length. Landscape: 1123x794, padding 40/45/52px, no fit-to-page scaling. Portrait: 794x1123, padding 32/28/48px; to fit one page its columns trade width, then its text shrinks as far as 80%; if that isn't enough it stays full size and takes the pages it needs."
     },
     "forcedColors": [
@@ -411,7 +412,7 @@
       },
       {
         "scope": "runsheet.css",
-        "purpose": "Section bands take a 1.5px CanvasText edge, service rule in CanvasText, the table's lines in GrayText, reversed time CanvasText on Canvas, selected-row bar in Highlight, time field keeps a CanvasText edge with its own text hidden."
+        "purpose": "Section bands take a 1.5px CanvasText edge, service rule in CanvasText, the table's lines in GrayText, reversed time CanvasText on Canvas, selected-row bar in Highlight, time field keeps a CanvasText edge with its own text hidden. The Colours tray's named swatches (ui.css) and sample keep their own colours."
       }
     ]
   },
@@ -500,7 +501,7 @@
       "name": "Runsheet Section Band",
       "kind": "custom",
       "refersTo": "runsheet-section-band",
-      "description": "A section of the runsheet: a band of the cloth across every column, its name in white set capitals, and no time. On the table it ends in Add a row and a menu.",
+      "description": "A section of the runsheet: a coloured band across every column, by default the cloth, its name in set capitals, white or ink, whichever reads, and no time. The user may choose its colour (lib/runsheet-colors.ts). On the table it ends in Add a row and a menu.",
       "html": "<div class=\"ds-rs-band\"><span class=\"ds-rs-band-name\">Worship</span><button class=\"ds-rs-band-add\">Add a row</button></div>",
       "css": ".ds-rs-band{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 13px;background:#1e4d3a;color:#ffffff;font-family:'Hind Madurai',system-ui,sans-serif} .ds-rs-band-name{font-size:13px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase} .ds-rs-band-add{height:28px;padding:0 8px;border:0;border-radius:2px;background:transparent;color:#ffffff;font:600 14px/1 'Hind Madurai',system-ui,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.25em;cursor:pointer} .ds-rs-band-add:hover{background:#2b5e49;text-decoration-thickness:2px} .ds-rs-band-add:focus-visible{outline:2px solid #ffffff;outline-offset:0}"
     },
@@ -508,16 +509,16 @@
       "name": "Runsheet Row",
       "kind": "custom",
       "refersTo": "runsheet-row",
-      "description": "A 36px timetable row in a ruled table: the start time large in the margin with the length beside it, the title, a song's key in its own slot, team cells. A 1px line under every row, margin included, and one before each column. A song's row is tinted. In hand the time reverses and the fields box.",
+      "description": "A 36px timetable row in a ruled table: the start time large in the margin with the length beside it, the title, a song's key in its own slot, team cells. A 1px line under every row, margin included, and one before each column. A song's row is tinted, pale green by default; the user may choose the tint and the lines' colour. In hand the time reverses and the fields box.",
       "html": "<div class=\"ds-rs\"><div class=\"ds-rs-row ds-rs-song\"><span class=\"ds-rs-when\"><span class=\"ds-rs-time\">6:05<small>am</small></span><span class=\"ds-rs-len\">5 min</span></span><span class=\"ds-rs-detail\"><span class=\"ds-rs-title\">Opening song</span><span class=\"ds-rs-key\">Bb</span></span><span class=\"ds-rs-cell\"><span>Sam</span></span></div><div class=\"ds-rs-row ds-rs-inhand\" tabindex=\"0\"><span class=\"ds-rs-when\"><span class=\"ds-rs-time\">6:10<small>am</small></span><span class=\"ds-rs-len\">4 min</span></span><span class=\"ds-rs-detail\"><span class=\"ds-rs-title ds-rs-box\">Offering</span></span><span class=\"ds-rs-cell\"><span class=\"ds-rs-box\">Alex</span></span></div></div>",
       "css": ".ds-rs{background:#ffffff;font-family:'Hind Madurai',system-ui,sans-serif;color:#111111} .ds-rs-row{display:grid;grid-template-columns:9rem minmax(0,2.6fr) minmax(0,1fr);height:36px;box-sizing:border-box;border-bottom:1px solid #b8b8b8} .ds-rs-row:focus-visible{outline:none;box-shadow:-3px 0 0 -1px #111111} .ds-rs-song{background:#dcebe2} .ds-rs-when{display:flex;align-items:center;justify-content:flex-end;gap:3px} .ds-rs-time{padding:3px 4px 2px;border-radius:2px;font-size:21px;font-weight:700;line-height:1;letter-spacing:-0.01em;font-variant-numeric:tabular-nums lining-nums;transition:background-color 150ms,color 150ms} .ds-rs-time small{font-size:13px;margin-left:1px;letter-spacing:0} .ds-rs-len{width:4rem;font-size:13px;font-weight:600;color:#555555} .ds-rs-detail,.ds-rs-cell{display:grid;align-items:center;margin-left:4px;padding:0 4px;border-left:1px solid #b8b8b8} .ds-rs-detail{grid-template-columns:minmax(0,1fr) 4.25rem;column-gap:8px} .ds-rs-title,.ds-rs-key,.ds-rs-cell span{padding:3px 8px;border:1.5px solid transparent;border-radius:2px} .ds-rs-title{font-size:16px;font-weight:700} .ds-rs-key{font-size:15px;font-weight:700} .ds-rs-cell{font-size:14px} @media (hover:hover){.ds-rs-title:hover,.ds-rs-key:hover,.ds-rs-cell span:hover{border-color:#767676}} .ds-rs-inhand .ds-rs-time{background:#111111;color:#ffffff} .ds-rs .ds-rs-box{border-color:#767676}"
     }
   ],
   "narrative": {
     "northStar": "The Band's Page of the Song Book",
-    "overview": "Lampstand is set like a Tamil church lyric book: a black-and-white page of ink on white, grey hairline rules, heavy black rules over each set, and a margin column on the left that carries each song's big number and each part's name in small capitals. That page sits inside one bottle-green bookcloth cover. The cover is the app header and the export pane, and its green is the only colour in the product. With the content removed, what remains is a green band and side field, a white page, thick black rules and a column of numerals. The runsheet is the same book's timetable page: its margin carries each row's start time where the checklist carries song numbers, and the teams sit in ruled columns across the page. It is also the one page the green reaches: a band of the cloth names each section, and a pale tint marks each song.\n\nThe system is built for operating, not for persuading. Standard web controls carry the work; the world lends them only type, palette, density and one signature move (the margin column). Primary actions are solid ink on the page and solid white on the cloth. Whatever is selected is a reversal: an ink box with page-coloured text, always with a check, a weight or a word beside it so colour never carries state alone. The exported PDF and image are the same page, margin and numbering included, so a photocopy at rehearsal loses nothing.\n\nIt replaced an earlier, undocumented \"lamplight\" world (ember orange primary, warm-soot file bar, amber flame accents). That palette is gone; several of its token names survive as aliases that now resolve to ink or cloth.",
+    "overview": "Lampstand is set like a Tamil church lyric book: a black-and-white page of ink on white, grey hairline rules, heavy black rules over each set, and a margin column on the left that carries each song's big number and each part's name in small capitals. That page sits inside one bottle-green bookcloth cover. The cover is the app header and the export pane, and its green is the product's one colour. With the content removed, what remains is a green band and side field, a white page, thick black rules and a column of numerals. The runsheet is the same book's timetable page: its margin carries each row's start time where the checklist carries song numbers, and the teams sit in ruled columns across the page. It is also the one page with colour on it: a band names each section and a pale tint marks each song, in the cloth's green until the user chooses other colours.\n\nThe system is built for operating, not for persuading. Standard web controls carry the work; the world lends them only type, palette, density and one signature move (the margin column). Primary actions are solid ink on the page and solid white on the cloth. Whatever is selected is a reversal: an ink box with page-coloured text, always with a check, a weight or a word beside it so colour never carries state alone. The exported PDF and image are the same page, margin and numbering included, so a photocopy at rehearsal loses nothing.\n\nIt replaced an earlier, undocumented \"lamplight\" world (ember orange primary, warm-soot file bar, amber flame accents). That palette is gone; several of its token names survive as aliases that now resolve to ink or cloth.",
     "keyCharacteristics": [
-      "Black-and-white page, one bottle-green cloth; colour never on the page, except the runsheet's section bands and song rows.",
+      "Black-and-white page, one bottle-green cloth; colour never on the page, except the runsheet's section bands and song rows, whose colours the user may change.",
       "A margin column of numerals (song numbers, or a runsheet's start times) and small-capital labels, the same in the editor and the print.",
       "Heavy 3px ink rules over sets; 1.5px ink rules under song names; 1px grey rules between rows, and between a runsheet's columns.",
       "Reversal for selection, ink outline for secondary, underlined ink text for quiet actions.",
@@ -527,7 +528,7 @@
     "rules": [
       {
         "name": "The Cloth Only Rule",
-        "body": "Colour lives on the cloth: the header and the export pane are green; the page, its controls and every export are black, white and grey. The runsheet is the one exception: its section bands are the cloth and its song rows a pale tint of it, on screen in both themes and in print. The MD checklist and the chord sheets stay black and white.",
+        "body": "Colour lives on the cloth: the header and the export pane are green; the page, its controls and every export are black, white and grey. The runsheet is the one exception: its section bands, song rows and lines take the user's colours, by default the cloth, a pale tint of it and a grey, on screen in both themes and in print. The header and the export pane stay green whatever is chosen. The MD checklist and the chord sheets stay black and white.",
         "section": "colors"
       },
       {
@@ -537,7 +538,7 @@
       },
       {
         "name": "The Photocopy Rule",
-        "body": "Exports use only the light page values (paper #ffffff, ink #111111, muted #555555, rule #d6d6d6), in both themes, so a black-and-white photocopy loses nothing. The runsheet adds the light theme's band (#1e4d3a, white words), song tint (#dcebe2) and table line (#b8b8b8), also in both themes. In grey the band is dark, a song pale and every other row white, so a photocopy still tells them apart.",
+        "body": "Exports use only the light page values (paper #ffffff, ink #111111, muted #555555, rule #d6d6d6), in both themes, so a black-and-white photocopy loses nothing. The runsheet adds the light theme's band (#1e4d3a, white words), song tint (#dcebe2) and table line (#b8b8b8), or the colours chosen in their place, also in both themes. In grey the default band is dark, a song pale and every other row white, so a photocopy still tells them apart; with any colours a band has its name in capitals and a song its key.",
         "section": "colors"
       },
       {
@@ -562,14 +563,14 @@
       }
     ],
     "dos": [
-      "**Do** keep colour on the cloth (#1e4d3a, dark #173d2e) only: the header, the export pane and, on the runsheet alone, its section bands, with its song rows in the pale tint (#dcebe2, dark #1b2d24).",
+      "**Do** keep colour on the cloth (#1e4d3a, dark #173d2e) only: the header, the export pane and, on the runsheet alone, its section bands, with its song rows in the pale tint (#dcebe2, dark #1b2d24). The user may choose other colours for the runsheet; the product never does.",
       "**Do** draw selection as a reversal (ink box, page text) with a check, weight or word beside it.",
       "**Do** put song numbers and part names in the margin column, right-aligned, in the editor and every export.",
-      "**Do** separate with ink rules: 3px over a set, 1.5px under a song name, 1px #d6d6d6 between rows; the runsheet uses section bands and 1px #b8b8b8 lines.",
+      "**Do** separate with ink rules: 3px over a set, 1.5px under a song name, 1px #d6d6d6 between rows; the runsheet uses section bands and 1px lines (#b8b8b8 by default).",
       "**Do** keep controls at 2px corners and 1.5px edges, and blocks square.",
       "**Do** use the 2px ink focus ring at 2px offset on the page and the 2px white ring on the cloth.",
       "**Do** keep transitions between 150ms and 240ms on state only, and honour `prefers-reduced-motion` (every animation collapses to a near-instant crossfade).",
-      "**Do** hold body text and placeholders at 4.5:1 and control edges at 3:1 in both themes.",
+      "**Do** hold body text and placeholders at 4.5:1 and control edges at 3:1 in both themes, whatever colours are chosen for the runsheet: take its shades from `lib/runsheet-colors.ts`, never from a hex in the CSS or the renderer.",
       "**Do** render exports with the light page values in both themes, in Hind Madurai.",
       "**Do** reuse the primitives in `src/styles/ui.css`; there is no component library.",
       "**Do** gate hover-only edges and reveals behind `(hover: hover)`, so a tap never leaves a box behind."
