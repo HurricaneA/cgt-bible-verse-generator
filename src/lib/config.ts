@@ -2,8 +2,8 @@ export const CONFIG = {
   canvasWidth: 1920,
   canvasHeight: 1080,
   canvasDPI: 300,        // Photoshop document DPI for pt→px conversion
-  sepY: 170,             // separator line — title + verses both sit below this
-  titleBaselineY: 250,   // title text baseline (80px below separator)
+  titleBaselineY: 250,   // title text baseline
+  sepAboveTitle: 80,     // separator line sits this far above the title baseline
   verseStartY: 320,      // first verse line — clearance below title descenders
   marginBottom: 80,
   marginLeft: 180,
@@ -105,12 +105,13 @@ export const DEFAULT_SETTINGS: RenderSettings = {
 
 /** Slider bounds for the customization controls. */
 export const LIMITS = {
-  titleInset: { min: 80, max: 600, step: 10 },
+  titleInset: { min: 0, max: 600, step: 10 },
   titleFontPt: { min: 6, max: 28, step: 1 },
-  // keep the title baseline below the separator line (CONFIG.sepY = 170)
-  titleY: { min: 190, max: 340, step: 5 },
-  lineSpacingPt: { min: 12, max: 48, step: 1 },
-  verseFontPt: { min: 10, max: 40, step: 1 },
+  // the separator line moves with the title (CONFIG.sepAboveTitle), so the
+  // minimum has to stay above 80 to keep the line on the canvas
+  titleY: { min: 100, max: 340, step: 5 },
+  lineSpacingPt: { min: 6, max: 48, step: 1 },
+  verseFontPt: { min: 6, max: 40, step: 1 },
   ltSideMargin: { min: 0, max: 400, step: 1 },
   ltBottomMargin: { min: 0, max: 400, step: 1 },
   ltBoxHeight: { min: 80, max: 760, step: 2 },
@@ -125,6 +126,5 @@ export const LIMITS = {
 } as const
 
 export const TITLE_PX = ptToPx(CONFIG.titleFontPt)
-export const SEP_Y = CONFIG.sepY
 export const VERSE_Y = CONFIG.verseStartY
 export const VERSE_AREA_H = CONFIG.canvasHeight - CONFIG.marginBottom - VERSE_Y

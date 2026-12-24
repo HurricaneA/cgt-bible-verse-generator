@@ -1,7 +1,6 @@
 import {
   CONFIG,
   TITLE_PX,
-  SEP_Y,
   VERSE_Y,
   VERSE_AREA_H,
   ptToPx,
@@ -10,6 +9,7 @@ import {
 import type { RenderSettings } from './config'
 import type { VerseData, BookInfo, GeneratedPage } from '../types'
 
+// Auto-shrink stops here; a smaller size is only used when it was chosen.
 const MIN_VERSE_PX = 36
 
 /** #rrggbb -> rgba(...) with the given alpha (for the separator / page number). */
@@ -86,7 +86,9 @@ function computePageFontPx(
   lineSpacingPt: number,
   verseFontPt: number,
 ): number {
-  for (let fontPx = ptToPx(verseFontPt); fontPx >= MIN_VERSE_PX; fontPx -= 2) {
+  const chosenPx = ptToPx(verseFontPt)
+  const minPx = Math.min(MIN_VERSE_PX, chosenPx)
+  for (let fontPx = chosenPx; fontPx >= minPx; fontPx -= 2) {
     const lineH = ptToPx(lineSpacingPt)
     const verseGap = Math.round(fontPx * 0.5)
     ctx.font = `bold ${fontPx}px ${TAMIL_FONT}`
@@ -97,7 +99,7 @@ function computePageFontPx(
     h -= verseGap
     if (h <= VERSE_AREA_H) return fontPx
   }
-  return MIN_VERSE_PX
+  return minPx
 }
 
 function renderCanvas(
@@ -125,12 +127,13 @@ function renderCanvas(
   ctx.fillStyle = settings.bgColor
   ctx.fillRect(0, 0, canvasWidth, canvasHeight)
 
-  // Separator — spans the verse text area width
+  // Separator — spans the verse text area width, a fixed gap above the title
+  const sepY = settings.titleY - CONFIG.sepAboveTitle
   ctx.strokeStyle = withAlpha(settings.textColor, 0.35)
   ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.moveTo(CONFIG.marginLeft, SEP_Y)
-  ctx.lineTo(canvasWidth - CONFIG.marginRight, SEP_Y)
+  ctx.moveTo(CONFIG.marginLeft, sepY)
+  ctx.lineTo(canvasWidth - CONFIG.marginRight, sepY)
   ctx.stroke()
 
   // Title: Tamil left, English right — inset further than verse text.
